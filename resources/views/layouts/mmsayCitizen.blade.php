@@ -53,7 +53,7 @@
         <footer class="footer-v2 py-2 px-2.5 sm:px-4">
             <div class="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-center sm:text-left">
                 <p class="text-[10px] font-bold text-slate-600"><span class="notranslate" translate="no">Housing For All</span> · Govt. of Haryana</p>
-                <p class="text-[9px] text-slate-400">© 2026 CRID Haryana</p>
+                <p class="text-[9px] text-slate-400">© 2026 DITECH Haryana</p>
             </div>
         </footer>
     </div>
