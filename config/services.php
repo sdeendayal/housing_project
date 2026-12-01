@@ -36,10 +36,10 @@ return [
     ],
 
     'phicommerce' => [
-        'mid' => env('PHICOMMERCE_MID', 'T_88882'),
-        'secret_key' => env('PHICOMMERCE_SECRET_KEY', 'abc'),
-        'url' => env('PHICOMMERCE_URL', 'https://uat.stage.phicommerce.com/pg/api/v2/initiateSale'),
-        'command_url' => env('PHICOMMERCE_COMMAND_URL', 'https://uat.stage.phicommerce.com/pg/api/command'),
+        'mid' => env('PHICOMMERCE_MID', env('APP_ENV', 'local') === 'production' ? null : 'T_88882'),
+        'secret_key' => env('PHICOMMERCE_SECRET_KEY', env('APP_ENV', 'local') === 'production' ? null : 'abc'),
+        'url' => env('PHICOMMERCE_URL', env('APP_ENV', 'local') === 'production' ? null : 'https://uat.stage.phicommerce.com/pg/api/v2/initiateSale'),
+        'command_url' => env('PHICOMMERCE_COMMAND_URL', env('APP_ENV', 'local') === 'production' ? null : 'https://uat.stage.phicommerce.com/pg/api/command'),
     ],
 
 ];

@@ -410,7 +410,7 @@
                                     </div>
                                 </div>
                                 <span class="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-sky-50 text-sky-700 border border-sky-200">
-                                    Web Module v2.0
+                                    Web Module
                                 </span>
                             </div>
 

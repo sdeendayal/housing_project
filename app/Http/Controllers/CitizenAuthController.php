@@ -790,7 +790,7 @@ class CitizenAuthController extends Controller
             return $allocated > 0 ? 'partial' : 'overdue';
         }
 
-        return 'upcoming';
+        return $allocated > 0.01 ? 'partial' : 'upcoming';
     }
 
     /** @return array{totalPaid: float, outstanding: float, paymentProgress: int} */

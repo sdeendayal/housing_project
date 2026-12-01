@@ -156,6 +156,30 @@ class PaymentController extends Controller
             return redirect()->back()->with('error', 'Payment amount must be greater than zero.');
         }
 
+        $phiConfig = $this->resolvePhiCommerceConfig();
+        if ($phiConfig['mid'] === '' || $phiConfig['secret_key'] === '' || $phiConfig['url'] === '') {
+            Log::error('PhiCommerce payment initiation blocked: missing gateway configuration', [
+                'env' => app()->environment(),
+                'has_mid' => $phiConfig['mid'] !== '',
+                'has_secret' => $phiConfig['secret_key'] !== '',
+                'has_url' => $phiConfig['url'] !== '',
+            ]);
+            return redirect()->back()->with('error', 'Payment gateway is not configured for this environment. Please contact support.');
+        }
+
+        // Prevent rapid duplicate/concurrent payment initiation for the same user & asset
+        $recentPendingExists = DB::table('payment_transactions')
+            ->where('user_id', $user->id)
+            ->where('asset_id', $assetId)
+            ->where('status', 'PENDING')
+            ->where('created_at', '>=', now()->subSeconds(15))
+            ->exists();
+
+        if ($recentPendingExists) {
+            return redirect()->back()
+                ->with('warning', 'A payment initiation is already in progress. Please wait a few seconds before trying again.');
+        }
+
         $amount = number_format((float)$amountRaw, 2, '.', '');
         
         // PhiCommerce requirement: strictly alphanumeric, max 20 characters
@@ -180,7 +204,7 @@ class PaymentController extends Controller
         $addlParam2 = (string)$user->id;
 
         $params = [
-            'merchantId' => config('services.phicommerce.mid', 'T_88882'),
+            'merchantId' => $phiConfig['mid'],
             'merchantTxnNo' => $merchantTxnNo,
             'amount' => $amount,
             'currencyCode' => $currencyCode,
@@ -208,8 +232,7 @@ class PaymentController extends Controller
             }
         }
 
-        $secretKey = config('services.phicommerce.secret_key', 'abc');
-        $secureHash = hash_hmac('sha256', $hashText, $secretKey);
+        $secureHash = hash_hmac('sha256', $hashText, $phiConfig['secret_key']);
         
         $params['secureHash'] = $secureHash;
 
@@ -226,23 +249,24 @@ class PaymentController extends Controller
         ]);
 
         Log::info('Initiating Phicommerce Payment request', [
-            'url' => config('services.phicommerce.url'),
+            'url' => $phiConfig['url'],
             'txn' => $merchantTxnNo,
-            'hashText' => $hashText,
-            'secureHash' => $secureHash
+            'asset_id' => $assetId,
+            'amount' => $amount,
         ]);
 
         try {
             $response = Http::timeout(30)->withHeaders([
                 'Content-Type' => 'application/json',
                 'secureHash' => $secureHash
-            ])->post(config('services.phicommerce.url'), $params);
+            ])->post($phiConfig['url'], $params);
 
             if ($response->successful()) {
                 $data = $response->json();
                 
                 if (isset($data['redirectURI']) && isset($data['tranCtx'])) {
-                    $redirectUrl = $data['redirectURI'] . '?tranCtx=' . $data['tranCtx'];
+                    $separator = str_contains((string) $data['redirectURI'], '?') ? '&' : '?';
+                    $redirectUrl = $data['redirectURI'] . $separator . 'tranCtx=' . $data['tranCtx'];
                     return redirect()->away($redirectUrl);
                 }
                 
@@ -587,19 +611,20 @@ class PaymentController extends Controller
             return redirect()->back()->with('error', 'Transaction not found.');
         }
 
-        if ($tx->status !== 'PENDING') {
-            return redirect()->back()->with('warning', 'This transaction status is already finalized.');
+        if ($tx->status === 'SUCCESS') {
+            return redirect()->back()->with('info', 'This transaction is already verified and marked as SUCCESS.');
+        }
+
+        if (in_array($tx->response_code, ['CAP_EXCEEDED', 'AMOUNT_MISMATCH'], true)) {
+            return redirect()->back()->with('error', 'This transaction is flagged for manual review and cannot be re-verified automatically.');
         }
 
         // Backend Validation: In UAT / Staging, allow verification after 30 seconds for testing.
         // In Production, verification is allowed after 24 hours of initiation.
-        $isUatOrStaging = app()->environment('local', 'staging') 
-            || request()->getHost() === '13.203.102.149'
-            || str_contains(config('services.phicommerce.url', ''), 'uat')
-            || str_contains(config('services.phicommerce.url', ''), 'stage');
+        $isUatOrStaging = $this->isUatOrStagingMode();
 
         $createdAt = $tx->created_at ? Carbon::parse($tx->created_at) : null;
-        if ($createdAt) {
+        if ($tx->status === 'PENDING' && $createdAt) {
             $canVerifyAt = $isUatOrStaging ? $createdAt->copy()->addSeconds(30) : $createdAt->copy()->addHours(24);
             if (now()->lessThan($canVerifyAt)) {
                 $remTotalSeconds = max(0, (int) now()->diffInSeconds($canVerifyAt, false));
@@ -628,9 +653,25 @@ class PaymentController extends Controller
      */
     public function reconcilePendingTransaction(object $tx, bool $isUatOrStaging): array
     {
+        $phiConfig = $this->resolvePhiCommerceConfig();
+        $commandUrl = $this->resolvePhiCommerceCommandUrl();
+        $mid = $phiConfig['mid'];
+        $secretKey = $phiConfig['secret_key'];
+
+        if ($mid === '' || $secretKey === '' || $commandUrl === '') {
+            Log::error('PhiCommerce status check skipped: missing gateway configuration', [
+                'txn_id' => $tx->id,
+                'merchant_txn_no' => $tx->merchant_txn_no,
+            ]);
+
+            return [
+                'flash_type' => 'error',
+                'message' => 'Payment gateway status check is not configured for this environment.',
+                'status' => 'PENDING',
+            ];
+        }
+
         $amountStr = number_format((float)$tx->amount, 2, '.', '');
-        $mid = config('services.phicommerce.mid', 'T_88882');
-        $secretKey = config('services.phicommerce.secret_key', 'abc');
 
         $params = [
             'amount' => $amountStr,
@@ -656,7 +697,7 @@ class PaymentController extends Controller
         ]);
 
         try {
-            $response = Http::timeout(30)->asForm()->post($this->resolvePhiCommerceCommandUrl(), $params);
+            $response = Http::timeout(30)->asForm()->post($commandUrl, $params);
 
             if ($response->successful()) {
                 $data = $response->json() ?? [];
@@ -848,12 +889,61 @@ class PaymentController extends Controller
     }
 
     /**
+     * Resolve PhiCommerce credentials & endpoints.
+     * In local/testing environments, falls back to UAT defaults for automated tests;
+     * in staging/production, requires explicit configuration.
+     *
+     * @return array{mid: string, secret_key: string, url: string, command_url: string}
+     */
+    private function resolvePhiCommerceConfig(): array
+    {
+        $allowUatFallback = app()->environment('local', 'testing');
+
+        $mid = trim((string) config('services.phicommerce.mid', ''));
+        $secretKey = trim((string) config('services.phicommerce.secret_key', ''));
+        $url = trim((string) config('services.phicommerce.url', ''));
+        $commandUrl = trim((string) config('services.phicommerce.command_url', ''));
+
+        if ($allowUatFallback) {
+            if ($mid === '') {
+                $mid = 'T_88882';
+            }
+            if ($secretKey === '') {
+                $secretKey = 'abc';
+            }
+            if ($url === '') {
+                $url = 'https://uat.stage.phicommerce.com/pg/api/v2/initiateSale';
+            }
+            if ($commandUrl === '') {
+                $commandUrl = 'https://uat.stage.phicommerce.com/pg/api/command';
+            }
+        }
+
+        return [
+            'mid' => $mid,
+            'secret_key' => $secretKey,
+            'url' => $url,
+            'command_url' => $commandUrl,
+        ];
+    }
+
+    private function isUatOrStagingMode(): bool
+    {
+        $cfg = $this->resolvePhiCommerceConfig();
+
+        return app()->environment('local', 'staging')
+            || str_contains($cfg['url'], 'uat')
+            || str_contains($cfg['url'], 'stage');
+    }
+
+    /**
      * Resolve PhiCommerce Command (Status Check) URL safely across UAT and Production.
      */
     private function resolvePhiCommerceCommandUrl(): string
     {
-        $commandUrl = trim((string) config('services.phicommerce.command_url', ''));
-        $initiateUrl = trim((string) config('services.phicommerce.url', ''));
+        $cfg = $this->resolvePhiCommerceConfig();
+        $commandUrl = $cfg['command_url'];
+        $initiateUrl = $cfg['url'];
 
         if ($commandUrl !== '' && !str_contains($commandUrl, 'uat') && !str_contains($commandUrl, 'stage')) {
             return $commandUrl;
@@ -867,7 +957,7 @@ class PaymentController extends Controller
             }
         }
 
-        return $commandUrl !== '' ? $commandUrl : 'https://uat.stage.phicommerce.com/pg/api/command';
+        return $commandUrl;
     }
 
     /**
@@ -985,7 +1075,19 @@ class PaymentController extends Controller
             }
         }
 
-        $secretKey = config('services.phicommerce.secret_key', 'abc');
+        $phiConfig = $this->resolvePhiCommerceConfig();
+        $secretKey = $phiConfig['secret_key'];
+        if ($secretKey === '') {
+            Log::error('PhiCommerce hash verification rejected: missing secret key');
+            return [
+                'valid' => false,
+                'params' => $responseParams,
+                'calculated' => '',
+                'received' => $receivedHash,
+                'hashText' => $hashText,
+            ];
+        }
+
         $calculatedHash = hash_hmac('sha256', $hashText, $secretKey);
 
         return [
@@ -1061,19 +1163,41 @@ class PaymentController extends Controller
                         ? (float) $rawParamAmount
                         : (float) ($txLog->amount ?? 0);
 
+                    $gatewayTxnId = $this->truncateString($this->firstNonEmptyString([$params['txnID'] ?? null]), 250);
+                    $paymentId = $this->truncateString($this->firstNonEmptyString([$params['paymentID'] ?? null]), 250);
+                    $paymentMode = $this->truncateString($this->firstNonEmptyString([$params['paymentMode'] ?? null]), 100);
+                    $respCode = $this->truncateString($this->firstNonEmptyString([$params['responseCode'] ?? null]) ?? '0000', 100);
+                    $respDesc = $this->truncateString($this->firstNonEmptyString([$params['respDescription'] ?? null]) ?? 'Success');
+
                     if (!$txLog) {
                         Log::warning('Gateway success payload received for unknown transaction record', [
                             'merchantTxnNo' => $merchantTxnNo,
                             'txId' => $txId,
                             'amount' => $paidAmount,
                         ]);
-                    } elseif (abs($paidAmount - (float) $txLog->amount) > 0.01) {
-                        Log::warning('Payment amount mismatch between initiated transaction and gateway payload', [
+                    } elseif (!$alreadySuccess && abs($paidAmount - (float) $txLog->amount) > 0.01) {
+                        Log::critical('Payment amount mismatch between initiated transaction and gateway payload', [
                             'merchantTxnNo' => $merchantTxnNo,
                             'txId' => $txId,
                             'initiated_amount' => (float) $txLog->amount,
                             'gateway_amount' => $paidAmount,
                         ]);
+
+                        DB::table('payment_transactions')
+                            ->where('id', $txLog->id)
+                            ->update([
+                                'status' => 'FAIL',
+                                'gateway_txn_id' => $gatewayTxnId,
+                                'payment_id' => $paymentId,
+                                'payment_mode' => $paymentMode,
+                                'response_code' => 'AMOUNT_MISMATCH',
+                                'response_description' => $this->truncateString("Gateway amount ({$paidAmount}) does not match initiated amount ({$txLog->amount})."),
+                                'response_payload_dump' => json_encode($rawPayload),
+                                'updated_at' => now(),
+                            ]);
+
+                        DB::commit();
+                        return ['ok' => false, 'amount' => 0.0, 'error' => 'Payment amount mismatch detected.'];
                     }
 
                     if (!$alreadySuccess) {
@@ -1125,13 +1249,64 @@ class PaymentController extends Controller
                                 ]);
                                 return ['ok' => false, 'amount' => 0.0, 'error' => 'Property registration not found for asset.'];
                             }
-                        }
 
-                        $gatewayTxnId = $this->truncateString($this->firstNonEmptyString([$params['txnID'] ?? null]), 250);
-                        $paymentId = $this->truncateString($this->firstNonEmptyString([$params['paymentID'] ?? null]), 250);
-                        $paymentMode = $this->truncateString($this->firstNonEmptyString([$params['paymentMode'] ?? null]), 100);
-                        $respCode = $this->truncateString($this->firstNonEmptyString([$params['responseCode'] ?? null]) ?? '0000', 100);
-                        $respDesc = $this->truncateString($this->firstNonEmptyString([$params['respDescription'] ?? null]) ?? 'Success');
+                            // Re-verify remaining cap under lock so concurrent payments cannot cause overpayment
+                            $auction = DB::table('property_auction_detail')
+                                ->where('AssetId', $assetId)
+                                ->where('IsDeleted', 0)
+                                ->where('IsActive', 1)
+                                ->orderByDesc('CreatedDate')
+                                ->first();
+
+                            if ($auction) {
+                                $initialReceived = (float) ($auction->ReceivedAmount ?? 0);
+                                $existingReceiptsTotal = (float) DB::table('cash_receipt_details')
+                                    ->where('asset_number', $assetId)
+                                    ->where('IsDeleted', 0)
+                                    ->where('IsActive', 1)
+                                    ->sum('total_paid_amount');
+                                $alreadyPaidTotal = $initialReceived + $existingReceiptsTotal;
+                                $schemeCapRemaining = max(0.0, round(100000.00 - $alreadyPaidTotal, 2));
+                                $flatCost = (float) ($auction->FlatCost ?? 0);
+                                $remainingCap = $flatCost > 0
+                                    ? max(0.0, round(min($schemeCapRemaining, max(0.0, $flatCost - $alreadyPaidTotal)), 2))
+                                    : $schemeCapRemaining;
+
+                                if ($paidAmount > ($remainingCap + 0.01)) {
+                                    Log::critical('Payment exceeds remaining payable balance/scheme cap; cash receipt blocked for refund review', [
+                                        'merchantTxnNo' => $merchantTxnNo,
+                                        'txId' => $txId,
+                                        'asset_id' => $assetId,
+                                        'paid_amount' => $paidAmount,
+                                        'remaining_cap' => $remainingCap,
+                                    ]);
+
+                                    if ($txLog) {
+                                        DB::table('payment_transactions')
+                                            ->where('id', $txLog->id)
+                                            ->update([
+                                                'status' => 'FAIL',
+                                                'gateway_txn_id' => $gatewayTxnId,
+                                                'payment_id' => $paymentId,
+                                                'payment_mode' => $paymentMode,
+                                                'response_code' => 'CAP_EXCEEDED',
+                                                'response_description' => $this->truncateString('Payment exceeds remaining payable balance; requires refund review.'),
+                                                'response_payload_dump' => json_encode($rawPayload),
+                                                'updated_at' => now(),
+                                            ]);
+                                        DB::commit();
+                                    } else {
+                                        DB::rollBack();
+                                    }
+
+                                    return [
+                                        'ok' => false,
+                                        'amount' => 0.0,
+                                        'error' => 'Payment exceeds remaining payable balance. Excess payment has been flagged for refund review.',
+                                    ];
+                                }
+                            }
+                        }
 
                         if ($txId) {
                             DB::table('payment_transactions')
@@ -1586,7 +1761,7 @@ class PaymentController extends Controller
             return $allocated > 0 ? 'partial' : 'overdue';
         }
 
-        return 'upcoming';
+        return $allocated > 0.01 ? 'partial' : 'upcoming';
     }
 
     private function remainingFlatBalance(float $flatCost, float $receivedAmount, float $receiptsTotal): float

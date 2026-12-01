@@ -71,7 +71,6 @@
             <!-- Left Footer guidelines -->
             <div class="relative z-10 flex items-center justify-between text-[8px] text-slate-400 border-t border-slate-800/80 pt-3">
                 <span>Housing For All, Haryana.</span>
-                <span class="font-mono text-violet-450">v2.4-stable</span>
             </div>
         </div>
 

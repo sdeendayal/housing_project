@@ -370,7 +370,7 @@ class PaymentFlowTest extends TestCase
                 ], 200),
         ]);
 
-        // P0039 marks transaction FAIL so it does not stay stuck PENDING
+        // P0039 marks transaction FAIL, while Verify remains available for retries until SUCCESS
         $r1 = $this->actingAs($this->citizen)->get("/mmsay/citizen/payment/reconcile/{$tx1Id}");
         $r1->assertRedirect();
         $r1->assertSessionHas('error');
@@ -379,6 +379,11 @@ class PaymentFlowTest extends TestCase
             'status' => 'FAIL',
             'response_code' => 'P0039',
         ]);
+
+        // Verify button stays rendered on payment-status page for FAIL transactions too
+        $statusRes = $this->actingAs($this->citizen)->get('/mmsay-payment-status');
+        $statusRes->assertOk();
+        $statusRes->assertSee(route('citizen.payment.reconcile', $tx1Id));
 
         // SUC finalizes transaction and creates receipt
         $r2 = $this->actingAs($this->citizen)->get("/mmsay/citizen/payment/reconcile/{$tx2Id}");
@@ -674,5 +679,121 @@ class PaymentFlowTest extends TestCase
         $formRes = $this->actingAs($this->citizen)->get('/mmsay/citizen/payment/pay');
         $formRes->assertOk();
         $formRes->assertSee('1222.00');
+    }
+
+    public function test_upcoming_partial_installment_uses_remaining_due(): void
+    {
+        DB::table('installment_due')
+            ->where('AssetId', $this->assetId)
+            ->where('InstallmentNumber', 1)
+            ->update(['DueDate' => now()->addDays(10)->toDateString()]);
+
+        DB::table('cash_receipt_details')->insert([
+            'id' => 1,
+            'asset_number' => $this->assetId,
+            'total_paid_amount' => 1000.00,
+            'receipt_number' => 'RCPT-UPCOMING-PARTIAL',
+            'BranchId' => (int) DB::table('em_offices')->value('BranchId'),
+            'DistrictId' => (int) DB::table('districts')->value('DistrictId'),
+            'CityId' => 3200,
+            'SectorId' => 700,
+            'IsActive' => 1,
+            'IsDeleted' => 0,
+            'created_date' => now()->subDays(1),
+            'CreatedBy' => $this->citizen->id,
+            'CompanyId' => 544,
+        ]);
+
+        $formRes = $this->actingAs($this->citizen)->get('/mmsay/citizen/payment/pay');
+        $formRes->assertOk();
+        $formRes->assertSee('1222.00');
+    }
+
+    public function test_rapid_duplicate_submit_and_overpayment_or_amount_mismatch_are_blocked(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'redirectURI' => 'https://uat.stage.phicommerce.com/pg/redirect',
+                'tranCtx' => 'CTX_DUP_1',
+            ], 200),
+        ]);
+
+        $first = $this->actingAs($this->citizen)->post('/mmsay/citizen/payment/pay', [
+            'asset_id' => $this->assetId,
+            'amount_raw' => 2222.00,
+        ]);
+        $first->assertRedirect();
+
+        // Immediate second submit within 15s is blocked
+        $second = $this->actingAs($this->citizen)->post('/mmsay/citizen/payment/pay', [
+            'asset_id' => $this->assetId,
+            'amount_raw' => 2222.00,
+        ]);
+        $second->assertRedirect();
+        $second->assertSessionHas('warning');
+        $this->assertDatabaseCount('payment_transactions', 1);
+
+        $tx = DB::table('payment_transactions')->first();
+
+        // Amount mismatch on callback must NOT credit receipt
+        $mismatchPayload = $this->signPhiCommercePayload([
+            'merchantTxnNo' => $tx->merchant_txn_no,
+            'amount' => '2500.00',
+            'status' => 'SUC',
+            'responseCode' => '0000',
+            'txnID' => 'TXN_MISMATCH',
+            'paymentID' => 'PAY_MISMATCH',
+        ]);
+        $cbMismatch = $this->post('/api/mmsay/citizen/payment/callback', $mismatchPayload);
+        $cbMismatch->assertRedirect();
+        $this->assertDatabaseHas('payment_transactions', [
+            'id' => $tx->id,
+            'status' => 'FAIL',
+            'response_code' => 'AMOUNT_MISMATCH',
+        ]);
+        $this->assertDatabaseCount('cash_receipt_details', 0);
+
+        // Concurrent/late payment exceeding remaining cap must be blocked
+        DB::table('cash_receipt_details')->insert([
+            'id' => 1,
+            'asset_number' => $this->assetId,
+            'total_paid_amount' => 90000.00,
+            'receipt_number' => 'RCPT-FULL-90K',
+            'BranchId' => (int) DB::table('em_offices')->value('BranchId'),
+            'DistrictId' => (int) DB::table('districts')->value('DistrictId'),
+            'CityId' => 3200,
+            'SectorId' => 700,
+            'IsActive' => 1,
+            'IsDeleted' => 0,
+            'created_date' => now()->subMinute(),
+            'CreatedBy' => $this->citizen->id,
+            'CompanyId' => 544,
+        ]);
+
+        $capTxId = DB::table('payment_transactions')->insertGetId([
+            'user_id' => $this->citizen->id,
+            'asset_id' => $this->assetId,
+            'merchant_txn_no' => 'MSY26120112000000999',
+            'amount' => 2222.00,
+            'status' => 'PENDING',
+            'created_at' => now()->subMinutes(2),
+            'updated_at' => now()->subMinutes(2),
+        ]);
+
+        $capPayload = $this->signPhiCommercePayload([
+            'merchantTxnNo' => 'MSY26120112000000999',
+            'amount' => '2222.00',
+            'status' => 'SUC',
+            'responseCode' => '0000',
+            'txnID' => 'TXN_CAP',
+            'paymentID' => 'PAY_CAP',
+        ]);
+        $this->postJson('/api/payment/webhook', $capPayload)->assertStatus(500);
+        $this->assertDatabaseHas('payment_transactions', [
+            'id' => $capTxId,
+            'status' => 'FAIL',
+            'response_code' => 'CAP_EXCEEDED',
+        ]);
+        $this->assertDatabaseCount('cash_receipt_details', 1);
     }
 }

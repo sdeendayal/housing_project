@@ -75,10 +75,9 @@
             <div class="flex items-center justify-between text-[10px] text-slate-400 border-t border-white/10 pt-4">
                 <span class="notranslate" translate="no">
                     © 2026 
-                    <span class="lang-show-en">Housing For All, Haryana. Protected by NIC.</span>
-                    <span class="lang-show-hi">हाउसिंग फॉर ऑल, हरियाणा। Protected by NIC.</span>
+                    <span class="lang-show-en">Housing For All, Haryana. Protected by DITECH.</span>
+                    <span class="lang-show-hi">हाउसिंग फॉर ऑल, हरियाणा। Protected by DITECH.</span>
                 </span>
-                <span class="font-mono text-[9px] text-amber-400">v4.8.x-ews</span>
             </div>
         </div>
 
@@ -226,7 +225,7 @@
             <!-- Footer compliant text -->
             <div class="w-full flex items-center justify-between text-[8px] text-slate-500 border-t border-white/10 pt-4 tracking-wider uppercase font-semibold">
                 <span>SECURED DLT GATEWAY</span>
-                <span>NIC Haryana Compliant</span>
+                <span>DITECH Haryana Compliant</span>
             </div>
         </div>
 

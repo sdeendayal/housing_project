@@ -132,10 +132,9 @@
             <p class="text-[9px] text-slate-400 m-0">Track payments, status checks, and failures</p>
         </div>
         @php
-            $isUatOrStaging = app()->environment('local', 'staging') 
-                || request()->getHost() === '13.203.102.149'
-                || str_contains(config('services.phicommerce.url', ''), 'uat')
-                || str_contains(config('services.phicommerce.url', ''), 'stage');
+            $isUatOrStaging = app()->environment('local', 'staging')
+                || str_contains((string) config('services.phicommerce.url', ''), 'uat')
+                || str_contains((string) config('services.phicommerce.url', ''), 'stage');
         @endphp
         <div class="px-2.5 py-1.5 bg-amber-50 border-b border-amber-100 flex items-center gap-1.5 text-amber-800 text-[9px] font-medium">
             <span class="material-symbols-outlined text-[13px] text-amber-600 shrink-0">schedule</span>
@@ -174,7 +173,7 @@
 
                         $txCreatedAt = $tx->created_at ? \Carbon\Carbon::parse($tx->created_at) : null;
                         $canVerifyAt = $txCreatedAt ? ($isUatOrStaging ? $txCreatedAt->copy()->addSeconds(30) : $txCreatedAt->copy()->addHours(24)) : null;
-                        $canVerify = $canVerifyAt ? now()->greaterThanOrEqualTo($canVerifyAt) : true;
+                        $canVerify = $tx->status !== 'PENDING' || ($canVerifyAt ? now()->greaterThanOrEqualTo($canVerifyAt) : true);
 
                         $remainingTimeStr = '';
                         if (!$canVerify && $canVerifyAt) {
@@ -203,7 +202,7 @@
                             @endif
                         </td>
                         <td class="px-2 py-1.5 text-center whitespace-nowrap">
-                            @if ($tx->status === 'PENDING')
+                            @if ($tx->status !== 'SUCCESS' && !in_array($tx->response_code, ['CAP_EXCEEDED', 'AMOUNT_MISMATCH'], true))
                                 @if ($canVerify)
                                     <a href="{{ route('citizen.payment.reconcile', $tx->id) }}"
                                         class="inline-flex items-center gap-0.5 px-2 py-1 rounded bg-indigo-600 text-[9px] font-bold text-white no-underline hover:bg-indigo-700 shadow-sm transition"

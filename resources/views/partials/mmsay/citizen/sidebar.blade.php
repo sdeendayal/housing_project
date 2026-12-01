@@ -24,7 +24,7 @@
     <div class="px-3.5 pt-4 pb-3 border-b border-slate-100">
         <div class="flex items-center gap-2.5">
             <div class="sidebar-brand-icon flex items-center justify-center shrink-0">
-                <img alt="Haryana" class="w-6 h-6 object-contain brightness-0 invert" src="Haryana_emblem.png" />
+                <img alt="Haryana" class="w-6 h-6 object-contain brightness-0 invert" src="{{ asset('Haryana_emblem.png') }}" />
             </div>
             <div class="min-w-0 sidebar-brand-text">
                 <p class="text-[12px] font-extrabold text-slate-800 leading-tight truncate notranslate" translate="no">

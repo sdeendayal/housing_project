@@ -68,9 +68,6 @@
 
     <!-- Bottom Session Details -->
     <div class="p-4 border-t border-slate-800 bg-slate-950 flex flex-col gap-2 shrink-0">
-        <div class="flex items-center justify-between text-[9px] text-slate-500 font-mono">
-            <span>VERSION: 2.4-stable</span>
-        </div>
         <a href="{{ route('ews.developer.logout') }}" class="w-full py-1.5 bg-red-500/20 hover:bg-red-600 text-red-300 rounded-lg text-[9px] font-black uppercase transition-all flex items-center justify-center gap-1 border border-red-500/30">
             <i class="bi bi-power"></i>
             <span>Logout Session</span>

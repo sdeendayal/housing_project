@@ -116,8 +116,7 @@
 
     <!-- Bottom Session & Logout Details -->
     <div class="p-3 border-t border-slate-800 bg-slate-950 flex flex-col gap-1.5 shrink-0">
-        <div class="flex items-center justify-between text-[8px] text-slate-500 font-mono">
-            <span>VERSION: 2.4-STP</span>
+        <div class="flex items-center justify-end text-[8px] text-slate-500 font-mono">
             <span class="text-cyan-400 font-bold">ZONE NODE</span>
         </div>
         <a href="{{ route('ews.stp.logout') }}" class="w-full py-1 bg-rose-500/20 hover:bg-rose-600 text-rose-300 hover:text-white rounded-md text-[8.5px] font-black uppercase transition-all flex items-center justify-center gap-1 border border-rose-500/30">

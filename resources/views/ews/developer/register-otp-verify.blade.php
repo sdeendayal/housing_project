@@ -159,7 +159,7 @@
 
             <!-- Footer Badge -->
             <div class="relative z-10 flex items-center justify-between text-[9px] text-slate-400 border-t border-white/10 pt-2 font-mono">
-                <span>Haryana EWS Portal v2.6</span>
+                <span>Haryana EWS Portal</span>
                 <span class="text-emerald-400 flex items-center gap-1">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> System Online
                 </span>

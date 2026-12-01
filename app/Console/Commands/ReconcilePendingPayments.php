@@ -18,7 +18,9 @@ class ReconcilePendingPayments extends Command
             || str_contains((string) config('services.phicommerce.url', ''), 'uat')
             || str_contains((string) config('services.phicommerce.url', ''), 'stage');
 
-        $cutoff = $isUatOrStaging ? now()->subMinutes(5) : now()->subHours(24);
+        // Reconcile pending payments after 30 minutes in production so missed callbacks/webhooks recover promptly
+        // (reconcilePendingTransaction still waits 24 hours before marking an incomplete payment as FAIL).
+        $cutoff = $isUatOrStaging ? now()->subMinutes(5) : now()->subMinutes(30);
         $limit = max(1, (int) $this->option('limit'));
 
         $pending = DB::table('payment_transactions')
