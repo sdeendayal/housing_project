@@ -790,7 +790,7 @@ class PaymentController extends Controller
                 // If still pending (P0030 / Awaiting user action / REQ)
                 $isGatewayPending = $responseCode === ''
                     || in_array($responseCode, ['P0030', '0000'], true)
-                    || in_array($txnStatus, ['REQ', 'INI', 'PND', 'PENDING', ''], true);
+                    || in_array($txnStatus, ['REQ', 'INI', 'PND', 'PENDING'], true);
 
                 if (!$isGatewayPending) {
                     Log::warning('Phicommerce status check returned unexpected non-terminal response code', [
