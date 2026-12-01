@@ -133,8 +133,8 @@
             <div class="pg-body">
                 {{-- Order Summary --}}
                 <div class="pg-summary">
-                    <p class="text-[9px] font-bold text-slate-400 uppercase m-0 mb-1">Transaction Ref.</p>
-                    <p class="text-[10px] text-slate-600 m-0 mb-4 break-all">{{ $merchantOrderId }}</p>
+                    <p class="text-[9px] font-bold text-slate-400 uppercase m-0 mb-1">Property Asset Ref.</p>
+                    <p class="text-[10px] font-bold text-slate-700 m-0 mb-4 break-all">ASSET-{{ $assetId }}</p>
                     
                     <p class="text-[9px] font-bold text-slate-400 uppercase m-0 mb-3">Applicant Details</p>
                     <div class="space-y-3 text-[10px]">

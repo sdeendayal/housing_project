@@ -562,4 +562,117 @@ class PaymentFlowTest extends TestCase
             'status' => 'PENDING',
         ]);
     }
+
+    public function test_rej_with_0000_response_code_is_never_marked_success_and_synthetic_webhooks_succeed(): void
+    {
+        $txId = DB::table('payment_transactions')->insertGetId([
+            'user_id' => $this->citizen->id,
+            'asset_id' => $this->assetId,
+            'merchant_txn_no' => 'MSY26112802203502',
+            'amount' => 2222.00,
+            'status' => 'PENDING',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // REJ with responseCode=0000 (advice ack) must still mark REJ, never SUCCESS
+        $rejWithZeroCode = $this->signPhiCommercePayload([
+            'merchantId' => 'T_88882',
+            'merchantTxnNo' => 'MSY26112802203502',
+            'amount' => '2222.00',
+            'status' => 'REJ',
+            'responseCode' => '0000',
+            'respDescription' => 'Transaction Cancelled/Timeout',
+            'txnID' => 'PHI202611280002',
+            'paymentID' => 'PAY202611280002',
+            'paymentMode' => 'UPI',
+        ]);
+
+        $whRes = $this->postJson('/api/payment/webhook', $rejWithZeroCode);
+        $whRes->assertStatus(200)->assertJson(['status' => 'SUCCESS']);
+
+        $this->assertDatabaseHas('payment_transactions', [
+            'id' => $txId,
+            'status' => 'REJ',
+        ]);
+        $this->assertDatabaseCount('cash_receipt_details', 0);
+
+        // Synthetic S2S webhook ping without prior DB row (gateway UAT verification) returns 200 SUCCESS
+        $syntheticSuc = $this->signPhiCommercePayload([
+            'merchantId' => 'T_88882',
+            'merchantTxnNo' => 'MSY26112802201501',
+            'amount' => '100.00',
+            'status' => 'SUC',
+            'responseCode' => '0000',
+            'respDescription' => 'Transaction Successful',
+            'txnID' => 'PHI202611280001',
+            'paymentID' => 'PAY202611280001',
+            'paymentMode' => 'UPI',
+        ]);
+        $this->postJson('/api/payment/webhook', $syntheticSuc)
+            ->assertStatus(200)
+            ->assertJson(['status' => 'SUCCESS']);
+    }
+
+    public function test_reconcile_empty_amount_falls_back_to_tx_amount_and_result_blocks_spoofed_success(): void
+    {
+        $txId = DB::table('payment_transactions')->insertGetId([
+            'user_id' => $this->citizen->id,
+            'asset_id' => $this->assetId,
+            'merchant_txn_no' => 'MSY26120112000000077',
+            'amount' => 2222.00,
+            'status' => 'PENDING',
+            'created_at' => now()->subMinutes(5),
+            'updated_at' => now()->subMinutes(5),
+        ]);
+
+        Http::fake([
+            '*' => Http::response([
+                'responseCode' => '0000',
+                'txnStatus' => 'SUC',
+                'txnResponseCode' => '0000',
+                'amount' => '',
+                'txnID' => 'GW_EMPTY_AMT',
+                'paymentID' => 'PAY_EMPTY_AMT',
+                'paymentMode' => 'UPI',
+            ], 200),
+        ]);
+
+        $this->actingAs($this->citizen)->get("/mmsay/citizen/payment/reconcile/{$txId}")
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('cash_receipt_details', [
+            'receipt_number' => 'PAY_EMPTY_AMT',
+            'total_paid_amount' => 2222.00,
+        ]);
+
+        // Spoofed SUCCESS query on result page for unknown order must NOT render Payment Successful!
+        $spoofRes = $this->get('/mmsay/citizen/payment/result?status=SUCCESS&order_id=UNKNOWN999&amount=99999');
+        $spoofRes->assertOk();
+        $spoofRes->assertDontSee('Payment Successful!');
+    }
+
+    public function test_partial_installment_and_dynamic_last_installment_amounts(): void
+    {
+        // Pay 1000 towards installment #1 (EMI 2222 -> 1222 remaining)
+        DB::table('cash_receipt_details')->insert([
+            'id' => 1,
+            'asset_number' => $this->assetId,
+            'total_paid_amount' => 1000.00,
+            'receipt_number' => 'RCPT-PARTIAL-1',
+            'BranchId' => (int) DB::table('em_offices')->value('BranchId'),
+            'DistrictId' => (int) DB::table('districts')->value('DistrictId'),
+            'CityId' => 3200,
+            'SectorId' => 700,
+            'IsActive' => 1,
+            'IsDeleted' => 0,
+            'created_date' => now()->subDays(1),
+            'CreatedBy' => $this->citizen->id,
+            'CompanyId' => 544,
+        ]);
+
+        $formRes = $this->actingAs($this->citizen)->get('/mmsay/citizen/payment/pay');
+        $formRes->assertOk();
+        $formRes->assertSee('1222.00');
+    }
 }

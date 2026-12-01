@@ -171,8 +171,9 @@ class PaymentController extends Controller
         $digitsMobile = preg_replace('/\D/', '', (string) $rawMobile);
         $customerMobileNo = strlen($digitsMobile) >= 10 ? substr($digitsMobile, -10) : '9999999999';
 
-        // Strip out any non-alphanumeric chars for name
-        $customerName = trim(preg_replace('/[^A-Za-z0-9 ]/', '', $purchaser->PrivatePurchaserName ?? ($user->name ?? 'Citizen'))) ?: 'Citizen';
+        // Strip out any non-alphanumeric chars for name and normalize whitespace/length for gateway limits
+        $cleanName = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^A-Za-z0-9 ]/', '', $purchaser->PrivatePurchaserName ?? ($user->name ?? 'Citizen'))));
+        $customerName = Str::limit($cleanName ?: 'Citizen', 50, '');
         
         // Context parameters to help preserve state in webhook/callback
         $addlParam1 = (string)$assetId;
@@ -329,9 +330,9 @@ class PaymentController extends Controller
 
         $status = strtoupper(trim((string) ($cleanParams['status'] ?? $request->input('status', ''))));
         $responseCode = trim((string) ($cleanParams['responseCode'] ?? ''));
-        $isSuccess = ($status === 'SUC' || $responseCode === '0000');
-        $isPendingStatus = in_array($status, ['REQ', 'INI', 'PENDING', 'PND'], true)
-            || ($responseCode === 'P0030' && $status !== 'REJ' && $status !== 'FAIL');
+        $outcome = $this->classifyGatewayOutcome($status, $responseCode);
+        $isSuccess = $outcome['is_success'];
+        $isPendingStatus = $outcome['is_pending'];
         $merchantTxnNo = $cleanParams['merchantTxnNo'] ?? null;
 
         if ($isSuccess) {
@@ -376,12 +377,14 @@ class PaymentController extends Controller
             ]);
         }
 
+        $nonSuccessStatus = $outcome['non_success_status'];
+
         $this->markTransactionNonSuccess(
             $merchantTxnNo,
             null,
-            $status === 'REJ' ? 'REJ' : 'FAIL',
-            $cleanParams['responseCode'] ?? ($status === 'REJ' ? 'REJ' : 'FAIL'),
-            $cleanParams['respDescription'] ?? ($status === 'REJ' ? 'Transaction Rejected / Timeout' : 'Transaction Failed'),
+            $nonSuccessStatus,
+            $cleanParams['responseCode'] ?? $nonSuccessStatus,
+            $cleanParams['respDescription'] ?? ($nonSuccessStatus === 'REJ' ? 'Transaction Rejected / Timeout' : 'Transaction Failed'),
             $cleanParams,
             $request->all()
         );
@@ -431,9 +434,9 @@ class PaymentController extends Controller
         $merchantTxnNo = $cleanParams['merchantTxnNo'] ?? null;
         $status = strtoupper(trim((string) ($cleanParams['status'] ?? '')));
         $responseCode = trim((string) ($cleanParams['responseCode'] ?? ''));
-        $isSuccess = ($status === 'SUC' || $responseCode === '0000');
-        $isPendingStatus = in_array($status, ['REQ', 'INI', 'PENDING', 'PND'], true)
-            || ($responseCode === 'P0030' && $status !== 'REJ' && $status !== 'FAIL');
+        $outcome = $this->classifyGatewayOutcome($status, $responseCode);
+        $isSuccess = $outcome['is_success'];
+        $isPendingStatus = $outcome['is_pending'];
 
         if ($isSuccess) {
             $result = $this->finalizeSuccessfulTransaction(
@@ -463,7 +466,7 @@ class PaymentController extends Controller
             ], 200);
         }
 
-        $finalStatus = $status === 'REJ' ? 'REJ' : 'FAIL';
+        $finalStatus = $outcome['non_success_status'];
         $defaultDesc = $finalStatus === 'REJ'
             ? 'Transaction Rejected / Timeout (AutoRefund handled by PhiCommerce)'
             : 'Transaction Failed';
@@ -502,16 +505,48 @@ class PaymentController extends Controller
         
         $paymentResult = null;
         if ($request->has('status')) {
-            $paymentResult = [
-                'status' => $request->query('status'),
-                'txn_id' => $request->query('txn_id'),
-                'order_id' => $request->query('order_id'),
-                'amount' => $request->query('amount'),
-                'mode' => $request->query('mode'),
-                'message' => $request->query('message'),
-                'date' => $request->query('date'),
-                'applicant' => $purchaser?->PrivatePurchaserName ?? ($user?->name ?? 'Citizen'),
-            ];
+            $orderId = $request->query('order_id');
+            $requestedStatus = strtoupper(trim((string) $request->query('status')));
+            $txRow = ($orderId && $orderId !== 'N/A' && $orderId !== '—')
+                ? DB::table('payment_transactions')->where('merchant_txn_no', $orderId)->first()
+                : null;
+
+            if ($txRow) {
+                $dbStatus = match ($txRow->status) {
+                    'SUCCESS' => 'SUCCESS',
+                    'PENDING' => 'PENDING',
+                    default => 'FAIL',
+                };
+                $paymentResult = [
+                    'status' => $dbStatus,
+                    'txn_id' => $txRow->gateway_txn_id ?: ($txRow->payment_id ?: ($request->query('txn_id') ?? 'N/A')),
+                    'order_id' => $txRow->merchant_txn_no,
+                    'amount' => '₹ ' . number_format((float) $txRow->amount, 2),
+                    'mode' => $txRow->payment_mode ?: ($request->query('mode') ?? 'Online'),
+                    'message' => $dbStatus === 'SUCCESS'
+                        ? null
+                        : ($txRow->response_description ?: $request->query('message')),
+                    'date' => $request->query('date') ?: ($txRow->updated_at ? Carbon::parse($txRow->updated_at)->format('d M Y H:i:s') : null),
+                    'applicant' => $purchaser?->PrivatePurchaserName ?? ($user?->name ?? 'Citizen'),
+                ];
+            } else {
+                // Never display a spoofable SUCCESS result without a verified SUCCESS record in payment_transactions
+                $safeStatus = $requestedStatus === 'SUCCESS' ? 'FAIL' : $requestedStatus;
+                $safeMessage = $requestedStatus === 'SUCCESS'
+                    ? 'Unable to verify transaction record. Please check your dashboard.'
+                    : $request->query('message');
+
+                $paymentResult = [
+                    'status' => $safeStatus,
+                    'txn_id' => $request->query('txn_id'),
+                    'order_id' => $orderId,
+                    'amount' => $request->query('amount'),
+                    'mode' => $request->query('mode'),
+                    'message' => $safeMessage,
+                    'date' => $request->query('date'),
+                    'applicant' => $purchaser?->PrivatePurchaserName ?? ($user?->name ?? 'Citizen'),
+                ];
+            }
         } else {
             $paymentResult = session('payment_result');
         }
@@ -581,11 +616,22 @@ class PaymentController extends Controller
             }
         }
 
-        // Prepare request parameters for the command API
+        $outcome = $this->reconcilePendingTransaction($tx, $isUatOrStaging);
+
+        return redirect()->back()->with($outcome['flash_type'], $outcome['message']);
+    }
+
+    /**
+     * Reconcile a single PENDING payment transaction against PhiCommerce Status Check API.
+     *
+     * @return array{flash_type: string, message: string, status: string}
+     */
+    public function reconcilePendingTransaction(object $tx, bool $isUatOrStaging): array
+    {
         $amountStr = number_format((float)$tx->amount, 2, '.', '');
         $mid = config('services.phicommerce.mid', 'T_88882');
         $secretKey = config('services.phicommerce.secret_key', 'abc');
-        
+
         $params = [
             'amount' => $amountStr,
             'merchantID' => $mid,
@@ -600,25 +646,25 @@ class PaymentController extends Controller
         // Concatenate values
         $hashText = implode('', $params);
         $secureHash = hash_hmac('sha256', $hashText, $secretKey);
-        
+
         $params['secureHash'] = $secureHash;
 
         Log::info('Reconciling payment transaction via Status Check API', [
             'txn_id' => $tx->id,
             'merchant_txn_no' => $tx->merchant_txn_no,
-            'amount' => $amountStr
+            'amount' => $amountStr,
         ]);
 
         try {
-            $response = Http::timeout(30)->asForm()->post(config('services.phicommerce.command_url', 'https://uat.stage.phicommerce.com/pg/api/command'), $params);
+            $response = Http::timeout(30)->asForm()->post($this->resolvePhiCommerceCommandUrl(), $params);
 
             if ($response->successful()) {
                 $data = $response->json() ?? [];
                 Log::info('Phicommerce Status Check API response received', ['response' => $data]);
 
-                $responseCode = $data['responseCode'] ?? '';
-                $txnStatus = $data['txnStatus'] ?? '';
-                $txnResponseCode = $data['txnResponseCode'] ?? '';
+                $responseCode = strtoupper(trim((string) ($data['responseCode'] ?? '')));
+                $txnStatus = strtoupper(trim((string) ($data['txnStatus'] ?? '')));
+                $txnResponseCode = strtoupper(trim((string) ($data['txnResponseCode'] ?? '')));
                 $respDescription = $data['respDescription'] ?? '';
                 $txnRespDescription = $data['txnRespDescription'] ?? '';
 
@@ -633,7 +679,11 @@ class PaymentController extends Controller
                         $data
                     );
 
-                    return redirect()->back()->with('error', 'Transaction was not initiated with the gateway and has been marked as failed.');
+                    return [
+                        'flash_type' => 'error',
+                        'message' => 'Transaction was not initiated with the gateway and has been marked as failed.',
+                        'status' => 'FAIL',
+                    ];
                 }
 
                 if (
@@ -641,7 +691,7 @@ class PaymentController extends Controller
                     || in_array($txnStatus, ['REJ', 'FAIL', 'FAILED', 'ERR'], true)
                     || $txnResponseCode === '039'
                 ) {
-                    $finalStatus = $txnStatus === 'REJ' ? 'REJ' : 'FAIL';
+                    $finalStatus = ($txnStatus === 'REJ' || $txnResponseCode === '039') ? 'REJ' : 'FAIL';
                     $this->markTransactionNonSuccess(
                         $tx->merchant_txn_no,
                         $tx->id,
@@ -652,13 +702,21 @@ class PaymentController extends Controller
                         $data
                     );
 
-                    return redirect()->back()->with('error', 'Payment check completed. The transaction was cancelled or rejected by the gateway.');
+                    return [
+                        'flash_type' => 'error',
+                        'message' => 'Payment check completed. The transaction was cancelled or rejected by the gateway.',
+                        'status' => $finalStatus,
+                    ];
                 }
 
                 if ($txnStatus === 'SUC' && ($txnResponseCode === '0000' || ($txnResponseCode === '' && $responseCode === '0000'))) {
+                    $resolvedAmount = (isset($data['amount']) && is_numeric($data['amount']) && (float) $data['amount'] > 0)
+                        ? $data['amount']
+                        : $tx->amount;
+
                     $normalizedParams = [
                         'merchantTxnNo' => $tx->merchant_txn_no,
-                        'amount' => $data['amount'] ?? $tx->amount,
+                        'amount' => $resolvedAmount,
                         'txnID' => $data['txnID'] ?? null,
                         'paymentID' => $data['paymentID'] ?? null,
                         'paymentMode' => $data['paymentMode'] ?? null,
@@ -674,14 +732,22 @@ class PaymentController extends Controller
                     );
 
                     if (!$result['ok']) {
-                        return redirect()->back()->with('error', 'Error generating cash receipt.');
+                        return [
+                            'flash_type' => 'error',
+                            'message' => 'Error generating cash receipt.',
+                            'status' => 'PENDING',
+                        ];
                     }
 
-                    return redirect()->back()->with('success', 'Success! Transaction status resolved, and cash receipt has been generated.');
+                    return [
+                        'flash_type' => 'success',
+                        'message' => 'Success! Transaction status resolved, and cash receipt has been generated.',
+                        'status' => 'SUCCESS',
+                    ];
                 }
 
                 // If still pending (P0030 / Awaiting user action / REQ)
-                $isGatewayPending = empty($responseCode)
+                $isGatewayPending = $responseCode === ''
                     || in_array($responseCode, ['P0030', '0000'], true)
                     || in_array($txnStatus, ['REQ', 'INI', 'PND', 'PENDING', ''], true);
 
@@ -692,7 +758,12 @@ class PaymentController extends Controller
                         'txnStatus' => $txnStatus,
                         'respDescription' => $respDescription,
                     ]);
-                    return redirect()->back()->with('warning', 'Gateway verification returned an unexpected status (' . $responseCode . '). Please try again later.');
+
+                    return [
+                        'flash_type' => 'warning',
+                        'message' => 'Gateway verification returned an unexpected status (' . $responseCode . '). Please try again later.',
+                        'status' => 'PENDING',
+                    ];
                 }
 
                 $createdAt = $tx->created_at ? Carbon::parse($tx->created_at) : null;
@@ -710,26 +781,93 @@ class PaymentController extends Controller
                         $data
                     );
 
-                    return redirect()->back()->with('error', 'Payment was not completed. This transaction has been marked as failed.');
+                    return [
+                        'flash_type' => 'error',
+                        'message' => 'Payment was not completed. This transaction has been marked as failed.',
+                        'status' => 'FAIL',
+                    ];
                 }
 
-                $pendingWaitMsg = $isUatOrStaging 
+                $pendingWaitMsg = $isUatOrStaging
                     ? 'This transaction is still awaiting action from the user or bank. Please try verifying again shortly.'
                     : 'This transaction is still awaiting action from the user or bank. Please try verifying again after 24 hours of initiation.';
 
-                return redirect()->back()->with('warning', $pendingWaitMsg);
+                return [
+                    'flash_type' => 'warning',
+                    'message' => $pendingWaitMsg,
+                    'status' => 'PENDING',
+                ];
             }
 
             Log::error('Phicommerce status check API failed response', [
                 'status' => $response->status(),
-                'body' => $response->body()
+                'body' => $response->body(),
             ]);
-            return redirect()->back()->with('error', 'Gateway status check server returned an error.');
 
+            return [
+                'flash_type' => 'error',
+                'message' => 'Gateway status check server returned an error.',
+                'status' => 'PENDING',
+            ];
         } catch (\Throwable $e) {
             Log::error('Phicommerce reconcile API check exception', ['message' => $e->getMessage()]);
-            return redirect()->back()->with('error', 'Connection to gateway failed.');
+
+            return [
+                'flash_type' => 'error',
+                'message' => 'Connection to gateway failed.',
+                'status' => 'PENDING',
+            ];
         }
+    }
+
+    /**
+     * Classify PhiCommerce callback/webhook status safely so non-SUC statuses
+     * (REJ, FAIL, REQ) are never promoted to SUCCESS by responseCode=0000 alone.
+     *
+     * @return array{is_success: bool, is_pending: bool, non_success_status: string}
+     */
+    private function classifyGatewayOutcome(string $status, string $responseCode): array
+    {
+        $status = strtoupper(trim($status));
+        $responseCode = strtoupper(trim($responseCode));
+
+        $isSuccess = ($status === 'SUC') || ($status === '' && $responseCode === '0000');
+
+        $isPending = !$isSuccess && (
+            in_array($status, ['REQ', 'INI', 'PENDING', 'PND'], true)
+            || ($responseCode === 'P0030' && !in_array($status, ['REJ', 'FAIL', 'FAILED', 'ERR', 'CANCELLED'], true))
+        );
+
+        $nonSuccessStatus = ($status === 'REJ' || $responseCode === '039') ? 'REJ' : 'FAIL';
+
+        return [
+            'is_success' => $isSuccess,
+            'is_pending' => $isPending,
+            'non_success_status' => $nonSuccessStatus,
+        ];
+    }
+
+    /**
+     * Resolve PhiCommerce Command (Status Check) URL safely across UAT and Production.
+     */
+    private function resolvePhiCommerceCommandUrl(): string
+    {
+        $commandUrl = trim((string) config('services.phicommerce.command_url', ''));
+        $initiateUrl = trim((string) config('services.phicommerce.url', ''));
+
+        if ($commandUrl !== '' && !str_contains($commandUrl, 'uat') && !str_contains($commandUrl, 'stage')) {
+            return $commandUrl;
+        }
+
+        if ($initiateUrl !== '' && !str_contains($initiateUrl, 'uat') && !str_contains($initiateUrl, 'stage')) {
+            $parts = parse_url($initiateUrl);
+            if (!empty($parts['scheme']) && !empty($parts['host'])) {
+                $port = !empty($parts['port']) ? ':' . $parts['port'] : '';
+                return $parts['scheme'] . '://' . $parts['host'] . $port . '/pg/api/command';
+            }
+        }
+
+        return $commandUrl !== '' ? $commandUrl : 'https://uat.stage.phicommerce.com/pg/api/command';
     }
 
     /**
@@ -786,8 +924,9 @@ class PaymentController extends Controller
                 return in_array($inst->status, ['overdue', 'partial', 'upcoming']);
             });
 
+            $lastInstNumber = (int) (collect($paymentDetails['installments'])->max('installment_number') ?? 0);
             $firstUnpaidInstNumber = $firstUnpaid ? (int) $firstUnpaid->installment_number : null;
-            $isLastInstallment = ($firstUnpaidInstNumber === 36);
+            $isLastInstallment = ($lastInstNumber > 0 && $firstUnpaidInstNumber === $lastInstNumber);
 
             if ($maxAllowedAmount > 0) {
                 if ($isLastInstallment) {
@@ -799,7 +938,9 @@ class PaymentController extends Controller
                         $amountToPay = 0.0;
                         $minAmountToPay = 0.0;
                     } elseif ($firstUnpaid) {
-                        $rawDue = (float) $firstUnpaid->total_due;
+                        $rawDue = ($firstUnpaid->status === 'partial' && isset($firstUnpaid->remaining_due) && $firstUnpaid->remaining_due > 0)
+                            ? (float) $firstUnpaid->remaining_due
+                            : (float) $firstUnpaid->total_due;
                         $amountToPay = max($floor, round(min($rawDue, $maxAllowedAmount), 2));
                         $minAmountToPay = $amountToPay;
                     } else {
@@ -915,7 +1056,10 @@ class PaymentController extends Controller
                     }
 
                     $alreadySuccess = ($txLog && $txLog->status === 'SUCCESS');
-                    $paidAmount = (float) ($params['amount'] ?? ($txLog->amount ?? 0));
+                    $rawParamAmount = $params['amount'] ?? null;
+                    $paidAmount = (is_numeric($rawParamAmount) && (float) $rawParamAmount > 0)
+                        ? (float) $rawParamAmount
+                        : (float) ($txLog->amount ?? 0);
 
                     if (!$txLog) {
                         Log::warning('Gateway success payload received for unknown transaction record', [
@@ -935,6 +1079,53 @@ class PaymentController extends Controller
                     if (!$alreadySuccess) {
                         $assetId = (int) ($params['addlParam1'] ?? 0) ?: (int) ($txLog->asset_id ?? 0);
                         $userId = (int) ($params['addlParam2'] ?? 0) ?: (int) ($txLog->user_id ?? 0);
+
+                        // Synthetic S2S advice pings (without prior transaction row or assetId) should still acknowledge 200 OK
+                        if (!$txLog && $assetId <= 0) {
+                            DB::commit();
+                            return ['ok' => true, 'amount' => $paidAmount];
+                        }
+
+                        if ($assetId <= 0 || $paidAmount <= 0) {
+                            DB::rollBack();
+                            Log::error('Cannot finalize payment without valid asset_id and positive amount', [
+                                'merchantTxnNo' => $merchantTxnNo,
+                                'txId' => $txId,
+                                'asset_id' => $assetId,
+                                'paid_amount' => $paidAmount,
+                            ]);
+                            return ['ok' => false, 'amount' => 0.0, 'error' => 'Invalid asset or payment amount.'];
+                        }
+
+                        $receiptNo = $this->firstNonEmptyString([
+                            $this->truncateString($this->firstNonEmptyString([$params['paymentID'] ?? null]), 250),
+                            $this->truncateString($this->firstNonEmptyString([$params['txnID'] ?? null]), 250),
+                            $merchantTxnNo,
+                        ]) ?? ('TXN-' . ($txId ?? uniqid()));
+                        if (strlen($receiptNo) > 50) {
+                            $receiptNo = substr($receiptNo, 0, 50);
+                        }
+                        $existingReceipt = DB::table('cash_receipt_details')
+                            ->where('receipt_number', $receiptNo)
+                            ->lockForUpdate()
+                            ->first();
+
+                        $property = null;
+                        if (!$existingReceipt) {
+                            $property = DB::table('property_registration')
+                                ->where('AssetId', $assetId)
+                                ->first();
+
+                            if (!$property) {
+                                DB::rollBack();
+                                Log::error('Property registration not found while creating cash receipt', [
+                                    'asset_id' => $assetId,
+                                    'merchant_txn_no' => $merchantTxnNo,
+                                    'receipt_no' => $receiptNo,
+                                ]);
+                                return ['ok' => false, 'amount' => 0.0, 'error' => 'Property registration not found for asset.'];
+                            }
+                        }
 
                         $gatewayTxnId = $this->truncateString($this->firstNonEmptyString([$params['txnID'] ?? null]), 250);
                         $paymentId = $this->truncateString($this->firstNonEmptyString([$params['paymentID'] ?? null]), 250);
@@ -970,52 +1161,27 @@ class PaymentController extends Controller
                                 ]);
                         }
 
-                        $receiptNo = $this->firstNonEmptyString([
-                            $paymentId,
-                            $gatewayTxnId,
-                            $merchantTxnNo,
-                        ]) ?? ('TXN-' . ($txId ?? uniqid()));
-                        if (strlen($receiptNo) > 50) {
-                            $receiptNo = substr($receiptNo, 0, 50);
-                        }
-                        $existingReceipt = DB::table('cash_receipt_details')
-                            ->where('receipt_number', $receiptNo)
-                            ->lockForUpdate()
-                            ->first();
+                        if (!$existingReceipt && $property) {
+                            $maxId = DB::table('cash_receipt_details')->lockForUpdate()->max('id') ?? 0;
+                            $newId = $maxId + 1;
 
-                        if (!$existingReceipt && $assetId > 0 && $paidAmount > 0) {
-                            $property = DB::table('property_registration')
-                                ->where('AssetId', $assetId)
-                                ->first();
+                            DB::table('cash_receipt_details')->insert([
+                                'id' => $newId,
+                                'asset_number' => $assetId,
+                                'total_paid_amount' => $paidAmount,
+                                'receipt_number' => $receiptNo,
+                                'BranchId' => $property->BranchId,
+                                'DistrictId' => $property->DistrictId,
+                                'CityId' => $property->CityId,
+                                'SectorId' => $property->SectorId,
+                                'IsActive' => 1,
+                                'IsDeleted' => 0,
+                                'created_date' => Carbon::now(),
+                                'CreatedBy' => $userId ?: null,
+                                'CompanyId' => $property->CompanyId ?? 544,
+                            ]);
 
-                            if ($property) {
-                                $maxId = DB::table('cash_receipt_details')->lockForUpdate()->max('id') ?? 0;
-                                $newId = $maxId + 1;
-
-                                DB::table('cash_receipt_details')->insert([
-                                    'id' => $newId,
-                                    'asset_number' => $assetId,
-                                    'total_paid_amount' => $paidAmount,
-                                    'receipt_number' => $receiptNo,
-                                    'BranchId' => $property->BranchId,
-                                    'DistrictId' => $property->DistrictId,
-                                    'CityId' => $property->CityId,
-                                    'SectorId' => $property->SectorId,
-                                    'IsActive' => 1,
-                                    'IsDeleted' => 0,
-                                    'created_date' => Carbon::now(),
-                                    'CreatedBy' => $userId ?: null,
-                                    'CompanyId' => $property->CompanyId ?? 544,
-                                ]);
-
-                                \App\Services\LedgerService::recordPayment($assetId, $paidAmount);
-                            } else {
-                                Log::error('Property registration not found while creating cash receipt', [
-                                    'asset_id' => $assetId,
-                                    'merchant_txn_no' => $merchantTxnNo,
-                                    'receipt_no' => $receiptNo,
-                                ]);
-                            }
+                            \App\Services\LedgerService::recordPayment($assetId, $paidAmount);
                         }
                     }
 
@@ -1278,6 +1444,8 @@ class PaymentController extends Controller
                 ? $emiAmount
                 : (float) $row->DueAmount;
 
+            $remainingDue = max(0.0, round($dueAmount - $allocated, 2));
+
             return (object) [
                 'installment_number' => (int) $row->InstallmentNumber,
                 'due_date_formatted' => $dueDate->format('d M Y'),
@@ -1287,6 +1455,7 @@ class PaymentController extends Controller
                 'interest' => (float) $row->InterestAmount,
                 'gst' => (float) $row->GSTAmount,
                 'total_due' => $totalDue,
+                'remaining_due' => $remainingDue,
                 'total_due_formatted' => $this->formatIndianCurrency($totalDue),
                 'balance_after' => (float) $row->RunningClosingBalance,
                 'balance_after_formatted' => $this->formatIndianCurrency((float) $row->RunningClosingBalance),

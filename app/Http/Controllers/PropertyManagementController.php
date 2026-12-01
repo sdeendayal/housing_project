@@ -2812,49 +2812,50 @@ class PropertyManagementController extends Controller
 
     public function departmentEmiPayments()
     {
-        $properties = DB::table('property_auction_detail as pad')
+        $receiptSums = DB::table('cash_receipt_details')
+            ->select('asset_number', DB::raw('SUM(total_paid_amount) as total_receipts'))
+            ->where('IsDeleted', 0)
+            ->where('IsActive', 1)
+            ->groupBy('asset_number');
 
+        $properties = DB::table('property_auction_detail as pad')
+            ->leftJoinSub($receiptSums, 'cr_sum', 'cr_sum.asset_number', '=', 'pad.AssetId')
             ->join(
                 'property_registration as pr',
                 'pad.AssetId',
                 '=',
                 'pr.AssetId'
             )
-
             ->join(
                 'property_private_purchasers as ppp',
                 'pad.PurchaserID',
                 '=',
                 'ppp.PrivatePurchaserId'
             )
-
             ->leftJoin(
                 'districts as d',
                 'pad.DistrictId',
                 '=',
                 'd.DistrictId'
             )
-
             ->leftJoin(
                 'cities as c',
                 'pad.CityId',
                 '=',
                 'c.CityId'
             )
-
             ->leftJoin(
                 'sectors as s',
                 'pad.SectorId',
                 '=',
                 's.SectorId'
             )
-
             ->select(
                 'pad.PropertyAuctionId',
                 'pad.AssetId',
                 'pad.FlatCost',
-                'pad.ReceivedAmount',
-                'pad.BalanceAmount',
+                DB::raw('(COALESCE(pad.ReceivedAmount, 0) + COALESCE(cr_sum.total_receipts, 0)) as ReceivedAmount'),
+                DB::raw('GREATEST(0, COALESCE(pad.FlatCost, 0) - (COALESCE(pad.ReceivedAmount, 0) + COALESCE(cr_sum.total_receipts, 0))) as BalanceAmount'),
 
                 'pr.AssetName',
                 'pr.AssetSize',
@@ -2867,14 +2868,10 @@ class PropertyManagementController extends Controller
                 'c.CityName as city',
                 's.SectorName as sector'
             )
-
             ->where('pad.IsDeleted', 0)
             ->where('pad.IsActive', 1)
-
             ->orderBy('pad.PropertyAuctionId', 'desc')
-
             ->paginate(20)
-
             ->withQueryString();
 
         return view(

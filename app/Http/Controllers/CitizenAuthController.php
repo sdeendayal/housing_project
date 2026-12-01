@@ -107,7 +107,9 @@ class CitizenAuthController extends Controller
             $flatStatus,
             $purchaseDate,
             $submittedAt,
-            $flatCost
+            $flatCost,
+            $totalPaid,
+            $outstanding
         );
 
         return view('mmsayCitizenDashboard', [
@@ -262,6 +264,7 @@ class CitizenAuthController extends Controller
             (float) ($auction?->BalanceAmount ?? 0),
             $paymentDetails
         );
+        $totalPaid = $paymentSummary['totalPaid'];
         $outstanding = $paymentSummary['outstanding'];
 
         $isAllotted = $auction !== null;
@@ -283,7 +286,9 @@ class CitizenAuthController extends Controller
             $flatStatus,
             $purchaseDate,
             $submittedAt,
-            $flatCost
+            $flatCost,
+            $totalPaid,
+            $outstanding
         );
 
         return view('mmsayCitizenPropertyDetails', [
@@ -359,6 +364,10 @@ class CitizenAuthController extends Controller
                     $q->where('payment_id', $receiptNumber)
                         ->orWhere('gateway_txn_id', $receiptNumber)
                         ->orWhere('merchant_txn_no', $receiptNumber);
+                    if (strlen($receiptNumber) === 50) {
+                        $q->orWhere('payment_id', 'like', $receiptNumber . '%')
+                            ->orWhere('gateway_txn_id', 'like', $receiptNumber . '%');
+                    }
                 })
                 ->first();
         }
@@ -487,7 +496,9 @@ class CitizenAuthController extends Controller
         string $flatStatus,
         ?Carbon $purchaseDate,
         ?Carbon $submittedAt,
-        float $flatCost
+        float $flatCost,
+        ?float $totalPaid = null,
+        ?float $outstanding = null
     ): array {
         if (! $purchaser) {
             return ['basicDetails' => [], 'propertyDetails' => []];
@@ -544,11 +555,13 @@ class CitizenAuthController extends Controller
             ['label' => 'Property Auction ID', 'value' => $this->detailValue($auction->PropertyAuctionId ?? null)],
             ['label' => 'Purchase Date', 'value' => $purchaseDate?->format('d M Y') ?? '—'],
             ['label' => 'Total Property Cost', 'value' => $flatCost > 0 ? $this->formatIndianCurrency($flatCost) : '—'],
-            ['label' => 'Amount Received', 'value' => $auction && (float) $auction->ReceivedAmount > 0
-                ? $this->formatIndianCurrency((float) $auction->ReceivedAmount)
+            ['label' => 'Amount Received', 'value' => $auction
+                ? (($totalPaid ?? (float) $auction->ReceivedAmount) > 0
+                    ? $this->formatIndianCurrency($totalPaid ?? (float) $auction->ReceivedAmount)
+                    : '—')
                 : '—'],
             ['label' => 'Balance Amount', 'value' => $auction
-                ? $this->formatIndianCurrency((float) $auction->BalanceAmount)
+                ? $this->formatIndianCurrency($outstanding ?? (float) $auction->BalanceAmount)
                 : '—'],
         ];
 
@@ -955,21 +968,41 @@ class CitizenAuthController extends Controller
             'upcoming' => $installments->where('status', 'upcoming')->count(),
         ];
 
+        $onlineTxModes = [];
+        $successfulTxRows = DB::table('payment_transactions')
+            ->where('asset_id', $assetId)
+            ->where('status', 'SUCCESS')
+            ->get(['payment_id', 'gateway_txn_id', 'merchant_txn_no', 'payment_mode']);
+
+        foreach ($successfulTxRows as $txRow) {
+            $modeLabel = 'Online' . (! empty($txRow->payment_mode) ? ' (' . $txRow->payment_mode . ')' : '');
+            foreach ([$txRow->payment_id, $txRow->gateway_txn_id, $txRow->merchant_txn_no] as $keyCandidate) {
+                if (! empty($keyCandidate)) {
+                    $trimmedKey = trim((string) $keyCandidate);
+                    $onlineTxModes[$trimmedKey] = $modeLabel;
+                    if (strlen($trimmedKey) > 50) {
+                        $onlineTxModes[substr($trimmedKey, 0, 50)] = $modeLabel;
+                    }
+                }
+            }
+        }
+
         $receipts = DB::table('cash_receipt_details')
             ->where('asset_number', $assetId)
             ->where('IsDeleted', 0)
             ->where('IsActive', 1)
             ->orderBy('created_date')
             ->get()
-            ->map(function ($row) {
+            ->map(function ($row) use ($onlineTxModes) {
                 $date = $row->created_date ? Carbon::parse($row->created_date) : null;
+                $formattedNumber = $this->formatReceiptNumber($row->receipt_number);
 
                 return (object) [
                     'id' => (int) $row->id,
-                    'receipt_number' => $this->formatReceiptNumber($row->receipt_number),
+                    'receipt_number' => $formattedNumber,
                     'date_formatted' => $date?->format('d M Y') ?? '—',
                     'amount_formatted' => $this->formatIndianCurrency((float) $row->total_paid_amount),
-                    'mode' => 'Cash Receipt',
+                    'mode' => $onlineTxModes[$formattedNumber] ?? 'Cash Receipt',
                 ];
             });
 

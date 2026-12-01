@@ -66,7 +66,10 @@
 
 @section('content')
 <div class="pg-result-wrap">
-    <div class="pg-result-card" id="processingCard">
+    @php
+        $showImmediately = ($payment['status'] ?? 'FAIL') !== 'SUCCESS';
+    @endphp
+    <div class="pg-result-card {{ $showImmediately ? 'hidden' : '' }}" id="processingCard">
         <div class="pg-result-top">
             <span class="material-symbols-outlined text-[28px] mb-1">account_balance</span>
             <p class="text-[12px] font-extrabold m-0">MMSAY Payment Gateway</p>
@@ -112,7 +115,7 @@
         </div>
     </div>
 
-    <div class="pg-result-card hidden mt-3" id="finalResult">
+    <div class="pg-result-card {{ $showImmediately ? '' : 'hidden mt-3' }}" id="finalResult">
         <div class="p-5 sm:p-6 text-center">
             @if ($payment['status'] === 'SUCCESS')
                 <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
@@ -256,6 +259,7 @@
 @endsection
 
 @push('scripts')
+@if ($payment['status'] === 'SUCCESS')
 <script>
 (function () {
     const steps = ['step1', 'step2', 'step3', 'step4'];
@@ -286,22 +290,21 @@
                 document.getElementById('processingCard').classList.add('hidden');
                 document.getElementById('finalResult').classList.remove('hidden');
 
-                @if ($payment['status'] === 'SUCCESS')
-                    setTimeout(function() {
-                        Swal.fire({
-                            title: 'Payment Successful!',
-                            text: 'Your transaction has been processed successfully and the receipt is generated. You can now review your receipt details below.',
-                            icon: 'success',
-                            confirmButtonText: 'OK',
-                            confirmButtonColor: '#4f46e5',
-                            allowOutsideClick: true,
-                            allowEscapeKey: true
-                        });
-                    }, 300);
-                @endif
-            }, 800);
+                setTimeout(function() {
+                    Swal.fire({
+                        title: 'Payment Successful!',
+                        text: 'Your transaction has been processed successfully and the receipt is generated. You can now review your receipt details below.',
+                        icon: 'success',
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#4f46e5',
+                        allowOutsideClick: true,
+                        allowEscapeKey: true
+                    });
+                }, 300);
+            }, 400);
         }
-    }, 1200);
+    }, 600);
 })();
 </script>
+@endif
 @endpush
