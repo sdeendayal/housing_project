@@ -350,6 +350,23 @@ class CitizenAuthController extends Controller
         $purchaser = $this->findPurchaserForUser($user);
         $receiptNumber = $this->formatReceiptNumber($receipt->receipt_number);
 
+        $onlineTx = null;
+        if ($receiptNumber !== '—') {
+            $onlineTx = DB::table('payment_transactions')
+                ->where('asset_id', $receipt->asset_number)
+                ->where('status', 'SUCCESS')
+                ->where(function ($q) use ($receiptNumber) {
+                    $q->where('payment_id', $receiptNumber)
+                        ->orWhere('gateway_txn_id', $receiptNumber)
+                        ->orWhere('merchant_txn_no', $receiptNumber);
+                })
+                ->first();
+        }
+
+        $paymentMode = $onlineTx
+            ? ('Online' . (! empty($onlineTx->payment_mode) ? ' (' . $onlineTx->payment_mode . ')' : ''))
+            : 'Cash Receipt';
+
         $receiptData = [
             'receipt_number' => $receiptNumber,
             'amount' => $this->formatIndianCurrency((float) $receipt->total_paid_amount),
@@ -369,7 +386,7 @@ class CitizenAuthController extends Controller
             'district' => $receipt->district_name ?? '—',
             'city' => $receipt->city_name ?? '—',
             'sector' => $receipt->sector_name ?? '—',
-            'mode' => 'Cash Receipt',
+            'mode' => $paymentMode,
         ];
 
         $pdf = Pdf::loadView('mmsay.citizen.pdf.cash-receipt', ['receipt' => $receiptData])

@@ -507,4 +507,59 @@ class PaymentFlowTest extends TestCase
         $overRes->assertSessionHas('error');
         $this->assertDatabaseCount('payment_transactions', 0);
     }
+
+    public function test_pay_submit_truncates_long_exception_and_allows_partial_payment_without_schedule(): void
+    {
+        DB::table('installment_due')->where('AssetId', $this->assetId)->delete();
+
+        Http::fake(function () {
+            throw new \RuntimeException(str_repeat('X', 400));
+        });
+
+        $res = $this->actingAs($this->citizen)->post('/mmsay/citizen/payment/pay', [
+            'asset_id' => $this->assetId,
+            'amount_raw' => 1000.00,
+        ]);
+        $res->assertRedirect();
+        $res->assertSessionHas('error');
+
+        $tx = DB::table('payment_transactions')->first();
+        $this->assertNotNull($tx);
+        $this->assertSame('FAIL', $tx->status);
+        $this->assertSame('CONNECTION_EXCEPTION', $tx->response_code);
+        $this->assertLessThanOrEqual(255, strlen((string) $tx->response_description));
+    }
+
+    public function test_pending_gateway_status_does_not_mark_transaction_failed(): void
+    {
+        $txId = DB::table('payment_transactions')->insertGetId([
+            'user_id' => $this->citizen->id,
+            'asset_id' => $this->assetId,
+            'merchant_txn_no' => 'MSY26120112000000088',
+            'amount' => 2222.00,
+            'status' => 'PENDING',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $pendingPayload = $this->signPhiCommercePayload([
+            'merchantTxnNo' => 'MSY26120112000000088',
+            'amount' => '2222.00',
+            'status' => 'REQ',
+            'responseCode' => 'P0030',
+            'respDescription' => 'Awaiting user confirmation',
+        ]);
+
+        $cbRes = $this->post('/api/mmsay/citizen/payment/callback', $pendingPayload);
+        $cbRes->assertRedirect();
+        $this->assertStringContainsString('status=PENDING', $cbRes->headers->get('Location'));
+
+        $whRes = $this->postJson('/api/payment/webhook', $pendingPayload);
+        $whRes->assertStatus(200)->assertJson(['status' => 'PENDING']);
+
+        $this->assertDatabaseHas('payment_transactions', [
+            'id' => $txId,
+            'status' => 'PENDING',
+        ]);
+    }
 }

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Carbon\Carbon;
 use App\Models\User;
@@ -249,8 +250,8 @@ class PaymentController extends Controller
                     ->where('merchant_txn_no', $merchantTxnNo)
                     ->update([
                         'status' => 'FAIL',
-                        'response_code' => $data['responseCode'] ?? 'INIT_FAIL',
-                        'response_description' => $data['respDescription'] ?? 'Gateway initiation failed (missing redirect URL)',
+                        'response_code' => $this->truncateString($data['responseCode'] ?? 'INIT_FAIL', 100),
+                        'response_description' => $this->truncateString($data['respDescription'] ?? 'Gateway initiation failed (missing redirect URL)'),
                         'response_payload_dump' => json_encode($data),
                         'updated_at' => now(),
                     ]);
@@ -267,7 +268,7 @@ class PaymentController extends Controller
                 ->update([
                     'status' => 'FAIL',
                     'response_code' => 'GATEWAY_ERROR_' . $response->status(),
-                    'response_description' => 'Payment gateway connection error (' . $response->status() . ')',
+                    'response_description' => $this->truncateString('Payment gateway connection error (' . $response->status() . ')'),
                     'updated_at' => now(),
                 ]);
             
@@ -280,7 +281,7 @@ class PaymentController extends Controller
                 ->update([
                     'status' => 'FAIL',
                     'response_code' => 'CONNECTION_EXCEPTION',
-                    'response_description' => $e->getMessage(),
+                    'response_description' => $this->truncateString($e->getMessage()),
                     'updated_at' => now(),
                 ]);
             return redirect()->back()->with('error', 'Payment gateway connection failed.');
@@ -326,8 +327,11 @@ class PaymentController extends Controller
             ]);
         }
 
-        $status = $cleanParams['status'] ?? $request->input('status', '');
-        $isSuccess = ($status === 'SUC' || ($cleanParams['responseCode'] ?? '') === '0000');
+        $status = strtoupper(trim((string) ($cleanParams['status'] ?? $request->input('status', ''))));
+        $responseCode = trim((string) ($cleanParams['responseCode'] ?? ''));
+        $isSuccess = ($status === 'SUC' || $responseCode === '0000');
+        $isPendingStatus = in_array($status, ['REQ', 'INI', 'PENDING', 'PND'], true)
+            || ($responseCode === 'P0030' && $status !== 'REJ' && $status !== 'FAIL');
         $merchantTxnNo = $cleanParams['merchantTxnNo'] ?? null;
 
         if ($isSuccess) {
@@ -358,6 +362,17 @@ class PaymentController extends Controller
                 'amount' => '₹ ' . number_format($displayAmount, 2),
                 'mode' => $cleanParams['paymentMode'] ?? 'N/A',
                 'date' => $this->formatGatewayDateTime($cleanParams['paymentDateTime'] ?? null),
+            ]);
+        }
+
+        if ($isPendingStatus) {
+            return redirect()->route('citizen.payment.result', [
+                'status' => 'PENDING',
+                'message' => $cleanParams['respDescription'] ?? 'Transaction is awaiting confirmation from the bank.',
+                'txn_id' => $cleanParams['txnID'] ?? 'N/A',
+                'order_id' => $merchantTxnNo ?? 'N/A',
+                'amount' => '₹ ' . number_format((float)($cleanParams['amount'] ?? 0), 2),
+                'mode' => $cleanParams['paymentMode'] ?? 'N/A',
             ]);
         }
 
@@ -414,8 +429,11 @@ class PaymentController extends Controller
         }
 
         $merchantTxnNo = $cleanParams['merchantTxnNo'] ?? null;
-        $status = $cleanParams['status'] ?? '';
-        $isSuccess = ($status === 'SUC' || ($cleanParams['responseCode'] ?? '') === '0000');
+        $status = strtoupper(trim((string) ($cleanParams['status'] ?? '')));
+        $responseCode = trim((string) ($cleanParams['responseCode'] ?? ''));
+        $isSuccess = ($status === 'SUC' || $responseCode === '0000');
+        $isPendingStatus = in_array($status, ['REQ', 'INI', 'PENDING', 'PND'], true)
+            || ($responseCode === 'P0030' && $status !== 'REJ' && $status !== 'FAIL');
 
         if ($isSuccess) {
             $result = $this->finalizeSuccessfulTransaction(
@@ -435,6 +453,13 @@ class PaymentController extends Controller
             return response()->json([
                 'status' => 'SUCCESS',
                 'message' => 'Payment Advice processed successfully'
+            ], 200);
+        }
+
+        if ($isPendingStatus) {
+            return response()->json([
+                'status' => 'PENDING',
+                'message' => 'Payment Advice acknowledged; transaction remains pending'
             ], 200);
         }
 
@@ -656,6 +681,20 @@ class PaymentController extends Controller
                 }
 
                 // If still pending (P0030 / Awaiting user action / REQ)
+                $isGatewayPending = empty($responseCode)
+                    || in_array($responseCode, ['P0030', '0000'], true)
+                    || in_array($txnStatus, ['REQ', 'INI', 'PND', 'PENDING', ''], true);
+
+                if (!$isGatewayPending) {
+                    Log::warning('Phicommerce status check returned unexpected non-terminal response code', [
+                        'merchant_txn_no' => $tx->merchant_txn_no,
+                        'responseCode' => $responseCode,
+                        'txnStatus' => $txnStatus,
+                        'respDescription' => $respDescription,
+                    ]);
+                    return redirect()->back()->with('warning', 'Gateway verification returned an unexpected status (' . $responseCode . '). Please try again later.');
+                }
+
                 $createdAt = $tx->created_at ? Carbon::parse($tx->created_at) : null;
                 $diffInHours = $createdAt ? $createdAt->diffInHours(now()) : 9999;
                 $isOldEnoughToFail = $diffInHours >= 24 || ($isUatOrStaging && $createdAt && $createdAt->diffInMinutes(now()) >= 5);
@@ -755,15 +794,18 @@ class PaymentController extends Controller
                     $amountToPay = $maxAllowedAmount;
                     $minAmountToPay = $maxAllowedAmount;
                 } else {
-                    $rawDue = $firstUnpaid ? (float) $firstUnpaid->total_due : $outstanding;
-                    $amountToPay = round(min($rawDue, $maxAllowedAmount), 2);
+                    $floor = $maxAllowedAmount >= 1.0 ? 1.0 : $maxAllowedAmount;
                     if ($flatCost > 0 && $outstanding <= 0) {
                         $amountToPay = 0.0;
                         $minAmountToPay = 0.0;
+                    } elseif ($firstUnpaid) {
+                        $rawDue = (float) $firstUnpaid->total_due;
+                        $amountToPay = max($floor, round(min($rawDue, $maxAllowedAmount), 2));
+                        $minAmountToPay = $amountToPay;
                     } else {
-                        $floor = $maxAllowedAmount >= 1.0 ? 1.0 : $maxAllowedAmount;
-                        $minAmountToPay = max($floor, $amountToPay);
-                        $amountToPay = max($floor, $amountToPay);
+                        // No installment schedule (or all scheduled rows paid while balance remains): allow flexible payment from ₹1 up to maxAllowedAmount
+                        $amountToPay = max($floor, round(min(2222.00, $maxAllowedAmount), 2));
+                        $minAmountToPay = $floor;
                     }
                 }
             }
@@ -875,15 +917,30 @@ class PaymentController extends Controller
                     $alreadySuccess = ($txLog && $txLog->status === 'SUCCESS');
                     $paidAmount = (float) ($params['amount'] ?? ($txLog->amount ?? 0));
 
+                    if (!$txLog) {
+                        Log::warning('Gateway success payload received for unknown transaction record', [
+                            'merchantTxnNo' => $merchantTxnNo,
+                            'txId' => $txId,
+                            'amount' => $paidAmount,
+                        ]);
+                    } elseif (abs($paidAmount - (float) $txLog->amount) > 0.01) {
+                        Log::warning('Payment amount mismatch between initiated transaction and gateway payload', [
+                            'merchantTxnNo' => $merchantTxnNo,
+                            'txId' => $txId,
+                            'initiated_amount' => (float) $txLog->amount,
+                            'gateway_amount' => $paidAmount,
+                        ]);
+                    }
+
                     if (!$alreadySuccess) {
                         $assetId = (int) ($params['addlParam1'] ?? 0) ?: (int) ($txLog->asset_id ?? 0);
                         $userId = (int) ($params['addlParam2'] ?? 0) ?: (int) ($txLog->user_id ?? 0);
 
-                        $gatewayTxnId = $this->firstNonEmptyString([$params['txnID'] ?? null]);
-                        $paymentId = $this->firstNonEmptyString([$params['paymentID'] ?? null]);
-                        $paymentMode = $this->firstNonEmptyString([$params['paymentMode'] ?? null]);
-                        $respCode = $this->firstNonEmptyString([$params['responseCode'] ?? null]) ?? '0000';
-                        $respDesc = $this->firstNonEmptyString([$params['respDescription'] ?? null]) ?? 'Success';
+                        $gatewayTxnId = $this->truncateString($this->firstNonEmptyString([$params['txnID'] ?? null]), 250);
+                        $paymentId = $this->truncateString($this->firstNonEmptyString([$params['paymentID'] ?? null]), 250);
+                        $paymentMode = $this->truncateString($this->firstNonEmptyString([$params['paymentMode'] ?? null]), 100);
+                        $respCode = $this->truncateString($this->firstNonEmptyString([$params['responseCode'] ?? null]) ?? '0000', 100);
+                        $respDesc = $this->truncateString($this->firstNonEmptyString([$params['respDescription'] ?? null]) ?? 'Success');
 
                         if ($txId) {
                             DB::table('payment_transactions')
@@ -918,6 +975,9 @@ class PaymentController extends Controller
                             $gatewayTxnId,
                             $merchantTxnNo,
                         ]) ?? ('TXN-' . ($txId ?? uniqid()));
+                        if (strlen($receiptNo) > 50) {
+                            $receiptNo = substr($receiptNo, 0, 50);
+                        }
                         $existingReceipt = DB::table('cash_receipt_details')
                             ->where('receipt_number', $receiptNo)
                             ->lockForUpdate()
@@ -1023,11 +1083,11 @@ class PaymentController extends Controller
                     ->where('id', $txLog->id)
                     ->update([
                         'status' => $status,
-                        'gateway_txn_id' => $params['txnID'] ?? $txLog->gateway_txn_id,
-                        'payment_id' => $params['paymentID'] ?? $txLog->payment_id,
-                        'payment_mode' => $params['paymentMode'] ?? $txLog->payment_mode,
-                        'response_code' => $responseCode,
-                        'response_description' => $description,
+                        'gateway_txn_id' => $this->truncateString($params['txnID'] ?? $txLog->gateway_txn_id, 250),
+                        'payment_id' => $this->truncateString($params['paymentID'] ?? $txLog->payment_id, 250),
+                        'payment_mode' => $this->truncateString($params['paymentMode'] ?? $txLog->payment_mode, 100),
+                        'response_code' => $this->truncateString($responseCode, 100),
+                        'response_description' => $this->truncateString($description),
                         'response_payload_dump' => json_encode($rawPayload),
                         'updated_at' => now(),
                     ]);
@@ -1046,6 +1106,15 @@ class PaymentController extends Controller
                 throw $e;
             }
         }
+    }
+
+    private function truncateString(mixed $value, int $maxLength = 250): ?string
+    {
+        if (!is_scalar($value)) {
+            return null;
+        }
+
+        return Str::limit((string) $value, $maxLength, '...');
     }
 
     private function firstNonEmptyString(array $candidates): ?string
