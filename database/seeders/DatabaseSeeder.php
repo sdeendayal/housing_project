@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
             RegistarySeeder::class,
             CitizenUserSeeder::class,
             DepartmentUserSeeder::class,
-            DistrictOfficerSeeder::class,
+            // DistrictOfficerSeeder::class,
             PhysicalPossessionUserSeeder::class,
             // LedgerSeeder::class,
             // InstallmentDueSeeder::class,
