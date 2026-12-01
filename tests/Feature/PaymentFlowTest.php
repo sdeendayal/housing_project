@@ -394,4 +394,117 @@ class PaymentFlowTest extends TestCase
             'total_paid_amount' => 2222.00,
         ]);
     }
+
+    public function test_callback_without_hash_redirects_to_public_result_and_empty_payment_id_falls_back(): void
+    {
+        $missingHashRes = $this->post('/api/mmsay/citizen/payment/callback', [
+            'merchantTxnNo' => 'MSY26120112000000099',
+            'amount' => '2222.00',
+        ]);
+        $missingHashRes->assertRedirect();
+        $this->assertStringContainsString('/mmsay/citizen/payment/result', $missingHashRes->headers->get('Location'));
+        $this->assertStringContainsString('status=FAIL', $missingHashRes->headers->get('Location'));
+
+        $txA = DB::table('payment_transactions')->insertGetId([
+            'user_id' => $this->citizen->id,
+            'asset_id' => $this->assetId,
+            'merchant_txn_no' => 'MSY26120112000000011',
+            'amount' => 2222.00,
+            'status' => 'PENDING',
+            'created_at' => now()->subMinutes(5),
+            'updated_at' => now()->subMinutes(5),
+        ]);
+
+        $txB = DB::table('payment_transactions')->insertGetId([
+            'user_id' => $this->citizen->id,
+            'asset_id' => $this->assetId,
+            'merchant_txn_no' => 'MSY26120112000000012',
+            'amount' => 2222.00,
+            'status' => 'PENDING',
+            'created_at' => now()->subMinutes(5),
+            'updated_at' => now()->subMinutes(5),
+        ]);
+
+        Http::fake([
+            '*' => Http::sequence()
+                ->push([
+                    'responseCode' => '0000',
+                    'txnStatus' => 'SUC',
+                    'txnResponseCode' => '',
+                    'txnID' => 'GW_EMPTY_1',
+                    'paymentID' => '',
+                    'paymentMode' => 'UPI',
+                ], 200)
+                ->push([
+                    'responseCode' => '0000',
+                    'txnStatus' => 'SUC',
+                    'txnResponseCode' => '0000',
+                    'txnID' => '',
+                    'paymentID' => '',
+                    'paymentMode' => 'UPI',
+                ], 200),
+        ]);
+
+        $this->actingAs($this->citizen)->get("/mmsay/citizen/payment/reconcile/{$txA}")->assertSessionHas('success');
+        $this->actingAs($this->citizen)->get("/mmsay/citizen/payment/reconcile/{$txB}")->assertSessionHas('success');
+
+        $this->assertDatabaseHas('cash_receipt_details', ['receipt_number' => 'GW_EMPTY_1']);
+        $this->assertDatabaseHas('cash_receipt_details', ['receipt_number' => 'MSY26120112000000012']);
+    }
+
+    public function test_payment_status_without_installment_schedule_counts_receipts_and_shows_logs(): void
+    {
+        DB::table('installment_due')->where('AssetId', $this->assetId)->delete();
+
+        DB::table('cash_receipt_details')->insert([
+            'id' => 1,
+            'asset_number' => $this->assetId,
+            'total_paid_amount' => 5000.00,
+            'receipt_number' => 'RCPT-NO-SCHED-1',
+            'BranchId' => (int) DB::table('em_offices')->value('BranchId'),
+            'DistrictId' => (int) DB::table('districts')->value('DistrictId'),
+            'CityId' => 3200,
+            'SectorId' => 700,
+            'IsActive' => 1,
+            'IsDeleted' => 0,
+            'created_date' => now(),
+            'CreatedBy' => $this->citizen->id,
+            'CompanyId' => 544,
+        ]);
+
+        DB::table('payment_transactions')->insert([
+            'user_id' => $this->citizen->id,
+            'asset_id' => $this->assetId,
+            'merchant_txn_no' => 'MSY26120112000000055',
+            'amount' => 2222.00,
+            'status' => 'PENDING',
+            'created_at' => now()->subMinutes(5),
+            'updated_at' => now()->subMinutes(5),
+        ]);
+
+        $res = $this->actingAs($this->citizen)->get('/mmsay-payment-status');
+        $res->assertOk();
+        $res->assertSee('15,000.00');
+        $res->assertSee('85,000.00');
+        $res->assertSee('RCPT-NO-SCHED-1');
+        $res->assertSee('MSY26120112000000055');
+    }
+
+    public function test_pay_submit_caps_max_amount_by_outstanding_when_flat_cost_below_100000(): void
+    {
+        DB::table('property_auction_detail')
+            ->where('AssetId', $this->assetId)
+            ->update([
+                'FlatCost' => 20000.00,
+                'ReceivedAmount' => 10000.00,
+                'BalanceAmount' => 10000.00,
+            ]);
+
+        $overRes = $this->actingAs($this->citizen)->post('/mmsay/citizen/payment/pay', [
+            'asset_id' => $this->assetId,
+            'amount_raw' => 15000.00,
+        ]);
+        $overRes->assertSessionHas('error');
+        $this->assertDatabaseCount('payment_transactions', 0);
+    }
 }

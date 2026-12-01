@@ -295,7 +295,14 @@ class PaymentController extends Controller
 
         if (!$responseParams || !isset($responseParams['secureHash'])) {
             Log::error('Phicommerce callback secureHash missing', ['params' => $responseParams]);
-            return redirect()->route('citizen.payment-status')->with('error', 'Invalid callback hash.');
+            return redirect()->route('citizen.payment.result', [
+                'status' => 'FAIL',
+                'message' => 'Invalid callback hash.',
+                'txn_id' => $responseParams['txnID'] ?? 'N/A',
+                'order_id' => $responseParams['merchantTxnNo'] ?? 'N/A',
+                'amount' => '₹ ' . number_format((float)($responseParams['amount'] ?? 0), 2),
+                'mode' => $responseParams['paymentMode'] ?? 'N/A',
+            ]);
         }
 
         $verification = $this->verifyPhiCommerceHash($responseParams);
@@ -623,14 +630,14 @@ class PaymentController extends Controller
                     return redirect()->back()->with('error', 'Payment check completed. The transaction was cancelled or rejected by the gateway.');
                 }
 
-                if ($txnStatus === 'SUC' && $txnResponseCode === '0000') {
+                if ($txnStatus === 'SUC' && ($txnResponseCode === '0000' || ($txnResponseCode === '' && $responseCode === '0000'))) {
                     $normalizedParams = [
                         'merchantTxnNo' => $tx->merchant_txn_no,
                         'amount' => $data['amount'] ?? $tx->amount,
                         'txnID' => $data['txnID'] ?? null,
                         'paymentID' => $data['paymentID'] ?? null,
                         'paymentMode' => $data['paymentMode'] ?? null,
-                        'responseCode' => $txnResponseCode,
+                        'responseCode' => $txnResponseCode ?: ($responseCode ?: '0000'),
                         'respDescription' => $txnRespDescription ?: 'Transaction successful',
                     ];
 
@@ -731,7 +738,10 @@ class PaymentController extends Controller
 
             $totalPaid = (float) $paymentSummary['totalPaid'];
             $outstanding = (float) ($paymentSummary['outstanding'] ?? 0.0);
-            $maxAllowedAmount = max(0.0, round(100000.00 - $totalPaid, 2));
+            $schemeCapRemaining = max(0.0, round(100000.00 - $totalPaid, 2));
+            $maxAllowedAmount = $flatCost > 0
+                ? max(0.0, round(min($schemeCapRemaining, $outstanding), 2))
+                : $schemeCapRemaining;
 
             $firstUnpaid = collect($paymentDetails['installments'])->first(function ($inst) {
                 return in_array($inst->status, ['overdue', 'partial', 'upcoming']);
@@ -869,16 +879,22 @@ class PaymentController extends Controller
                         $assetId = (int) ($params['addlParam1'] ?? 0) ?: (int) ($txLog->asset_id ?? 0);
                         $userId = (int) ($params['addlParam2'] ?? 0) ?: (int) ($txLog->user_id ?? 0);
 
+                        $gatewayTxnId = $this->firstNonEmptyString([$params['txnID'] ?? null]);
+                        $paymentId = $this->firstNonEmptyString([$params['paymentID'] ?? null]);
+                        $paymentMode = $this->firstNonEmptyString([$params['paymentMode'] ?? null]);
+                        $respCode = $this->firstNonEmptyString([$params['responseCode'] ?? null]) ?? '0000';
+                        $respDesc = $this->firstNonEmptyString([$params['respDescription'] ?? null]) ?? 'Success';
+
                         if ($txId) {
                             DB::table('payment_transactions')
                                 ->where('id', $txId)
                                 ->update([
                                     'status' => 'SUCCESS',
-                                    'gateway_txn_id' => $params['txnID'] ?? null,
-                                    'payment_id' => $params['paymentID'] ?? null,
-                                    'payment_mode' => $params['paymentMode'] ?? null,
-                                    'response_code' => $params['responseCode'] ?? '0000',
-                                    'response_description' => $params['respDescription'] ?? 'Success',
+                                    'gateway_txn_id' => $gatewayTxnId,
+                                    'payment_id' => $paymentId,
+                                    'payment_mode' => $paymentMode,
+                                    'response_code' => $respCode,
+                                    'response_description' => $respDesc,
                                     'response_payload_dump' => json_encode($rawPayload),
                                     'updated_at' => now(),
                                 ]);
@@ -887,17 +903,21 @@ class PaymentController extends Controller
                                 ->where('merchant_txn_no', $merchantTxnNo)
                                 ->update([
                                     'status' => 'SUCCESS',
-                                    'gateway_txn_id' => $params['txnID'] ?? null,
-                                    'payment_id' => $params['paymentID'] ?? null,
-                                    'payment_mode' => $params['paymentMode'] ?? null,
-                                    'response_code' => $params['responseCode'] ?? '0000',
-                                    'response_description' => $params['respDescription'] ?? 'Success',
+                                    'gateway_txn_id' => $gatewayTxnId,
+                                    'payment_id' => $paymentId,
+                                    'payment_mode' => $paymentMode,
+                                    'response_code' => $respCode,
+                                    'response_description' => $respDesc,
                                     'response_payload_dump' => json_encode($rawPayload),
                                     'updated_at' => now(),
                                 ]);
                         }
 
-                        $receiptNo = $params['paymentID'] ?? ($params['txnID'] ?? ($merchantTxnNo ?: ('TXN-' . ($txId ?? uniqid()))));
+                        $receiptNo = $this->firstNonEmptyString([
+                            $paymentId,
+                            $gatewayTxnId,
+                            $merchantTxnNo,
+                        ]) ?? ('TXN-' . ($txId ?? uniqid()));
                         $existingReceipt = DB::table('cash_receipt_details')
                             ->where('receipt_number', $receiptNo)
                             ->lockForUpdate()
@@ -1026,6 +1046,21 @@ class PaymentController extends Controller
                 throw $e;
             }
         }
+    }
+
+    private function firstNonEmptyString(array $candidates): ?string
+    {
+        foreach ($candidates as $candidate) {
+            if (!is_scalar($candidate)) {
+                continue;
+            }
+            $trimmed = trim((string) $candidate);
+            if ($trimmed !== '') {
+                return $trimmed;
+            }
+        }
+
+        return null;
     }
 
     private function formatGatewayDateTime(?string $value): string
@@ -1344,14 +1379,15 @@ class PaymentController extends Controller
         array $paymentDetails
     ): array {
         $installments = $paymentDetails['installments'];
+        $installmentPayments = (float) ($paymentDetails['installmentPaidTotal'] ?? 0);
+        $totalPaid = $fallbackPaid + $installmentPayments;
 
-        if ($installments->isEmpty()) {
-            $totalPaid = $fallbackPaid;
-            $outstanding = $fallbackOutstanding;
+        if ($flatCost > 0) {
+            $outstanding = max(0.0, round($flatCost - $totalPaid, 2));
+        } elseif ($installments->isEmpty()) {
+            $outstanding = max(0.0, round($fallbackOutstanding - $installmentPayments, 2));
         } else {
-            $installmentPayments = (float) ($paymentDetails['installmentPaidTotal'] ?? 0);
-            $totalPaid = $fallbackPaid + $installmentPayments;
-            $outstanding = $flatCost > 0 ? max(0.0, $flatCost - $totalPaid) : 0.0;
+            $outstanding = 0.0;
         }
 
         $paymentProgress = $flatCost > 0 ? (int) min(100, round(($totalPaid / $flatCost) * 100)) : 0;

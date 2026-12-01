@@ -66,6 +66,9 @@
             </table>
         </div>
     </div>
+@else
+    <p class="text-[10px] text-slate-500 m-0 mt-3">No installment records found for your allotted property.</p>
+@endif
 
     {{-- Payment receipts --}}
     @if ($paymentReceipts->isNotEmpty())
@@ -267,6 +270,3 @@
         </script>
     </div>
     @endif
-@else
-    <p class="text-[10px] text-slate-500 m-0 mt-3">No installment records found for your allotted property.</p>
-@endif

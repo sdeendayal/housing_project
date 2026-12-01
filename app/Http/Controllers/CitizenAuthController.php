@@ -194,7 +194,7 @@ class CitizenAuthController extends Controller
 
         $hasOutstanding = $auction !== null && $outstanding > 0;
         $isFullyPaid = $auction !== null && $outstanding <= 0 && $flatCost > 0;
-        $reachedLimit = ($totalPaid >= 100000.00);
+        $reachedLimit = ($totalPaid >= 100000.00) || $isFullyPaid;
         $applicationNo = $purchaser?->ApplicationNo;
         $applicationId = $applicationNo
             ? 'HR-MMSAY-'.($purchaseDate?->format('Y') ?? now()->format('Y')).'-'.$applicationNo
@@ -402,13 +402,19 @@ class CitizenAuthController extends Controller
             (int) $mobile,
         ]);
 
+        $isMysql = in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true);
+
         return DB::table('property_private_purchasers as ppp')
             ->leftJoin('districts as d', 'ppp.DistrictId', '=', 'd.DistrictId')
             ->where('ppp.IsActive', 1)
             ->where('ppp.IsDeleted', 0)
-            ->where(function ($query) use ($variants, $mobile) {
-                $query->whereIn('ppp.MobileNo', $variants)
-                    ->orWhereRaw('RIGHT(CAST(ppp.MobileNo AS CHAR), 10) = ?', [$mobile]);
+            ->where(function ($query) use ($variants, $mobile, $isMysql) {
+                $query->whereIn('ppp.MobileNo', $variants);
+                if ($isMysql) {
+                    $query->orWhereRaw('RIGHT(CAST(ppp.MobileNo AS CHAR), 10) = ?', [$mobile]);
+                } else {
+                    $query->orWhereRaw('SUBSTR(CAST(ppp.MobileNo AS TEXT), -10) = ?', [$mobile]);
+                }
             })
             ->select('ppp.*', 'd.DistrictName')
             ->orderBy('ppp.PrivatePurchaserId')
@@ -765,16 +771,15 @@ class CitizenAuthController extends Controller
         array $paymentDetails
     ): array {
         $installments = $paymentDetails['installments'];
+        $installmentPayments = (float) ($paymentDetails['installmentPaidTotal'] ?? 0);
+        $totalPaid = $fallbackPaid + $installmentPayments;
 
-        // dd($installments);
-
-        if ($installments->isEmpty()) {
-            $totalPaid = $fallbackPaid;
-            $outstanding = $fallbackOutstanding;
+        if ($flatCost > 0) {
+            $outstanding = max(0.0, round($flatCost - $totalPaid, 2));
+        } elseif ($installments->isEmpty()) {
+            $outstanding = max(0.0, round($fallbackOutstanding - $installmentPayments, 2));
         } else {
-            $installmentPayments = (float) ($paymentDetails['installmentPaidTotal'] ?? 0);
-            $totalPaid = $fallbackPaid + $installmentPayments;
-            $outstanding = $flatCost > 0 ? max(0.0, $flatCost - $totalPaid) : 0.0;
+            $outstanding = 0.0;
         }
 
         $paymentProgress = $flatCost > 0
