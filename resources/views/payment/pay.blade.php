@@ -235,9 +235,15 @@
         form.addEventListener('submit', function (e) {
             const val = parseFloat(amountInput.value) || 0;
             const minAllowed = parseFloat(amountInput.getAttribute('min')) || 1;
-            if (val < minAllowed) {
+            const maxAllowed = parseFloat(amountInput.getAttribute('max')) || 100000;
+            if (val <= 0 || val < minAllowed) {
                 e.preventDefault();
                 alert('Payment amount cannot be less than the minimum required installment of ₹' + minAllowed.toLocaleString('en-IN', { minimumFractionDigits: 2 }));
+                return false;
+            }
+            if (val > maxAllowed) {
+                e.preventDefault();
+                alert('Payment amount cannot exceed ₹' + maxAllowed.toLocaleString('en-IN', { minimumFractionDigits: 2 }));
                 return false;
             }
 

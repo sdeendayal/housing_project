@@ -54,78 +54,41 @@ class PaymentController extends Controller
         ]);
     }
 
-    public function payForm(): View
+    public function payForm(): View|RedirectResponse
     {
         $user = Auth::user();
         $purchaser = $this->findPurchaserForUser($user);
+        $context = $this->resolveCitizenPaymentContext($purchaser);
 
-        $auction = null;
-        $flatCost = 0.0;
-        $outstanding = 0.0;
-        $amountToPay = 2222.00;
-        $totalPaid = 0.0;
-        $maxAllowedAmount = 100000.00;
-        $isLastInstallment = false;
-
-        if ($purchaser) {
-            $auction = DB::table('property_auction_detail as pad')
-                ->where('pad.PurchaserID', $purchaser->PrivatePurchaserId)
-                ->where('pad.IsDeleted', 0)
-                ->where('pad.IsActive', 1)
-                ->orderByDesc('pad.CreatedDate')
-                ->first();
-
-            if ($auction) {
-                $flatCost = (float) $auction->FlatCost;
-            }
+        if (!$purchaser || !$context['auction']) {
+            return redirect()->route('citizen.payment-status')
+                ->with('error', 'No active allotted property found for payment.');
         }
 
-        if ($auction) {
-            $paymentDetails = $this->getPaymentDetails(
-                $auction->AssetId,
-                $flatCost,
-                (float) ($auction->ReceivedAmount ?? 0)
-            );
-            $paymentSummary = $this->resolvePaymentSummary(
-                $flatCost,
-                (float) ($auction->ReceivedAmount ?? 0),
-                (float) ($auction->BalanceAmount ?? 0),
-                $paymentDetails
-            );
-            
-            $totalPaid = (float) $paymentSummary['totalPaid'];
-            $outstanding = $paymentSummary['outstanding'];
-
-            $firstUnpaid = collect($paymentDetails['installments'])->first(function ($inst) {
-                return in_array($inst->status, ['overdue', 'partial', 'upcoming']);
-            });
-
-            $firstUnpaidInstNumber = $firstUnpaid ? (int)$firstUnpaid->installment_number : null;
-            $isLastInstallment = ($firstUnpaidInstNumber === 36);
-
-            $maxAllowedAmount = max(0.0, 100000.00 - $totalPaid);
-
-            if ($maxAllowedAmount <= 0) {
-                return redirect()->route('citizen.payment-status')
-                    ->with('warning', 'You have already completed the maximum allowed payment of ₹1,00,000.');
-            }
-
-            if ($isLastInstallment) {
-                $amountToPay = $maxAllowedAmount;
-            } else {
-                if ($firstUnpaid) {
-                    $amountToPay = min($firstUnpaid->total_due, $maxAllowedAmount);
-                } else {
-                    $amountToPay = min($outstanding, $maxAllowedAmount);
-                }
-            }
+        if ($context['maxAllowedAmount'] <= 0) {
+            return redirect()->route('citizen.payment-status')
+                ->with('warning', 'You have already completed the maximum allowed payment of ₹1,00,000.');
         }
 
-        $submittedAt = $purchaser?->CreateDate ? Carbon::parse($purchaser->CreateDate) : null;
-        $applicationNo = $purchaser?->ApplicationNo;
+        if ($context['flatCost'] > 0 && $context['outstanding'] <= 0) {
+            return redirect()->route('citizen.payment-status')
+                ->with('warning', 'Your property payment is already complete.');
+        }
+
+        if ($context['amountToPay'] <= 0) {
+            return redirect()->route('citizen.payment-status')
+                ->with('warning', 'No payable installment balance is currently due.');
+        }
+
+        $submittedAt = $purchaser->CreateDate ? Carbon::parse($purchaser->CreateDate) : null;
+        $applicationNo = $purchaser->ApplicationNo;
         $applicationId = $applicationNo
             ? 'HR-MMSAY-'.($submittedAt?->format('Y') ?? now()->format('Y')).'-'.$applicationNo
-            : ($purchaser?->PPPId ?? '—');
+            : ($purchaser->PPPId ?? '—');
+
+        $displayEmail = !empty($user->email)
+            ? $user->email
+            : (!empty($user->mobile) ? ($user->mobile . '@hfa.haryana.gov.in') : 'citizen.hfa@haryana.gov.in');
 
         return view('payment.pay', [
             'pageTitle' => 'Secure Payment',
@@ -134,99 +97,68 @@ class PaymentController extends Controller
             'applicantName' => $purchaser->PrivatePurchaserName ?? ($user->name ?? 'Citizen'),
             'plotNumber' => $purchaser->Flat_Id ?? '—',
             'mobile' => $user->mobile ?? ($purchaser->MobileNo ?? '—'),
-            'email' => $user->email ?? 'citizen@example.com',
-            'amountToPay' => number_format($amountToPay, 2, '.', ''),
-            'amountRaw' => number_format($amountToPay, 2, '.', ''),
-            'minAmountToPay' => $amountToPay,
+            'email' => $displayEmail,
+            'amountToPay' => number_format($context['amountToPay'], 2, '.', ''),
+            'amountRaw' => number_format($context['amountToPay'], 2, '.', ''),
+            'minAmountToPay' => $context['minAmountToPay'],
             'merchantOrderId' => 'MMSAY-ORD-'.now()->format('YmdHis'),
-            'assetId' => $auction?->AssetId ?? 0,
-            'isLastInstallment' => $isLastInstallment,
-            'maxAllowedAmount' => $maxAllowedAmount,
+            'assetId' => $context['auction']->AssetId,
+            'isLastInstallment' => $context['isLastInstallment'],
+            'maxAllowedAmount' => $context['maxAllowedAmount'],
         ]);
     }
 
     public function paySubmit(Request $request): RedirectResponse
     {
+        $validated = $request->validate([
+            'asset_id' => 'required|integer|gt:0',
+            'amount_raw' => 'required|numeric|gt:0',
+        ]);
+
         $user = Auth::user();
         $purchaser = $this->findPurchaserForUser($user);
+        $assetId = (int) $validated['asset_id'];
+        $amountRaw = (float) $validated['amount_raw'];
 
-        $assetId = (int)$request->input('asset_id', 0);
-        $amountRaw = (float)$request->input('amount_raw', '100');
+        $context = $this->resolveCitizenPaymentContext($purchaser, $assetId);
+        if (!$purchaser || !$context['auction']) {
+            return redirect()->route('citizen.payment-status')
+                ->with('error', 'Invalid property or no active allotment found.');
+        }
 
-        // Fetch properties and verify limits
-        $auction = null;
-        $flatCost = 0.0;
-        if ($purchaser) {
-            $auction = DB::table('property_auction_detail as pad')
-                ->where('pad.AssetId', $assetId)
-                ->where('pad.PurchaserID', $purchaser->PrivatePurchaserId)
-                ->where('pad.IsDeleted', 0)
-                ->where('pad.IsActive', 1)
-                ->first();
-            if ($auction) {
-                $flatCost = (float)$auction->FlatCost;
+        $maxAllowedAmount = $context['maxAllowedAmount'];
+        if ($maxAllowedAmount <= 0) {
+            return redirect()->route('citizen.payment-status')
+                ->with('error', 'You have already reached the ₹1,00,000 maximum payment limit.');
+        }
+
+        if ($context['flatCost'] > 0 && $context['outstanding'] <= 0) {
+            return redirect()->route('citizen.payment-status')
+                ->with('warning', 'Your property payment is already complete.');
+        }
+
+        $minAmountToPay = $context['minAmountToPay'];
+        if ($context['isLastInstallment']) {
+            $amountRaw = $maxAllowedAmount;
+        } else {
+            if (round($amountRaw, 2) < round($minAmountToPay, 2)) {
+                return redirect()->back()
+                    ->with('error', 'Payment amount cannot be less than the minimum required installment of ₹' . number_format($minAmountToPay, 2));
+            }
+            if (round($amountRaw, 2) > round($maxAllowedAmount, 2)) {
+                return redirect()->back()
+                    ->with('error', 'Payment amount cannot exceed the ₹1,00,000 total limit. Maximum allowed amount is ₹' . number_format($maxAllowedAmount, 2));
             }
         }
 
-        if ($auction) {
-            $paymentDetails = $this->getPaymentDetails(
-                $auction->AssetId,
-                $flatCost,
-                (float) ($auction->ReceivedAmount ?? 0)
-            );
-            $paymentSummary = $this->resolvePaymentSummary(
-                $flatCost,
-                (float) ($auction->ReceivedAmount ?? 0),
-                (float) ($auction->BalanceAmount ?? 0),
-                $paymentDetails
-            );
-            
-            $totalPaid = (float) $paymentSummary['totalPaid'];
-            $outstanding = (float) ($paymentSummary['outstanding'] ?? 0.0);
-            $maxAllowedAmount = max(0.0, 100000.00 - $totalPaid);
-
-            if ($maxAllowedAmount <= 0) {
-                return redirect()->route('citizen.payment-status')
-                    ->with('error', 'You have already reached the ₹1,00,000 maximum payment limit.');
-            }
-
-            $firstUnpaid = collect($paymentDetails['installments'])->first(function ($inst) {
-                return in_array($inst->status, ['overdue', 'partial', 'upcoming']);
-            });
-
-            $firstUnpaidInstNumber = $firstUnpaid ? (int)$firstUnpaid->installment_number : null;
-            $isLastInstallment = ($firstUnpaidInstNumber === 36);
-
-            $minAmountToPay = 1.0;
-            if ($isLastInstallment) {
-                $minAmountToPay = $maxAllowedAmount;
-            } else {
-                if ($firstUnpaid) {
-                    $minAmountToPay = min($firstUnpaid->total_due, $maxAllowedAmount);
-                } else {
-                    $minAmountToPay = min($outstanding, $maxAllowedAmount);
-                }
-            }
-
-            if ($isLastInstallment) {
-                // Force exactly $maxAllowedAmount
-                $amountRaw = $maxAllowedAmount;
-            } else {
-                if ($amountRaw < $minAmountToPay) {
-                    return redirect()->back()
-                        ->with('error', 'Payment amount cannot be less than the minimum required installment of ₹' . number_format($minAmountToPay, 2));
-                }
-                if ($amountRaw > $maxAllowedAmount) {
-                    return redirect()->back()
-                        ->with('error', 'Payment amount cannot exceed the ₹1,00,000 total limit. Maximum allowed amount is ₹' . number_format($maxAllowedAmount, 2));
-                }
-            }
+        if ($amountRaw <= 0) {
+            return redirect()->back()->with('error', 'Payment amount must be greater than zero.');
         }
 
         $amount = number_format((float)$amountRaw, 2, '.', '');
         
         // PhiCommerce requirement: strictly alphanumeric, max 20 characters
-        $merchantTxnNo = 'MSY' . now()->format('ymdHis') . sprintf('%05d', mt_rand(0, 99999));
+        $merchantTxnNo = 'MSY' . now()->format('ymdHis') . sprintf('%05d', random_int(0, 99999));
         $currencyCode = '356'; // INR
         $payType = '0';
         // Customer details with smart fallbacks (does not modify database records)
@@ -234,7 +166,9 @@ class PaymentController extends Controller
         $transactionType = 'SALE';
         $returnURL = route('citizen.payment.callback');
         $txnDate = now()->format('YmdHis');
-        $customerMobileNo = !empty($user->mobile) ? $user->mobile : (!empty($purchaser->MobileNo) ? $purchaser->MobileNo : '9999999999');
+        $rawMobile = !empty($user->mobile) ? $user->mobile : (!empty($purchaser->MobileNo) ? $purchaser->MobileNo : '');
+        $digitsMobile = preg_replace('/\D/', '', (string) $rawMobile);
+        $customerMobileNo = strlen($digitsMobile) >= 10 ? substr($digitsMobile, -10) : '9999999999';
 
         // Strip out any non-alphanumeric chars for name
         $customerName = trim(preg_replace('/[^A-Za-z0-9 ]/', '', $purchaser->PrivatePurchaserName ?? ($user->name ?? 'Citizen'))) ?: 'Citizen';
@@ -282,7 +216,7 @@ class PaymentController extends Controller
             'user_id' => $user->id,
             'asset_id' => $assetId,
             'merchant_txn_no' => $merchantTxnNo,
-            'amount' => (float)$amountRaw,
+            'amount' => (float)$amount,
             'status' => 'PENDING',
             'request_payload_dump' => json_encode($params),
             'created_at' => now(),
@@ -297,7 +231,7 @@ class PaymentController extends Controller
         ]);
 
         try {
-            $response = Http::withHeaders([
+            $response = Http::timeout(30)->withHeaders([
                 'Content-Type' => 'application/json',
                 'secureHash' => $secureHash
             ])->post(config('services.phicommerce.url'), $params);
@@ -364,173 +298,80 @@ class PaymentController extends Controller
             return redirect()->route('citizen.payment-status')->with('error', 'Invalid callback hash.');
         }
 
-        $receivedHash = $responseParams['secureHash'];
-        unset($responseParams['secureHash']);
+        $verification = $this->verifyPhiCommerceHash($responseParams);
+        $cleanParams = $verification['params'];
 
-        // Sort keys case-sensitively
-        ksort($responseParams);
-
-        // Concatenate values
-        $hashText = '';
-        foreach ($responseParams as $k => $v) {
-            if (is_bool($v)) {
-                $hashText .= $v ? 'true' : 'false';
-            } else {
-                $hashText .= (string)$v;
-            }
-        }
-
-        $secretKey = config('services.phicommerce.secret_key', 'abc');
-        $calculatedHash = hash_hmac('sha256', $hashText, $secretKey);
-
-        if (!hash_equals(strtolower($calculatedHash), strtolower((string)$receivedHash))) {
+        if (!$verification['valid']) {
             Log::error('Phicommerce Callback secureHash verification failed', [
-                'calculated' => $calculatedHash,
-                'received' => $receivedHash,
-                'hashText' => $hashText
+                'calculated' => $verification['calculated'],
+                'received' => $verification['received'],
+                'hashText' => $verification['hashText'],
+                'merchantTxnNo' => $cleanParams['merchantTxnNo'] ?? null,
             ]);
-
-            // Update log table
-            $merchantTxnNo = $responseParams['merchantTxnNo'] ?? null;
-            if ($merchantTxnNo) {
-                DB::table('payment_transactions')
-                    ->where('merchant_txn_no', $merchantTxnNo)
-                    ->update([
-                        'status' => 'FAIL',
-                        'response_code' => $responseParams['responseCode'] ?? 'SIGNATURE_MISMATCH',
-                        'response_description' => 'Payment signature verification failed.',
-                        'response_payload_dump' => json_encode($request->all()),
-                        'updated_at' => now(),
-                    ]);
-            }
 
             return redirect()->route('citizen.payment.result', [
                 'status' => 'FAIL',
                 'message' => 'Payment signature verification failed.',
-                'txn_id' => $responseParams['txnID'] ?? 'N/A',
-                'order_id' => $responseParams['merchantTxnNo'] ?? 'N/A',
-                'amount' => '₹ ' . number_format((float)($responseParams['amount'] ?? 0), 2),
-                'mode' => $responseParams['paymentMode'] ?? 'N/A',
+                'txn_id' => $cleanParams['txnID'] ?? 'N/A',
+                'order_id' => $cleanParams['merchantTxnNo'] ?? 'N/A',
+                'amount' => '₹ ' . number_format((float)($cleanParams['amount'] ?? 0), 2),
+                'mode' => $cleanParams['paymentMode'] ?? 'N/A',
             ]);
         }
 
-        $status = $responseParams['status'] ?? $request->input('status', '');
-        $isSuccess = ($status === 'SUC' || ($responseParams['responseCode'] ?? '') === '0000');
-        $merchantTxnNo = $responseParams['merchantTxnNo'] ?? null;
-
-        DB::beginTransaction();
-        try {
-            $txLog = null;
-            if ($merchantTxnNo) {
-                $txLog = DB::table('payment_transactions')
-                    ->where('merchant_txn_no', $merchantTxnNo)
-                    ->lockForUpdate()
-                    ->first();
-            }
-
-            $alreadySuccess = ($txLog && $txLog->status === 'SUCCESS');
-
-            if ($isSuccess) {
-                // Kami 1 Fix: Fallback to txLog asset_id / user_id if gateway omitted addlParam
-                $assetId = (int)($responseParams['addlParam1'] ?? 0) ?: (int)($txLog->asset_id ?? 0);
-                $userId = (int)($responseParams['addlParam2'] ?? 0) ?: (int)($txLog->user_id ?? 0);
-
-                if ($merchantTxnNo && !$alreadySuccess) {
-                    DB::table('payment_transactions')
-                        ->where('merchant_txn_no', $merchantTxnNo)
-                        ->update([
-                            'status' => 'SUCCESS',
-                            'gateway_txn_id' => $responseParams['txnID'] ?? null,
-                            'payment_id' => $responseParams['paymentID'] ?? null,
-                            'payment_mode' => $responseParams['paymentMode'] ?? null,
-                            'response_code' => $responseParams['responseCode'] ?? null,
-                            'response_description' => $responseParams['respDescription'] ?? null,
-                            'response_payload_dump' => json_encode($request->all()),
-                            'updated_at' => now(),
-                        ]);
-                }
-
-                $receiptNo = $responseParams['paymentID'] ?? ($responseParams['txnID'] ?? $responseParams['merchantTxnNo']);
-                $existingReceipt = DB::table('cash_receipt_details')
-                    ->where('receipt_number', $receiptNo)
-                    ->first();
-
-                if (!$existingReceipt && $assetId > 0) {
-                    $property = DB::table('property_registration')->where('AssetId', $assetId)->first();
-
-                    $branchId = $property->BranchId ?? 0;
-                    $districtId = $property->DistrictId ?? 0;
-                    $cityId = $property->CityId ?? 0;
-                    $sectorId = $property->SectorId ?? 0;
-                    $companyId = $property->CompanyId ?? 544;
-
-                    $maxId = DB::table('cash_receipt_details')->lockForUpdate()->max('id') ?? 0;
-                    $newId = $maxId + 1;
-
-                    DB::table('cash_receipt_details')->insert([
-                        'id' => $newId,
-                        'asset_number' => $assetId,
-                        'total_paid_amount' => (float)$responseParams['amount'],
-                        'receipt_number' => $receiptNo,
-                        'BranchId' => $branchId,
-                        'DistrictId' => $districtId,
-                        'CityId' => $cityId,
-                        'SectorId' => $sectorId,
-                        'IsActive' => 1,
-                        'IsDeleted' => 0,
-                        'created_date' => Carbon::now(),
-                        'CreatedBy' => $userId ?: null,
-                        'CompanyId' => $companyId,
-                    ]);
-
-                    // Record payment in ledger
-                    \App\Services\LedgerService::recordPayment($assetId, (float)$responseParams['amount']);
-                }
-
-                DB::commit();
-                Log::info('Payment successfully registered in database', ['txn' => $responseParams['txnID'] ?? $merchantTxnNo]);
-
-            } else {
-                if ($merchantTxnNo && !$alreadySuccess) {
-                    DB::table('payment_transactions')
-                        ->where('merchant_txn_no', $merchantTxnNo)
-                        ->update([
-                            'status' => ($status === 'REJ' ? 'REJ' : 'FAIL'),
-                            'gateway_txn_id' => $responseParams['txnID'] ?? null,
-                            'payment_id' => $responseParams['paymentID'] ?? null,
-                            'payment_mode' => $responseParams['paymentMode'] ?? null,
-                            'response_code' => $responseParams['responseCode'] ?? ($status === 'REJ' ? 'REJ' : 'FAIL'),
-                            'response_description' => $responseParams['respDescription'] ?? ($status === 'REJ' ? 'Transaction Rejected / Timeout' : 'Transaction Failed'),
-                            'response_payload_dump' => json_encode($request->all()),
-                            'updated_at' => now(),
-                        ]);
-                }
-                DB::commit();
-            }
-        } catch (\Exception $e) {
-            DB::rollBack();
-            Log::error('Error storing cash receipt in callback', ['message' => $e->getMessage()]);
-        }
+        $status = $cleanParams['status'] ?? $request->input('status', '');
+        $isSuccess = ($status === 'SUC' || ($cleanParams['responseCode'] ?? '') === '0000');
+        $merchantTxnNo = $cleanParams['merchantTxnNo'] ?? null;
 
         if ($isSuccess) {
+            $result = $this->finalizeSuccessfulTransaction(
+                $merchantTxnNo,
+                null,
+                $cleanParams,
+                $request->all()
+            );
+
+            if (!$result['ok']) {
+                return redirect()->route('citizen.payment.result', [
+                    'status' => 'PENDING',
+                    'message' => 'Payment was authorized at gateway and is being confirmed. Please verify status in your dashboard shortly.',
+                    'txn_id' => $cleanParams['txnID'] ?? 'N/A',
+                    'order_id' => $merchantTxnNo ?? 'N/A',
+                    'amount' => '₹ ' . number_format((float)($cleanParams['amount'] ?? 0), 2),
+                    'mode' => $cleanParams['paymentMode'] ?? 'N/A',
+                ]);
+            }
+
+            $displayAmount = (float) ($cleanParams['amount'] ?? $result['amount'] ?? 0);
+
             return redirect()->route('citizen.payment.result', [
                 'status' => 'SUCCESS',
-                'txn_id' => $responseParams['txnID'] ?? 'N/A',
-                'order_id' => $responseParams['merchantTxnNo'] ?? 'N/A',
-                'amount' => '₹ ' . number_format((float)$responseParams['amount'], 2),
-                'mode' => $responseParams['paymentMode'] ?? 'N/A',
-                'date' => Carbon::parse($responseParams['paymentDateTime'] ?? now())->format('d M Y H:i:s'),
-            ]);
-        } else {
-            return redirect()->route('citizen.payment.result', [
-                'status' => 'FAIL',
-                'message' => $responseParams['respDescription'] ?? ($request->input('respDescription') ?? 'Transaction Failed'),
-                'txn_id' => $responseParams['txnID'] ?? 'N/A',
-                'order_id' => $responseParams['merchantTxnNo'] ?? 'N/A',
-                'amount' => '₹ ' . number_format((float)($responseParams['amount'] ?? 0), 2),
-                'mode' => $responseParams['paymentMode'] ?? 'N/A',
+                'txn_id' => $cleanParams['txnID'] ?? 'N/A',
+                'order_id' => $merchantTxnNo ?? 'N/A',
+                'amount' => '₹ ' . number_format($displayAmount, 2),
+                'mode' => $cleanParams['paymentMode'] ?? 'N/A',
+                'date' => $this->formatGatewayDateTime($cleanParams['paymentDateTime'] ?? null),
             ]);
         }
+
+        $this->markTransactionNonSuccess(
+            $merchantTxnNo,
+            null,
+            $status === 'REJ' ? 'REJ' : 'FAIL',
+            $cleanParams['responseCode'] ?? ($status === 'REJ' ? 'REJ' : 'FAIL'),
+            $cleanParams['respDescription'] ?? ($status === 'REJ' ? 'Transaction Rejected / Timeout' : 'Transaction Failed'),
+            $cleanParams,
+            $request->all()
+        );
+
+        return redirect()->route('citizen.payment.result', [
+            'status' => 'FAIL',
+            'message' => $cleanParams['respDescription'] ?? ($request->input('respDescription') ?? 'Transaction Failed'),
+            'txn_id' => $cleanParams['txnID'] ?? 'N/A',
+            'order_id' => $merchantTxnNo ?? 'N/A',
+            'amount' => '₹ ' . number_format((float)($cleanParams['amount'] ?? 0), 2),
+            'mode' => $cleanParams['paymentMode'] ?? 'N/A',
+        ]);
     }
 
     /**
@@ -550,29 +391,13 @@ class PaymentController extends Controller
             ], 400);
         }
 
-        $receivedHash = $responseParams['secureHash'];
-        unset($responseParams['secureHash']);
+        $verification = $this->verifyPhiCommerceHash($responseParams);
+        $cleanParams = $verification['params'];
 
-        // Sort keys case-sensitively
-        ksort($responseParams);
-
-        // Concatenate values
-        $hashText = '';
-        foreach ($responseParams as $k => $v) {
-            if (is_bool($v)) {
-                $hashText .= $v ? 'true' : 'false';
-            } else {
-                $hashText .= (string)$v;
-            }
-        }
-
-        $secretKey = config('services.phicommerce.secret_key', 'abc');
-        $calculatedHash = hash_hmac('sha256', $hashText, $secretKey);
-
-        if (!hash_equals(strtolower($calculatedHash), strtolower((string)$receivedHash))) {
+        if (!$verification['valid']) {
             Log::error('PhiCommerce Webhook secureHash verification failed', [
-                'calculated' => $calculatedHash,
-                'received' => $receivedHash,
+                'calculated' => $verification['calculated'],
+                'received' => $verification['received'],
             ]);
 
             return response()->json([
@@ -581,117 +406,54 @@ class PaymentController extends Controller
             ], 400);
         }
 
-        $merchantTxnNo = $responseParams['merchantTxnNo'] ?? null;
-        $status = $responseParams['status'] ?? '';
-        $isSuccess = ($status === 'SUC' || ($responseParams['responseCode'] ?? '') === '0000');
+        $merchantTxnNo = $cleanParams['merchantTxnNo'] ?? null;
+        $status = $cleanParams['status'] ?? '';
+        $isSuccess = ($status === 'SUC' || ($cleanParams['responseCode'] ?? '') === '0000');
 
-        DB::beginTransaction();
+        if ($isSuccess) {
+            $result = $this->finalizeSuccessfulTransaction(
+                $merchantTxnNo,
+                null,
+                $cleanParams,
+                $request->all()
+            );
+
+            if (!$result['ok']) {
+                return response()->json([
+                    'status' => 'ERROR',
+                    'message' => $result['error'] ?? 'Failed to process payment advice',
+                ], 500);
+            }
+
+            return response()->json([
+                'status' => 'SUCCESS',
+                'message' => 'Payment Advice processed successfully'
+            ], 200);
+        }
+
+        $finalStatus = $status === 'REJ' ? 'REJ' : 'FAIL';
+        $defaultDesc = $finalStatus === 'REJ'
+            ? 'Transaction Rejected / Timeout (AutoRefund handled by PhiCommerce)'
+            : 'Transaction Failed';
+
         try {
-            $txLog = null;
-            if ($merchantTxnNo) {
-                $txLog = DB::table('payment_transactions')
-                    ->where('merchant_txn_no', $merchantTxnNo)
-                    ->lockForUpdate()
-                    ->first();
-            }
+            $this->markTransactionNonSuccess(
+                $merchantTxnNo,
+                null,
+                $finalStatus,
+                $cleanParams['responseCode'] ?? $finalStatus,
+                $cleanParams['respDescription'] ?? $defaultDesc,
+                $cleanParams,
+                $request->all(),
+                true
+            );
 
-            $alreadySuccess = ($txLog && $txLog->status === 'SUCCESS');
-
-            if ($isSuccess) {
-                if (!$alreadySuccess) {
-                    // Fallback to txLog asset_id / user_id if gateway omitted addlParam
-                    $assetId = (int)($responseParams['addlParam1'] ?? 0) ?: (int)($txLog->asset_id ?? 0);
-                    $userId = (int)($responseParams['addlParam2'] ?? 0) ?: (int)($txLog->user_id ?? 0);
-
-                    if ($merchantTxnNo) {
-                        DB::table('payment_transactions')
-                            ->where('merchant_txn_no', $merchantTxnNo)
-                            ->update([
-                                'status' => 'SUCCESS',
-                                'gateway_txn_id' => $responseParams['txnID'] ?? null,
-                                'payment_id' => $responseParams['paymentID'] ?? null,
-                                'payment_mode' => $responseParams['paymentMode'] ?? null,
-                                'response_code' => $responseParams['responseCode'] ?? '0000',
-                                'response_description' => $responseParams['respDescription'] ?? 'Success',
-                                'response_payload_dump' => json_encode($request->all()),
-                                'updated_at' => now(),
-                            ]);
-                    }
-
-                    $receiptNo = $responseParams['paymentID'] ?? ($responseParams['txnID'] ?? $merchantTxnNo);
-                    $existingReceipt = DB::table('cash_receipt_details')
-                        ->where('receipt_number', $receiptNo)
-                        ->first();
-
-                    if (!$existingReceipt && $assetId > 0) {
-                        $property = DB::table('property_registration')
-                            ->where('AssetId', $assetId)
-                            ->first();
-
-                        $branchId = $property->BranchId ?? 0;
-                        $districtId = $property->DistrictId ?? 0;
-                        $cityId = $property->CityId ?? 0;
-                        $sectorId = $property->SectorId ?? 0;
-                        $companyId = $property->CompanyId ?? 544;
-
-                        $maxId = DB::table('cash_receipt_details')->lockForUpdate()->max('id') ?? 0;
-                        $newId = $maxId + 1;
-
-                        DB::table('cash_receipt_details')->insert([
-                            'id' => $newId,
-                            'asset_number' => $assetId,
-                            'total_paid_amount' => (float)$responseParams['amount'],
-                            'receipt_number' => $receiptNo,
-                            'BranchId' => $branchId,
-                            'DistrictId' => $districtId,
-                            'CityId' => $cityId,
-                            'SectorId' => $sectorId,
-                            'IsActive' => 1,
-                            'IsDeleted' => 0,
-                            'created_date' => Carbon::now(),
-                            'CreatedBy' => $userId ?: null,
-                            'CompanyId' => $companyId,
-                        ]);
-
-                        \App\Services\LedgerService::recordPayment($assetId, (float)$responseParams['amount']);
-                    }
-                }
-
-                DB::commit();
-                Log::info('Webhook payment processed successfully', ['merchantTxnNo' => $merchantTxnNo]);
-
-                return response()->json([
-                    'status' => 'SUCCESS',
-                    'message' => 'Payment Advice processed successfully'
-                ], 200);
-            } else {
-                // Transaction failed or timeout / rejected -> Mark as REJ (AutoRefund handled by PhiCommerce)
-                if ($merchantTxnNo && !$alreadySuccess) {
-                    DB::table('payment_transactions')
-                        ->where('merchant_txn_no', $merchantTxnNo)
-                        ->update([
-                            'status' => 'REJ',
-                            'gateway_txn_id' => $responseParams['txnID'] ?? null,
-                            'payment_id' => $responseParams['paymentID'] ?? null,
-                            'payment_mode' => $responseParams['paymentMode'] ?? null,
-                            'response_code' => $responseParams['responseCode'] ?? 'REJ',
-                            'response_description' => $responseParams['respDescription'] ?? 'Transaction Rejected / Timeout (AutoRefund handled by PhiCommerce)',
-                            'response_payload_dump' => json_encode($request->all()),
-                            'updated_at' => now(),
-                        ]);
-                    Log::info('Webhook marked transaction as REJ', ['merchantTxnNo' => $merchantTxnNo]);
-                }
-
-                DB::commit();
-
-                return response()->json([
-                    'status' => 'SUCCESS',
-                    'message' => 'Rejection / Timeout status updated successfully'
-                ], 200);
-            }
+            return response()->json([
+                'status' => 'SUCCESS',
+                'message' => 'Rejection / Timeout status updated successfully'
+            ], 200);
         } catch (\Throwable $e) {
-            DB::rollBack();
-            Log::error('Webhook payment processing error', ['error' => $e->getMessage()]);
+            Log::error('Webhook payment rejection processing error', ['error' => $e->getMessage()]);
             return response()->json(['status' => 'ERROR', 'message' => $e->getMessage()], 500);
         }
     }
@@ -816,13 +578,12 @@ class PaymentController extends Controller
         ]);
 
         try {
-            $response = Http::asForm()->post(config('services.phicommerce.command_url', 'https://uat.stage.phicommerce.com/pg/api/command'), $params);
+            $response = Http::timeout(30)->asForm()->post(config('services.phicommerce.command_url', 'https://uat.stage.phicommerce.com/pg/api/command'), $params);
 
             if ($response->successful()) {
-                $data = $response->json();
+                $data = $response->json() ?? [];
                 Log::info('Phicommerce Status Check API response received', ['response' => $data]);
 
-                // Check for failure case: Before transaction hits payphi or has been cancelled
                 $responseCode = $data['responseCode'] ?? '';
                 $txnStatus = $data['txnStatus'] ?? '';
                 $txnResponseCode = $data['txnResponseCode'] ?? '';
@@ -830,113 +591,78 @@ class PaymentController extends Controller
                 $txnRespDescription = $data['txnRespDescription'] ?? '';
 
                 if ($responseCode === 'P0039') {
-                    return redirect()->back()->with('error', 'Transaction was not initiated with the gateway.');
+                    $this->markTransactionNonSuccess(
+                        $tx->merchant_txn_no,
+                        $tx->id,
+                        'FAIL',
+                        'P0039',
+                        $respDescription ?: 'Transaction was not initiated with the gateway.',
+                        $data,
+                        $data
+                    );
+
+                    return redirect()->back()->with('error', 'Transaction was not initiated with the gateway and has been marked as failed.');
                 }
 
-                if ($responseCode === 'P0020' || $txnStatus === 'REJ' || $txnResponseCode === '039') {
-                    // Update to REJ/FAIL
-                    DB::table('payment_transactions')
-                        ->where('id', $tx->id)
-                        ->update([
-                            'status' => ($txnStatus === 'REJ' ? 'REJ' : 'FAIL'),
-                            'response_code' => $txnResponseCode ?: $responseCode,
-                            'response_description' => $txnRespDescription ?: ($respDescription ?: 'Transaction Cancelled/Rejected'),
-                            'response_payload_dump' => json_encode($data),
-                            'updated_at' => now(),
-                        ]);
+                if (
+                    $responseCode === 'P0020'
+                    || in_array($txnStatus, ['REJ', 'FAIL', 'FAILED', 'ERR'], true)
+                    || $txnResponseCode === '039'
+                ) {
+                    $finalStatus = $txnStatus === 'REJ' ? 'REJ' : 'FAIL';
+                    $this->markTransactionNonSuccess(
+                        $tx->merchant_txn_no,
+                        $tx->id,
+                        $finalStatus,
+                        $txnResponseCode ?: ($responseCode ?: $finalStatus),
+                        $txnRespDescription ?: ($respDescription ?: 'Transaction Cancelled/Rejected'),
+                        $data,
+                        $data
+                    );
 
                     return redirect()->back()->with('error', 'Payment check completed. The transaction was cancelled or rejected by the gateway.');
                 }
 
                 if ($txnStatus === 'SUC' && $txnResponseCode === '0000') {
-                    // Transaction is successful! Reconcile and create cash receipt
-                    $assetId = $tx->asset_id;
-                    $userId = $tx->user_id;
+                    $normalizedParams = [
+                        'merchantTxnNo' => $tx->merchant_txn_no,
+                        'amount' => $data['amount'] ?? $tx->amount,
+                        'txnID' => $data['txnID'] ?? null,
+                        'paymentID' => $data['paymentID'] ?? null,
+                        'paymentMode' => $data['paymentMode'] ?? null,
+                        'responseCode' => $txnResponseCode,
+                        'respDescription' => $txnRespDescription ?: 'Transaction successful',
+                    ];
 
-                    DB::beginTransaction();
-                    try {
-                        // Check if cash receipt was already created for this receipt to avoid double entries
-                        $receiptNo = $data['paymentID'] ?? ($data['txnID'] ?? $tx->merchant_txn_no);
-                        $existingReceipt = DB::table('cash_receipt_details')
-                            ->where('receipt_number', $receiptNo)
-                            ->first();
+                    $result = $this->finalizeSuccessfulTransaction(
+                        $tx->merchant_txn_no,
+                        $tx->id,
+                        $normalizedParams,
+                        $data
+                    );
 
-                        $sendSms = false;
-                        if (!$existingReceipt && $assetId > 0) {
-                            $property = DB::table('property_registration')
-                                ->where('AssetId', $assetId)
-                                ->first();
-
-                            $branchId = $property->BranchId ?? 0;
-                            $districtId = $property->DistrictId ?? 0;
-                            $cityId = $property->CityId ?? 0;
-                            $sectorId = $property->SectorId ?? 0;
-                            $companyId = $property->CompanyId ?? 544;
-
-                            $maxId = DB::table('cash_receipt_details')->lockForUpdate()->max('id') ?? 0;
-                            $newId = $maxId + 1;
-
-                            DB::table('cash_receipt_details')->insert([
-                                'id' => $newId,
-                                'asset_number' => $assetId,
-                                'total_paid_amount' => (float)$tx->amount,
-                                'receipt_number' => $receiptNo,
-                                'BranchId' => $branchId,
-                                'DistrictId' => $districtId,
-                                'CityId' => $cityId,
-                                'SectorId' => $sectorId,
-                                'IsActive' => 1,
-                                'IsDeleted' => 0,
-                                'created_date' => Carbon::now(),
-                                'CreatedBy' => $userId ?: null,
-                                'CompanyId' => $companyId,
-                            ]);
-
-                            // Record payment in ledger
-                            \App\Services\LedgerService::recordPayment($assetId, (float)$tx->amount);
-
-                            $sendSms = true;
-                        }
-
-                        DB::table('payment_transactions')
-                            ->where('id', $tx->id)
-                            ->update([
-                                'status' => 'SUCCESS',
-                                'gateway_txn_id' => $data['txnID'] ?? null,
-                                'payment_id' => $data['paymentID'] ?? null,
-                                'payment_mode' => $data['paymentMode'] ?? null,
-                                'response_code' => $txnResponseCode,
-                                'response_description' => $txnRespDescription ?: 'Transaction successful',
-                                'response_payload_dump' => json_encode($data),
-                                'updated_at' => now(),
-                            ]);
-
-                        DB::commit();
-
-                        return redirect()->back()->with('success', 'Success! Transaction status resolved, and cash receipt has been generated.');
-
-                    } catch (\Exception $ex) {
-                        DB::rollBack();
-                        Log::error('Reconcile DB update exception', ['message' => $ex->getMessage()]);
+                    if (!$result['ok']) {
                         return redirect()->back()->with('error', 'Error generating cash receipt.');
                     }
+
+                    return redirect()->back()->with('success', 'Success! Transaction status resolved, and cash receipt has been generated.');
                 }
 
                 // If still pending (P0030 / Awaiting user action / REQ)
-                $createdAt = $tx->created_at ? \Carbon\Carbon::parse($tx->created_at) : null;
+                $createdAt = $tx->created_at ? Carbon::parse($tx->created_at) : null;
                 $diffInHours = $createdAt ? $createdAt->diffInHours(now()) : 9999;
                 $isOldEnoughToFail = $diffInHours >= 24 || ($isUatOrStaging && $createdAt && $createdAt->diffInMinutes(now()) >= 5);
 
                 if ($isOldEnoughToFail) {
-                    DB::table('payment_transactions')
-                        ->where('id', $tx->id)
-                        ->update([
-                            'status' => 'FAIL',
-                            'response_code' => $txnResponseCode ?: ($responseCode ?: 'INCOMPLETE'),
-                            'response_description' => $txnRespDescription ?: ($respDescription ?: 'Payment was not completed within the allowed time limit.'),
-                            'response_payload_dump' => json_encode($data),
-                            'updated_at' => now(),
-                        ]);
+                    $this->markTransactionNonSuccess(
+                        $tx->merchant_txn_no,
+                        $tx->id,
+                        'FAIL',
+                        $txnResponseCode ?: ($responseCode ?: 'INCOMPLETE'),
+                        $txnRespDescription ?: ($respDescription ?: 'Payment was not completed within the allowed time limit.'),
+                        $data,
+                        $data
+                    );
 
                     return redirect()->back()->with('error', 'Payment was not completed. This transaction has been marked as failed.');
                 }
@@ -954,9 +680,364 @@ class PaymentController extends Controller
             ]);
             return redirect()->back()->with('error', 'Gateway status check server returned an error.');
 
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('Phicommerce reconcile API check exception', ['message' => $e->getMessage()]);
             return redirect()->back()->with('error', 'Connection to gateway failed.');
+        }
+    }
+
+    /**
+     * Resolve purchaser's active allotment and payment limits for payForm and paySubmit.
+     */
+    private function resolveCitizenPaymentContext(?object $purchaser, ?int $assetId = null): array
+    {
+        $auction = null;
+        $flatCost = 0.0;
+        $outstanding = 0.0;
+        $totalPaid = 0.0;
+        $maxAllowedAmount = 0.0;
+        $minAmountToPay = 0.0;
+        $amountToPay = 0.0;
+        $isLastInstallment = false;
+
+        if ($purchaser) {
+            $query = DB::table('property_auction_detail as pad')
+                ->where('pad.PurchaserID', $purchaser->PrivatePurchaserId)
+                ->where('pad.IsDeleted', 0)
+                ->where('pad.IsActive', 1);
+
+            if ($assetId !== null) {
+                $query->where('pad.AssetId', $assetId);
+            } else {
+                $query->orderByDesc('pad.CreatedDate');
+            }
+
+            $auction = $query->first();
+        }
+
+        if ($auction) {
+            $flatCost = (float) $auction->FlatCost;
+            $paymentDetails = $this->getPaymentDetails(
+                $auction->AssetId,
+                $flatCost,
+                (float) ($auction->ReceivedAmount ?? 0)
+            );
+            $paymentSummary = $this->resolvePaymentSummary(
+                $flatCost,
+                (float) ($auction->ReceivedAmount ?? 0),
+                (float) ($auction->BalanceAmount ?? 0),
+                $paymentDetails
+            );
+
+            $totalPaid = (float) $paymentSummary['totalPaid'];
+            $outstanding = (float) ($paymentSummary['outstanding'] ?? 0.0);
+            $maxAllowedAmount = max(0.0, round(100000.00 - $totalPaid, 2));
+
+            $firstUnpaid = collect($paymentDetails['installments'])->first(function ($inst) {
+                return in_array($inst->status, ['overdue', 'partial', 'upcoming']);
+            });
+
+            $firstUnpaidInstNumber = $firstUnpaid ? (int) $firstUnpaid->installment_number : null;
+            $isLastInstallment = ($firstUnpaidInstNumber === 36);
+
+            if ($maxAllowedAmount > 0) {
+                if ($isLastInstallment) {
+                    $amountToPay = $maxAllowedAmount;
+                    $minAmountToPay = $maxAllowedAmount;
+                } else {
+                    $rawDue = $firstUnpaid ? (float) $firstUnpaid->total_due : $outstanding;
+                    $amountToPay = round(min($rawDue, $maxAllowedAmount), 2);
+                    if ($flatCost > 0 && $outstanding <= 0) {
+                        $amountToPay = 0.0;
+                        $minAmountToPay = 0.0;
+                    } else {
+                        $floor = $maxAllowedAmount >= 1.0 ? 1.0 : $maxAllowedAmount;
+                        $minAmountToPay = max($floor, $amountToPay);
+                        $amountToPay = max($floor, $amountToPay);
+                    }
+                }
+            }
+        }
+
+        return [
+            'auction' => $auction,
+            'flatCost' => $flatCost,
+            'totalPaid' => $totalPaid,
+            'outstanding' => $outstanding,
+            'maxAllowedAmount' => $maxAllowedAmount,
+            'minAmountToPay' => $minAmountToPay,
+            'amountToPay' => $amountToPay,
+            'isLastInstallment' => $isLastInstallment,
+        ];
+    }
+
+    /**
+     * Verify PhiCommerce HMAC-SHA256 signature on incoming callback/webhook payloads.
+     *
+     * @return array{valid: bool, params: array, calculated: string, received: mixed, hashText: string}
+     */
+    private function verifyPhiCommerceHash(array $responseParams): array
+    {
+        $receivedHash = $responseParams['secureHash'] ?? '';
+        unset($responseParams['secureHash']);
+
+        ksort($responseParams);
+
+        $hashText = '';
+        foreach ($responseParams as $v) {
+            if (is_bool($v)) {
+                $hashText .= $v ? 'true' : 'false';
+            } elseif (is_scalar($v)) {
+                $hashText .= (string) $v;
+            }
+        }
+
+        $secretKey = config('services.phicommerce.secret_key', 'abc');
+        $calculatedHash = hash_hmac('sha256', $hashText, $secretKey);
+
+        return [
+            'valid' => hash_equals(strtolower($calculatedHash), strtolower((string) $receivedHash)),
+            'params' => $responseParams,
+            'calculated' => $calculatedHash,
+            'received' => $receivedHash,
+            'hashText' => $hashText,
+        ];
+    }
+
+    /**
+     * Acquire MySQL advisory lock around non-AUTO_INCREMENT cash_receipt_details inserts
+     * so concurrent payments from different citizens cannot generate duplicate primary keys.
+     */
+    private function withCashReceiptLock(callable $callback): mixed
+    {
+        $driver = DB::connection()->getDriverName();
+        if (! in_array($driver, ['mysql', 'mariadb'], true)) {
+            return $callback();
+        }
+
+        $lockName = 'hfa_cash_receipt_insert_lock';
+        $acquired = false;
+
+        try {
+            $row = DB::selectOne('SELECT GET_LOCK(?, 10) AS lock_acquired', [$lockName]);
+            $acquired = (int) ($row->lock_acquired ?? 0) === 1;
+
+            return $callback();
+        } finally {
+            if ($acquired) {
+                try {
+                    DB::selectOne('SELECT RELEASE_LOCK(?)', [$lockName]);
+                } catch (\Throwable $e) {
+                    Log::warning('Failed to release cash receipt advisory lock', ['error' => $e->getMessage()]);
+                }
+            }
+        }
+    }
+
+    /**
+     * Atomically mark a verified payment SUCCESS, create cash_receipt_details once, and update ledger.
+     *
+     * @return array{ok: bool, amount: float, error?: string}
+     */
+    private function finalizeSuccessfulTransaction(
+        ?string $merchantTxnNo,
+        ?int $txId,
+        array $params,
+        array $rawPayload
+    ): array {
+        try {
+            return $this->withCashReceiptLock(function () use ($merchantTxnNo, $txId, $params, $rawPayload) {
+                DB::beginTransaction();
+                try {
+                    $txLog = null;
+                    if ($txId) {
+                        $txLog = DB::table('payment_transactions')
+                            ->where('id', $txId)
+                            ->lockForUpdate()
+                            ->first();
+                    } elseif ($merchantTxnNo) {
+                        $txLog = DB::table('payment_transactions')
+                            ->where('merchant_txn_no', $merchantTxnNo)
+                            ->lockForUpdate()
+                            ->first();
+                    }
+
+                    $alreadySuccess = ($txLog && $txLog->status === 'SUCCESS');
+                    $paidAmount = (float) ($params['amount'] ?? ($txLog->amount ?? 0));
+
+                    if (!$alreadySuccess) {
+                        $assetId = (int) ($params['addlParam1'] ?? 0) ?: (int) ($txLog->asset_id ?? 0);
+                        $userId = (int) ($params['addlParam2'] ?? 0) ?: (int) ($txLog->user_id ?? 0);
+
+                        if ($txId) {
+                            DB::table('payment_transactions')
+                                ->where('id', $txId)
+                                ->update([
+                                    'status' => 'SUCCESS',
+                                    'gateway_txn_id' => $params['txnID'] ?? null,
+                                    'payment_id' => $params['paymentID'] ?? null,
+                                    'payment_mode' => $params['paymentMode'] ?? null,
+                                    'response_code' => $params['responseCode'] ?? '0000',
+                                    'response_description' => $params['respDescription'] ?? 'Success',
+                                    'response_payload_dump' => json_encode($rawPayload),
+                                    'updated_at' => now(),
+                                ]);
+                        } elseif ($merchantTxnNo) {
+                            DB::table('payment_transactions')
+                                ->where('merchant_txn_no', $merchantTxnNo)
+                                ->update([
+                                    'status' => 'SUCCESS',
+                                    'gateway_txn_id' => $params['txnID'] ?? null,
+                                    'payment_id' => $params['paymentID'] ?? null,
+                                    'payment_mode' => $params['paymentMode'] ?? null,
+                                    'response_code' => $params['responseCode'] ?? '0000',
+                                    'response_description' => $params['respDescription'] ?? 'Success',
+                                    'response_payload_dump' => json_encode($rawPayload),
+                                    'updated_at' => now(),
+                                ]);
+                        }
+
+                        $receiptNo = $params['paymentID'] ?? ($params['txnID'] ?? ($merchantTxnNo ?: ('TXN-' . ($txId ?? uniqid()))));
+                        $existingReceipt = DB::table('cash_receipt_details')
+                            ->where('receipt_number', $receiptNo)
+                            ->lockForUpdate()
+                            ->first();
+
+                        if (!$existingReceipt && $assetId > 0 && $paidAmount > 0) {
+                            $property = DB::table('property_registration')
+                                ->where('AssetId', $assetId)
+                                ->first();
+
+                            if ($property) {
+                                $maxId = DB::table('cash_receipt_details')->lockForUpdate()->max('id') ?? 0;
+                                $newId = $maxId + 1;
+
+                                DB::table('cash_receipt_details')->insert([
+                                    'id' => $newId,
+                                    'asset_number' => $assetId,
+                                    'total_paid_amount' => $paidAmount,
+                                    'receipt_number' => $receiptNo,
+                                    'BranchId' => $property->BranchId,
+                                    'DistrictId' => $property->DistrictId,
+                                    'CityId' => $property->CityId,
+                                    'SectorId' => $property->SectorId,
+                                    'IsActive' => 1,
+                                    'IsDeleted' => 0,
+                                    'created_date' => Carbon::now(),
+                                    'CreatedBy' => $userId ?: null,
+                                    'CompanyId' => $property->CompanyId ?? 544,
+                                ]);
+
+                                \App\Services\LedgerService::recordPayment($assetId, $paidAmount);
+                            } else {
+                                Log::error('Property registration not found while creating cash receipt', [
+                                    'asset_id' => $assetId,
+                                    'merchant_txn_no' => $merchantTxnNo,
+                                    'receipt_no' => $receiptNo,
+                                ]);
+                            }
+                        }
+                    }
+
+                    DB::commit();
+                    Log::info('Payment finalized successfully in database', [
+                        'merchantTxnNo' => $merchantTxnNo,
+                        'txId' => $txId,
+                        'txn' => $params['txnID'] ?? null,
+                    ]);
+
+                    return ['ok' => true, 'amount' => $paidAmount];
+                } catch (\Throwable $e) {
+                    DB::rollBack();
+                    Log::error('Error finalizing successful payment', [
+                        'merchantTxnNo' => $merchantTxnNo,
+                        'txId' => $txId,
+                        'error' => $e->getMessage(),
+                    ]);
+
+                    return ['ok' => false, 'amount' => 0.0, 'error' => $e->getMessage()];
+                }
+            });
+        } catch (\Throwable $e) {
+            Log::error('Outer error finalizing successful payment', [
+                'merchantTxnNo' => $merchantTxnNo,
+                'txId' => $txId,
+                'error' => $e->getMessage(),
+            ]);
+
+            return ['ok' => false, 'amount' => 0.0, 'error' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * Atomically mark a non-success transaction (FAIL/REJ) only if it is not already SUCCESS.
+     */
+    private function markTransactionNonSuccess(
+        ?string $merchantTxnNo,
+        ?int $txId,
+        string $status,
+        ?string $responseCode,
+        string $description,
+        array $params,
+        array $rawPayload,
+        bool $rethrow = false
+    ): void {
+        if (!$txId && !$merchantTxnNo) {
+            return;
+        }
+
+        DB::beginTransaction();
+        try {
+            $query = DB::table('payment_transactions');
+            if ($txId) {
+                $query->where('id', $txId);
+            } else {
+                $query->where('merchant_txn_no', $merchantTxnNo);
+            }
+
+            $txLog = $query->lockForUpdate()->first();
+            $alreadySuccess = ($txLog && $txLog->status === 'SUCCESS');
+
+            if ($txLog && !$alreadySuccess) {
+                DB::table('payment_transactions')
+                    ->where('id', $txLog->id)
+                    ->update([
+                        'status' => $status,
+                        'gateway_txn_id' => $params['txnID'] ?? $txLog->gateway_txn_id,
+                        'payment_id' => $params['paymentID'] ?? $txLog->payment_id,
+                        'payment_mode' => $params['paymentMode'] ?? $txLog->payment_mode,
+                        'response_code' => $responseCode,
+                        'response_description' => $description,
+                        'response_payload_dump' => json_encode($rawPayload),
+                        'updated_at' => now(),
+                    ]);
+            }
+
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Log::error('Error marking transaction non-success', [
+                'merchantTxnNo' => $merchantTxnNo,
+                'txId' => $txId,
+                'error' => $e->getMessage(),
+            ]);
+
+            if ($rethrow) {
+                throw $e;
+            }
+        }
+    }
+
+    private function formatGatewayDateTime(?string $value): string
+    {
+        if (empty($value)) {
+            return now()->format('d M Y H:i:s');
+        }
+
+        try {
+            return Carbon::parse($value)->format('d M Y H:i:s');
+        } catch (\Throwable) {
+            return now()->format('d M Y H:i:s');
         }
     }
 
@@ -982,13 +1063,19 @@ class PaymentController extends Controller
             (int) $mobile,
         ]);
 
+        $isMysql = in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true);
+
         return DB::table('property_private_purchasers as ppp')
             ->leftJoin('districts as d', 'ppp.DistrictId', '=', 'd.DistrictId')
             ->where('ppp.IsActive', 1)
             ->where('ppp.IsDeleted', 0)
-            ->where(function ($query) use ($variants, $mobile) {
-                $query->whereIn('ppp.MobileNo', $variants)
-                    ->orWhereRaw('RIGHT(CAST(ppp.MobileNo AS CHAR), 10) = ?', [$mobile]);
+            ->where(function ($query) use ($variants, $mobile, $isMysql) {
+                $query->whereIn('ppp.MobileNo', $variants);
+                if ($isMysql) {
+                    $query->orWhereRaw('RIGHT(CAST(ppp.MobileNo AS CHAR), 10) = ?', [$mobile]);
+                } else {
+                    $query->orWhereRaw('SUBSTR(CAST(ppp.MobileNo AS TEXT), -10) = ?', [$mobile]);
+                }
             })
             ->select('ppp.*', 'd.DistrictName')
             ->orderBy('ppp.PrivatePurchaserId')

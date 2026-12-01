@@ -219,6 +219,7 @@
                                         </button>
                                         <span class="text-[8px] text-amber-600 font-semibold mt-0.5 whitespace-nowrap tx-countdown-timer"
                                             data-target-time="{{ $canVerifyAt?->toIso8601String() }}"
+                                            data-is-uat="{{ $isUatOrStaging ? '1' : '0' }}"
                                             title="Available at {{ $canVerifyAt?->format('d M Y h:i A') }}">
                                             In <span class="tx-countdown-text">{{ $remainingTimeStr }}</span> ({{ $isUatOrStaging ? '30s UAT rule' : '24h rule' }})
                                         </span>
@@ -240,20 +241,23 @@
                 timers.forEach(function(timer) {
                     var targetIso = timer.getAttribute('data-target-time');
                     if (!targetIso) return;
+                    var isUat = timer.getAttribute('data-is-uat') === '1';
                     var targetTime = new Date(targetIso).getTime();
                     var now = new Date().getTime();
                     var diffSec = Math.max(0, Math.floor((targetTime - now) / 1000));
                     
                     var textSpan = timer.querySelector('.tx-countdown-text');
                     if (diffSec <= 0) {
-                        if (textSpan) textSpan.innerText = '0h 0min 0sec';
+                        if (textSpan) textSpan.innerText = isUat ? '0sec' : '0h 0min 0sec';
                         timer.innerHTML = '<span class="text-emerald-600 font-bold">Ready to verify (Refresh page)</span>';
                     } else {
                         var hours = Math.floor(diffSec / 3600);
                         var minutes = Math.floor((diffSec % 3600) / 60);
                         var seconds = diffSec % 60;
                         if (textSpan) {
-                            textSpan.innerText = hours + 'h ' + minutes + 'min ' + seconds + 'sec';
+                            textSpan.innerText = isUat && hours === 0 && minutes === 0
+                                ? (seconds + 'sec')
+                                : (hours + 'h ' + minutes + 'min ' + seconds + 'sec');
                         }
                     }
                 });

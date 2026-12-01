@@ -1,0 +1,397 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Role;
+use App\Models\RoleType;
+use App\Models\User;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class PaymentFlowTest extends TestCase
+{
+    private User $citizen;
+    private int $assetId = 147460;
+    private int $purchaserId = 5001;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $migrations = [
+            'database/migrations/0001_01_01_000000_create_users_table.php',
+            'database/migrations/2026_05_29_102057_create_em_offices_table.php',
+            'database/migrations/2026_05_29_102058_create_districts_table.php',
+            'database/migrations/2026_05_29_102060_create_cities_table.php',
+            'database/migrations/2026_05_29_102061_create_sectors_table.php',
+            'database/migrations/2026_05_29_102100_create_property_private_purchasers_table.php',
+            'database/migrations/2026_05_29_102100_create_property_registration_table.php',
+            'database/migrations/2026_05_29_102101_create_cash_receipt_details_table.php',
+            'database/migrations/2026_05_29_102102_create_property_auction_detail_table.php',
+            'database/migrations/2026_05_29_121301_add_role_to_users_table.php',
+            'database/migrations/2026_06_02_100001_create_role_types_table.php',
+            'database/migrations/2026_06_02_100003_add_mobile_and_soft_deletes_to_users_table.php',
+            'database/migrations/2026_06_02_100004_make_users_email_password_nullable.php',
+            'database/migrations/2026_06_10_100001_create_district_officers_table.php',
+            'database/migrations/2026_06_10_100002_create_physical_possession_applications_table.php',
+            'database/migrations/2026_06_10_140000_add_district_fields_to_users_and_fix_approved_by.php',
+            'database/migrations/2026_06_10_150000_create_roles_table.php',
+            'database/migrations/2026_06_10_150001_add_role_id_to_role_types_table.php',
+            'database/migrations/2026_06_10_190000_create_installment_ledger_tables.php',
+            'database/migrations/2026_06_13_120000_add_private_purchaser_id_to_users_table.php',
+            'database/migrations/2026_06_25_100000_add_scheme_to_users_table.php',
+            'database/migrations/2026_07_06_120000_create_payment_transactions_table.php',
+            'database/migrations/2026_07_20_122421_add_secure_id_to_users_table.php',
+            'database/migrations/2026_12_01_120000_add_receipt_number_index_to_cash_receipt_details_table.php',
+        ];
+
+        foreach ($migrations as $path) {
+            Artisan::call('migrate', ['--path' => $path]);
+        }
+
+        $this->seed(\Database\Seeders\EmOfficeSeeder::class);
+        $this->seed(\Database\Seeders\DistrictSeeder::class);
+
+        Role::create([
+            'name' => 'Citizen',
+            'slug' => 'citizen',
+            'dashboard_route' => 'citizen.dashboard',
+        ]);
+
+        $branchId = (int) DB::table('em_offices')->value('BranchId');
+        $districtId = (int) DB::table('districts')->value('DistrictId');
+
+        DB::table('cities')->insert([
+            'CityId' => 3200,
+            'CityName' => 'Test City',
+            'BranchId' => $branchId,
+            'DistrictId' => $districtId,
+            'Is_Active' => 1,
+            'Is_Deleted' => 0,
+            'CompanyId' => 544,
+        ]);
+
+        DB::table('sectors')->insert([
+            'SectorId' => 700,
+            'SectorName' => 'Sector 1',
+            'Is_Active' => 1,
+            'Is_Deleted' => 0,
+            'CompanyId' => 544,
+        ]);
+
+        DB::table('property_registration')->insert([
+            'AssetId' => $this->assetId,
+            'AssetName' => 'Flat 101',
+            'AssetSize' => 30,
+            'BranchId' => $branchId,
+            'DistrictId' => $districtId,
+            'CityId' => 3200,
+            'SectorId' => 700,
+            'IsActive' => 1,
+            'IsDeleted' => 0,
+            'CompanyId' => 544,
+        ]);
+
+        DB::table('property_private_purchasers')->insert([
+            'PrivatePurchaserId' => $this->purchaserId,
+            'Flat_Id' => 101,
+            'PrivatePurchaserName' => 'Ramesh Kumar',
+            'MobileNo' => 9876543210,
+            'ApplicationNo' => 211707,
+            'BranchId' => $branchId,
+            'DistrictId' => $districtId,
+            'CityId' => 3200,
+            'SectorId' => 700,
+            'IsActive' => 1,
+            'IsDeleted' => 0,
+            'CompanyId' => 544,
+        ]);
+
+        DB::table('property_auction_detail')->insert([
+            'PropertyAuctionId' => 9001,
+            'BranchId' => $branchId,
+            'DistrictId' => $districtId,
+            'CityId' => 3200,
+            'SectorId' => 700,
+            'AssetId' => $this->assetId,
+            'FlatCost' => 100000.00,
+            'ReceivedAmount' => 10000.00,
+            'BalanceAmount' => 90000.00,
+            'PurchaserID' => $this->purchaserId,
+            'IsActive' => 1,
+            'IsDeleted' => 0,
+            'CompanyId' => 544,
+        ]);
+
+        DB::table('installment_due')->insert([
+            [
+                'DueInstallmentId' => 1,
+                'PropertyAuctionId' => 9001,
+                'AssetId' => $this->assetId,
+                'InstallmentNumber' => 1,
+                'DueDate' => now()->subDays(10)->toDateString(),
+                'EMIAmount' => 2222,
+                'PrincipleAmount' => 2222,
+                'InterestAmount' => 0,
+                'GSTAmount' => 0,
+                'InsuranceAmout' => 0,
+                'DueAmount' => 2222.00,
+                'RunningClosingBalance' => 87778,
+                'CompanyId' => 544,
+                'IsDeleted' => 0,
+                'IsActive' => 1,
+            ],
+            [
+                'DueInstallmentId' => 2,
+                'PropertyAuctionId' => 9001,
+                'AssetId' => $this->assetId,
+                'InstallmentNumber' => 2,
+                'DueDate' => now()->addDays(20)->toDateString(),
+                'EMIAmount' => 2222,
+                'PrincipleAmount' => 2222,
+                'InterestAmount' => 0,
+                'GSTAmount' => 0,
+                'InsuranceAmout' => 0,
+                'DueAmount' => 2222.00,
+                'RunningClosingBalance' => 85556,
+                'CompanyId' => 544,
+                'IsDeleted' => 0,
+                'IsActive' => 1,
+            ],
+        ]);
+
+        $this->citizen = User::create([
+            'name' => 'Ramesh Kumar',
+            'mobile' => '9876543210',
+            'role' => 'citizen',
+            'scheme' => 'MMSAY',
+            'private_purchaser_id' => $this->purchaserId,
+            'password' => Hash::make('secret'),
+            'Is_Active' => 1,
+            'Is_Deleted' => 0,
+        ]);
+
+        $citizenRole = Role::where('slug', 'citizen')->first();
+        RoleType::create([
+            'user_id' => $this->citizen->id,
+            'role_id' => $citizenRole->id,
+        ]);
+    }
+
+    private function signPhiCommercePayload(array $params): array
+    {
+        $copy = $params;
+        unset($copy['secureHash']);
+        ksort($copy);
+
+        $hashText = '';
+        foreach ($copy as $v) {
+            $hashText .= is_bool($v) ? ($v ? 'true' : 'false') : (string) $v;
+        }
+
+        $params['secureHash'] = hash_hmac('sha256', $hashText, config('services.phicommerce.secret_key', 'abc'));
+
+        return $params;
+    }
+
+    public function test_pay_form_redirects_if_citizen_has_no_allotment(): void
+    {
+        $unallotted = User::create([
+            'name' => 'No Property',
+            'mobile' => '9111111111',
+            'role' => 'citizen',
+            'scheme' => 'MMSAY',
+            'password' => Hash::make('secret'),
+            'Is_Active' => 1,
+            'Is_Deleted' => 0,
+        ]);
+        $citizenRole = Role::where('slug', 'citizen')->first();
+        RoleType::create(['user_id' => $unallotted->id, 'role_id' => $citizenRole->id]);
+
+        $response = $this->actingAs($unallotted)->get('/mmsay/citizen/payment/pay');
+        $response->assertRedirect(route('citizen.payment-status'));
+        $response->assertSessionHas('error');
+    }
+
+    public function test_pay_submit_rejects_forged_asset_id_and_invalid_amounts(): void
+    {
+        $forgedRes = $this->actingAs($this->citizen)->post('/mmsay/citizen/payment/pay', [
+            'asset_id' => 999999,
+            'amount_raw' => 2222.00,
+        ]);
+        $forgedRes->assertRedirect(route('citizen.payment-status'));
+        $forgedRes->assertSessionHas('error');
+
+        $zeroRes = $this->actingAs($this->citizen)->post('/mmsay/citizen/payment/pay', [
+            'asset_id' => $this->assetId,
+            'amount_raw' => 0,
+        ]);
+        $zeroRes->assertSessionHasErrors('amount_raw');
+
+        $lowRes = $this->actingAs($this->citizen)->post('/mmsay/citizen/payment/pay', [
+            'asset_id' => $this->assetId,
+            'amount_raw' => 100.00,
+        ]);
+        $lowRes->assertSessionHas('error');
+
+        $highRes = $this->actingAs($this->citizen)->post('/mmsay/citizen/payment/pay', [
+            'asset_id' => $this->assetId,
+            'amount_raw' => 95000.00,
+        ]);
+        $highRes->assertSessionHas('error');
+
+        $this->assertDatabaseCount('payment_transactions', 0);
+    }
+
+    public function test_full_initiation_callback_and_webhook_idempotency(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'redirectURI' => 'https://uat.stage.phicommerce.com/pg/redirect',
+                'tranCtx' => 'CTX12345',
+            ], 200),
+        ]);
+
+        $submitRes = $this->actingAs($this->citizen)->post('/mmsay/citizen/payment/pay', [
+            'asset_id' => $this->assetId,
+            'amount_raw' => 2222.00,
+        ]);
+        $submitRes->assertRedirect('https://uat.stage.phicommerce.com/pg/redirect?tranCtx=CTX12345');
+
+        $tx = DB::table('payment_transactions')->first();
+        $this->assertNotNull($tx);
+        $this->assertSame('PENDING', $tx->status);
+
+        // Callback arrives with valid SUC payload
+        $callbackPayload = $this->signPhiCommercePayload([
+            'merchantTxnNo' => $tx->merchant_txn_no,
+            'amount' => '2222.00',
+            'status' => 'SUC',
+            'responseCode' => '0000',
+            'respDescription' => 'Transaction successful',
+            'txnID' => 'TXN9001',
+            'paymentID' => 'PAY9001',
+            'paymentMode' => 'UPI',
+            'paymentDateTime' => '2026-12-01 12:00:00',
+            'addlParam1' => (string) $this->assetId,
+            'addlParam2' => (string) $this->citizen->id,
+        ]);
+
+        $cbRes = $this->post('/api/mmsay/citizen/payment/callback', $callbackPayload);
+        $cbRes->assertRedirect();
+        $this->assertStringContainsString('status=SUCCESS', $cbRes->headers->get('Location'));
+
+        $this->assertDatabaseHas('payment_transactions', [
+            'merchant_txn_no' => $tx->merchant_txn_no,
+            'status' => 'SUCCESS',
+            'payment_id' => 'PAY9001',
+        ]);
+        $this->assertDatabaseCount('cash_receipt_details', 1);
+        $this->assertDatabaseHas('cash_receipt_details', [
+            'asset_number' => $this->assetId,
+            'receipt_number' => 'PAY9001',
+            'total_paid_amount' => 2222.00,
+        ]);
+        $this->assertDatabaseHas('ledger', [
+            'AssetId' => $this->assetId,
+            'Payment' => 2222,
+        ]);
+
+        // Forged callback with invalid secureHash MUST NOT overwrite SUCCESS to FAIL
+        $forgedCb = $this->post('/api/mmsay/citizen/payment/callback', [
+            'merchantTxnNo' => $tx->merchant_txn_no,
+            'amount' => '2222.00',
+            'status' => 'FAIL',
+            'secureHash' => 'invalidhash',
+        ]);
+        $forgedCb->assertRedirect();
+        $this->assertStringContainsString('status=FAIL', $forgedCb->headers->get('Location'));
+        $this->assertDatabaseHas('payment_transactions', [
+            'merchant_txn_no' => $tx->merchant_txn_no,
+            'status' => 'SUCCESS',
+        ]);
+
+        // Duplicate webhook (and even delayed REJ webhook) MUST NOT duplicate receipt or flip status
+        $whRes = $this->postJson('/api/payment/webhook', $callbackPayload);
+        $whRes->assertStatus(200)->assertJson(['status' => 'SUCCESS']);
+        $this->assertDatabaseCount('cash_receipt_details', 1);
+
+        $delayedRej = $this->signPhiCommercePayload([
+            'merchantTxnNo' => $tx->merchant_txn_no,
+            'amount' => '2222.00',
+            'status' => 'REJ',
+            'responseCode' => 'P0020',
+            'respDescription' => 'Timeout',
+        ]);
+        $rejWh = $this->postJson('/api/payment/webhook', $delayedRej);
+        $rejWh->assertStatus(200);
+        $this->assertDatabaseHas('payment_transactions', [
+            'merchant_txn_no' => $tx->merchant_txn_no,
+            'status' => 'SUCCESS',
+        ]);
+    }
+
+    public function test_reconcile_handles_p0039_and_success_cleanly(): void
+    {
+        $tx1Id = DB::table('payment_transactions')->insertGetId([
+            'user_id' => $this->citizen->id,
+            'asset_id' => $this->assetId,
+            'merchant_txn_no' => 'MSY26120112000000001',
+            'amount' => 2222.00,
+            'status' => 'PENDING',
+            'created_at' => now()->subMinutes(5),
+            'updated_at' => now()->subMinutes(5),
+        ]);
+
+        $tx2Id = DB::table('payment_transactions')->insertGetId([
+            'user_id' => $this->citizen->id,
+            'asset_id' => $this->assetId,
+            'merchant_txn_no' => 'MSY26120112000000002',
+            'amount' => 2222.00,
+            'status' => 'PENDING',
+            'created_at' => now()->subMinutes(5),
+            'updated_at' => now()->subMinutes(5),
+        ]);
+
+        Http::fake([
+            '*' => Http::sequence()
+                ->push(['responseCode' => 'P0039', 'respDescription' => 'No transaction found'], 200)
+                ->push([
+                    'responseCode' => '0000',
+                    'txnStatus' => 'SUC',
+                    'txnResponseCode' => '0000',
+                    'txnRespDescription' => 'Transaction successful',
+                    'txnID' => 'GW777',
+                    'paymentID' => 'PAY777',
+                    'paymentMode' => 'NB',
+                ], 200),
+        ]);
+
+        // P0039 marks transaction FAIL so it does not stay stuck PENDING
+        $r1 = $this->actingAs($this->citizen)->get("/mmsay/citizen/payment/reconcile/{$tx1Id}");
+        $r1->assertRedirect();
+        $r1->assertSessionHas('error');
+        $this->assertDatabaseHas('payment_transactions', [
+            'id' => $tx1Id,
+            'status' => 'FAIL',
+            'response_code' => 'P0039',
+        ]);
+
+        // SUC finalizes transaction and creates receipt
+        $r2 = $this->actingAs($this->citizen)->get("/mmsay/citizen/payment/reconcile/{$tx2Id}");
+        $r2->assertRedirect();
+        $r2->assertSessionHas('success');
+        $this->assertDatabaseHas('payment_transactions', [
+            'id' => $tx2Id,
+            'status' => 'SUCCESS',
+            'payment_id' => 'PAY777',
+        ]);
+        $this->assertDatabaseHas('cash_receipt_details', [
+            'receipt_number' => 'PAY777',
+            'total_paid_amount' => 2222.00,
+        ]);
+    }
+}
