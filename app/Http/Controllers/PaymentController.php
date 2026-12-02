@@ -722,9 +722,9 @@ class PaymentController extends Controller
                 }
 
                 if (
-                    $responseCode === 'P0020'
+                    in_array($responseCode, ['P0020'], true)
+                    || in_array($txnResponseCode, ['039', 'P0020'], true)
                     || in_array($txnStatus, ['REJ', 'FAIL', 'FAILED', 'ERR', 'CANCELLED', 'REF', 'REFUND', 'AUTOREFUND'], true)
-                    || $txnResponseCode === '039'
                 ) {
                     $finalStatus = ($txnStatus === 'REJ' || $txnResponseCode === '039') ? 'REJ' : 'FAIL';
                     $this->markTransactionNonSuccess(
