@@ -1,227 +1,115 @@
 ================================================================================
-PHICOMMERCE PAYMENT GATEWAY - END-TO-END API & TRANSACTION FLOW
+PHICOMMERCE PAYMENT GATEWAY - END-TO-END API TRANSACTION FLOW
 ================================================================================
-Project           : Mukhya Mantri Shehri Awas Yojana (MMSAY) Citizen Portal
-Organization      : Housing For All, Govt. of Haryana
-Document Purpose  : UAT Sign-off & End-to-End Integration Verification
-Date              : 02 December 2026
+Project          : Mukhya Mantri Shehri Awas Yojana (MMSAY) Citizen Portal
+Organization     : Housing For All, Govt. of Haryana
+Document Purpose : UAT Sign-off & End-to-End API Integration Overview
+Date             : 02 December 2026
 
 
 --------------------------------------------------------------------------------
-1. END-TO-END TRANSACTION LIFECYCLE OVERVIEW
+1. END-TO-END TRANSACTION LIFECYCLE
 --------------------------------------------------------------------------------
-Step 1: Citizen Payment Initiation (/mmsay/citizen/payment/pay)
-  - Validates logged-in citizen's active property allotment (property_auction_detail).
-  - Validates payable amount against installment due (or min Rs. 1) and remaining
-    scheme/property cap (min(FlatCost - Paid, Rs. 1,00,000 - Paid)).
-  - Blocks duplicate initiation for the same user & asset within 15 seconds.
-  - Inserts a PENDING transaction record in `payment_transactions`.
+1) Citizen initiates payment on MMSAY Portal
+   - Generates unique 20-character alphanumeric `merchantTxnNo` and logs `PENDING`.
 
-Step 2: Initiate Sale API (POST /pg/api/v2/initiateSale | transactionType = SALE)
-  - Generates a unique 20-character alphanumeric `merchantTxnNo`
-    (format: MSY + ymdHis + 5 random digits).
-  - Signs request parameters with HMAC-SHA256 (`secureHash`).
-  - Receives `redirectURI` and `tranCtx` from PhiCommerce and redirects the
-    citizen to PhiCommerce Hosted Checkout (`redirectURI?tranCtx=...`).
+2) Initiate Sale API (POST /pg/api/v2/initiateSale | transactionType = SALE)
+   - Sends signed JSON request with `merchantId`, `amount`, customer details,
+     `returnURL`, and `secureHash`.
+   - Receives `redirectURI` and `tranCtx`, then redirects user to Checkout.
 
-Step 3: Payment Completion & Response Channels
-  Once the citizen completes/cancels payment on PhiCommerce (UPI/NetBanking/Card):
-  [3A] Browser Redirect Callback -> POST/GET /api/mmsay/citizen/payment/callback
-  [3B] Server-to-Server Webhook  -> POST/GET /api/payment/webhook
-                                    (and /api/mmsay/citizen/payment/webhook)
-  [3C] Status Check API          -> POST /pg/api/command (transactionType = STATUS)
-       - Triggered manually via Citizen UI "Verify" button (available 20 minutes
-         after initiation for unverified PENDING / FAIL / REJ transactions).
-       - Triggered automatically via hourly scheduler (`app:reconcile-pending-payments`).
+3) Citizen completes / cancels payment on PhiCommerce (UPI / NetBanking / Cards)
+   - [3A] Browser Redirect Callback -> POST/GET /api/mmsay/citizen/payment/callback
+   - [3B] Webhook / Payment Advice  -> POST/GET /api/payment/webhook
+   - [3C] Status Check API          -> POST /pg/api/command (transactionType = STATUS)
 
-Step 4: Atomic Finalization & Receipt Generation
-  - Acquires MySQL advisory lock (`hfa_cash_receipt_insert_lock`) and row lock
-    (`SELECT ... FOR UPDATE` on `payment_transactions`).
-  - Verifies gateway amount matches initiated amount (tolerance Rs. 0.01) and
-    re-verifies remaining payable cap (`CAP_EXCEEDED` protection).
-  - Updates `payment_transactions.status` to `SUCCESS` (terminal & idempotent).
-  - Inserts receipt once in `cash_receipt_details` and updates `ledger` via
-    `LedgerService::recordPayment()`.
-  - Redirects citizen to `/mmsay/citizen/payment/result` which verifies status
-    directly against `payment_transactions` in the database (anti-spoofing).
+4) Order Finalization & Auto-Refund Handling
+   - Verified SUCCESS updates order and issues receipt once (idempotent).
+   - Timeout / Rejection / Auto-Refund advices (REJ / 039 / P0020) are marked
+     non-success with zero credit.
 
 
 --------------------------------------------------------------------------------
-2. INTEGRATED API ENDPOINTS & SECURITY CONTROLS
+2. INTEGRATED API ENDPOINTS
 --------------------------------------------------------------------------------
 1) Initiate Sale API
-   - Endpoint : PHICOMMERCE_URL (/pg/api/v2/initiateSale)
-   - Method   : Outbound POST (application/json)
-   - Security : merchantId + HMAC-SHA256 secureHash in JSON body & header
+   - Endpoint : /pg/api/v2/initiateSale (Outbound POST, JSON)
+   - Security : merchantId + secureHash
 
 2) Status Check API
-   - Endpoint : PHICOMMERCE_COMMAND_URL (/pg/api/command)
-   - Method   : Outbound POST (application/x-www-form-urlencoded)
-   - Security : merchantID + HMAC-SHA256 secureHash over ASCII-sorted params
+   - Endpoint : /pg/api/command (Outbound POST, Form-URLencoded)
+   - Security : merchantID + secureHash
 
-3) Browser Redirect Callback
-   - Route    : /api/mmsay/citizen/payment/callback
-   - Method   : Inbound GET / POST (stateless API route)
-   - Security : HMAC-SHA256 secureHash verified before DB update; redirects to
-                DB-verified result page (/mmsay/citizen/payment/result)
+3) Browser Callback
+   - Route    : /api/mmsay/citizen/payment/callback (Inbound GET / POST)
+   - Security : secureHash verified before update
 
 4) Webhook / Payment Advice API
-   - Route    : /api/payment/webhook (and /api/mmsay/citizen/payment/webhook)
-   - Method   : Inbound GET / POST (JSON or Form)
-   - Security : HMAC-SHA256 secureHash verified; idempotent lock prevents
-                duplicate credits or status downgrade
+   - Route    : /api/payment/webhook (Inbound GET / POST)
+   - Security : secureHash verified + HTTP 200 ACK
+
 
 --------------------------------------------------------------------------------
-3. DETAILED API FLOWS
+3. API-WISE TRANSACTION FLOW
 --------------------------------------------------------------------------------
 
 3.1 INITIATE SALE API (transactionType = SALE)
 ----------------------------------------------
-Request Parameters:
-  - merchantId       : Configured PhiCommerce MID
-  - merchantTxnNo    : Unique 20-char alphanumeric ID (MSY + ymdHis + 5 digits)
-  - amount           : 2-decimal formatted INR string (e.g. "2222.00")
-  - currencyCode     : "356" (INR)
-  - payType          : "0"
-  - customerEmailID  : Citizen email (with mobile@hfa.haryana.gov.in fallback)
-  - customerMobileNo : 10-digit citizen mobile number
-  - customerName     : Sanitized alphanumeric applicant name (max 50 chars)
-  - transactionType  : "SALE"
-  - returnURL        : Callback URL (/api/mmsay/citizen/payment/callback)
-  - txnDate          : YmdHis timestamp
-  - addlParam1       : asset_id
-  - addlParam2       : user_id
-  - secureHash       : HMAC-SHA256 signature
-
-Response Handling:
-  - HTTP 200 with `redirectURI` and `tranCtx` -> Redirects citizen to
-    `redirectURI?tranCtx=<tranCtx>`.
-  - Missing `redirectURI`/`tranCtx`, HTTP error, or network exception -> Marks
-    `payment_transactions.status = FAIL` (INIT_FAIL / GATEWAY_ERROR_* /
-    CONNECTION_EXCEPTION) and displays error to citizen.
+- Request Parameters: `merchantId`, `merchantTxnNo`, `amount` (2-decimal INR),
+  `currencyCode` (`356`), `payType` (`0`), `customerEmailID`, `customerMobileNo`,
+  `customerName`, `transactionType` (`SALE`), `returnURL`, `txnDate` (`YmdHis`),
+  `addlParam1`, `addlParam2`, `secureHash`.
+- Flow: Transaction is logged as `PENDING` before calling `initiateSale`. On
+  HTTP 200 with `redirectURI` and `tranCtx`, the user is redirected to
+  `redirectURI?tranCtx=...`. Initiation errors mark the transaction `FAIL`.
 
 
 3.2 BROWSER REDIRECT CALLBACK & WEBHOOK / PAYMENT ADVICE API
 ------------------------------------------------------------
-Both endpoints validate `secureHash` first, then classify the outcome:
-
-  a) Missing or Invalid `secureHash`:
-     - Rejected immediately with no DB update.
-     - Callback redirects to result page with status = FAIL.
-     - Webhook returns HTTP 400 (Signature verification failed).
-
-  b) Transaction Success:
-     - Condition: `status = SUC` OR (`status = ''` AND `responseCode = 000 / 0000`)
-     - Action   : Acquires lock, validates amount & cap, marks `SUCCESS`, creates
-                  `cash_receipt_details` once, updates `ledger`.
-     - Response : Callback redirects with `status=SUCCESS`; Webhook returns HTTP 200.
-
-  c) Pending Transaction:
-     - Condition: `responseCode = R1000 / P0030` OR
-                  `status = REQ / INI / PENDING / PND`
-     - Action   : Keeps `payment_transactions.status = PENDING` (never falsely failed).
-     - Response : Callback redirects with `status=PENDING`; Webhook returns HTTP 200.
-
-  d) Rejected / Timeout / Failed / Refund Advice:
-     - Condition: `status = REJ` OR `responseCode = 039` -> Marked `REJ`
-                  (even if advice carries `responseCode = 000 / 0000`, `REJ` is
-                  never promoted to `SUCCESS`).
-     - Condition: `status = FAIL / FAILED / ERR / CANCELLED / REF / REFUND /
-                  AUTOREFUND` -> Marked `FAIL`.
-     - Action   : Updates status ONLY if transaction is not already `SUCCESS`.
-                  No cash receipt or ledger entry is created.
-     - Response : Callback redirects with `status=FAIL`; Webhook returns HTTP 200.
+Both endpoints verify `secureHash` before updating any transaction state:
+  - Missing / Invalid `secureHash`: Rejected (no DB change; Webhook HTTP 400).
+  - `responseCode = 000 / 0000` (with valid/SUC status): Amount verified, marked
+    `SUCCESS` once (idempotent), receipt issued, Webhook returns HTTP 200.
+  - `responseCode = R1000 / P0030` (or `REQ / INI / PND`): Remains `PENDING`;
+    Webhook returns HTTP 200.
+  - `status = REJ` or `responseCode = 039`: Marked `REJ` (never promoted to
+    `SUCCESS`); no receipt issued; Webhook returns HTTP 200.
+  - `FAIL / CANCELLED / REF / REFUND / AUTOREFUND`: Marked `FAIL` (ignored if
+    already `SUCCESS`); no receipt issued; Webhook returns HTTP 200.
 
 
 3.3 STATUS CHECK API (transactionType = STATUS)
 -----------------------------------------------
-Triggers:
-  - Citizen UI "Verify" button (`GET /mmsay/citizen/payment/reconcile/{id}`),
-    available 20 minutes after initiation for unverified transactions
-    (PENDING / FAIL / REJ).
-  - Scheduled hourly cron (`app:reconcile-pending-payments`) for stale PENDING
-    transactions (older than 30 minutes in Production / 5 minutes in UAT).
-
-Request Parameters (POST application/x-www-form-urlencoded):
-  - amount          : 2-decimal formatted transaction amount
-  - merchantID      : Configured PhiCommerce MID
-  - merchantTxnNo   : Original merchant transaction number
-  - originalTxnNo   : Original merchant transaction number
-  - transactionType : "STATUS"
-  - secureHash      : HMAC-SHA256 signature
-
-Response Code Evaluation:
-  a) Transaction Succeeded:
-     - Condition: `txnResponseCode = 000 / 0000` (with `txnStatus = SUC` or empty),
-                  or `txnStatus = SUC` with API `responseCode = 000 / 0000`.
-     - Important: Top-level `responseCode = 000 / 0000` ONLY confirms the Status
-                  Check API request succeeded and NEVER marks a transaction
-                  SUCCESS on its own without `txnResponseCode = 000 / 0000` (or
-                  `txnStatus = SUC`).
-     - Action   : Finalizes transaction atomically, creates `cash_receipt_details`
-                  once, and updates `ledger`.
-
-  b) Still Pending:
-     - Condition: `txnResponseCode = R1000 / P0030`, `responseCode = R1000 / P0030`,
-                  `txnStatus = REQ / INI / PND / PENDING`, or API `000 / 0000`
-                  with empty `txnStatus` and `txnResponseCode`.
-     - Action   : Remains `PENDING` within 20 minutes of initiation; marked
-                  `FAIL (INCOMPLETE)` after 20 minutes so the citizen can retry.
-
-  c) Not Initiated at Gateway:
-     - Condition: `responseCode = P0039`
-     - Action   : Marked `FAIL`.
-
-  d) Cancelled / Rejected / Failed / Refunded:
-     - Condition: `responseCode = P0020`, `txnResponseCode = 039`, or `txnStatus`
-                  in `REJ / FAIL / FAILED / ERR / CANCELLED / REF / REFUND /
-                  AUTOREFUND`.
-     - Action   : Marked `REJ` (for `REJ`/`039`) or `FAIL`; no receipt created.
+- Triggers: Scheduled background reconciliation for pending transactions and
+  on-demand verification requests.
+- Request Parameters: `amount`, `merchantID`, `merchantTxnNo`, `originalTxnNo`,
+  `transactionType = STATUS`, `secureHash`.
+- Response Handling:
+  - `txnResponseCode = 000 / 0000` (with `txnStatus = SUC` or empty), or
+    `txnStatus = SUC` with API `000/0000`: Finalizes transaction as `SUCCESS`
+    and issues receipt. (Top-level `responseCode = 000 / 0000` alone only
+    confirms the API request succeeded, not transaction success.)
+  - `txnResponseCode = R1000 / P0030`, `responseCode = R1000 / P0030`,
+    `txnStatus = REQ / INI / PND`, or API `000/0000` with empty txn fields:
+    Remains `PENDING` within the completion window; marked `FAIL` if incomplete
+    after expiry.
+  - `responseCode = P0039`: Marked `FAIL` (not initiated at gateway).
+  - `responseCode = P0020`, `txnResponseCode = 039`, or `txnStatus` in
+    `REJ / FAIL / CANCELLED / REFUND`: Marked `REJ` / `FAIL`; no receipt issued.
 
 
-3.4 AUTO-REFUND FUNCTIONALITY & OVERPAYMENT PROTECTION
-------------------------------------------------------
-1) Gateway Auto-Refund (Timeout / Rejection):
-   - When a payment times out or is rejected after debit, PhiCommerce handles
-     Auto-Refund at the gateway and sends S2S Payment Advice (`status = REJ`,
-     `responseCode = 039 / P0020`, or `REF / REFUND / AUTOREFUND`) or reflects it
-     in Status Check.
-   - Our system marks the row `REJ`/`FAIL` with description
-     "Transaction Rejected / Timeout (AutoRefund handled by PhiCommerce)", ensures
-     no cash receipt or ledger credit is recorded, and returns HTTP 200 to
-     acknowledge the advice.
-
-2) Idempotency Against Late Advices:
-   - If a transaction has already been finalized as `SUCCESS`, any delayed
-     `REJ` or `FAIL` webhook/callback cannot overwrite `SUCCESS` or reverse the
-     receipt.
-
-3) Amount Mismatch & Scheme Cap Guard (Refund Review):
-   - During finalization under MySQL advisory + row lock, the gateway amount is
-     checked against `payment_transactions.amount` (max tolerance Rs. 0.01) and
-     against the remaining payable property balance / Rs. 1,00,000 scheme cap.
-   - Any mismatch or concurrent overpayment is blocked from `cash_receipt_details`,
-     marked `FAIL` with `response_code = AMOUNT_MISMATCH` or `CAP_EXCEEDED`
-     ("requires refund review"), and logged at critical level for refund action.
-
-
---------------------------------------------------------------------------------
-4. DATABASE TABLES & CONCURRENCY GUARANTEES
---------------------------------------------------------------------------------
-1) payment_transactions
-   - Logs every initiation (`PENDING`), callback, webhook, and Status Check
-     outcome (`SUCCESS`, `FAIL`, `REJ`) with `merchant_txn_no` (unique index),
-     `gateway_txn_id`, `payment_id`, `payment_mode`, `response_code`,
-     `response_description`, and full request/response payload dumps.
-
-2) cash_receipt_details
-   - Inserted exactly once upon verified `SUCCESS` under MySQL `GET_LOCK` and
-     `receipt_number` lock check to prevent duplicate receipts.
-
-3) ledger
-   - Updated in the same database transaction via `LedgerService::recordPayment()`
-     under dedicated advisory lock (`hfa_ledger_insert_lock`).
+3.4 AUTO-REFUND FUNCTIONALITY
+-----------------------------
+- Timeout / Rejection Auto-Refund: When a payment times out or fails bank
+  confirmation after debit, PhiCommerce processes Auto-Refund at the gateway
+  and notifies via S2S Payment Advice / Status Check (`REJ`, `039`, `P0020`, or
+  refund status).
+- Portal Handling: Records the transaction as `REJ` / `FAIL` with no receipt or
+  credit, returns HTTP 200 to S2S advices, and ensures delayed rejection advices
+  never downgrade an already finalized `SUCCESS` transaction.
+- Amount Validation: Gateway amount is always cross-checked against the
+  initiated amount before marking `SUCCESS`; mismatches are flagged and blocked.
 
 ================================================================================
-End of Document - Housing For All (MMSAY), Govt. of Haryana
+Housing For All (MMSAY), Govt. of Haryana - PhiCommerce UAT Integration Document
 ================================================================================
