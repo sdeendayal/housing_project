@@ -342,8 +342,8 @@ class PaymentFlowTest extends TestCase
             'merchant_txn_no' => 'MSY26120112000000001',
             'amount' => 2222.00,
             'status' => 'PENDING',
-            'created_at' => now()->subMinutes(5),
-            'updated_at' => now()->subMinutes(5),
+            'created_at' => now()->subMinutes(21),
+            'updated_at' => now()->subMinutes(21),
         ]);
 
         $tx2Id = DB::table('payment_transactions')->insertGetId([
@@ -352,8 +352,8 @@ class PaymentFlowTest extends TestCase
             'merchant_txn_no' => 'MSY26120112000000002',
             'amount' => 2222.00,
             'status' => 'PENDING',
-            'created_at' => now()->subMinutes(5),
-            'updated_at' => now()->subMinutes(5),
+            'created_at' => now()->subMinutes(21),
+            'updated_at' => now()->subMinutes(21),
         ]);
 
         Http::fake([
@@ -416,8 +416,8 @@ class PaymentFlowTest extends TestCase
             'merchant_txn_no' => 'MSY26120112000000011',
             'amount' => 2222.00,
             'status' => 'PENDING',
-            'created_at' => now()->subMinutes(5),
-            'updated_at' => now()->subMinutes(5),
+            'created_at' => now()->subMinutes(21),
+            'updated_at' => now()->subMinutes(21),
         ]);
 
         $txB = DB::table('payment_transactions')->insertGetId([
@@ -426,8 +426,8 @@ class PaymentFlowTest extends TestCase
             'merchant_txn_no' => 'MSY26120112000000012',
             'amount' => 2222.00,
             'status' => 'PENDING',
-            'created_at' => now()->subMinutes(5),
-            'updated_at' => now()->subMinutes(5),
+            'created_at' => now()->subMinutes(21),
+            'updated_at' => now()->subMinutes(21),
         ]);
 
         Http::fake([
@@ -627,8 +627,8 @@ class PaymentFlowTest extends TestCase
             'merchant_txn_no' => 'MSY26120112000000077',
             'amount' => 2222.00,
             'status' => 'PENDING',
-            'created_at' => now()->subMinutes(5),
-            'updated_at' => now()->subMinutes(5),
+            'created_at' => now()->subMinutes(21),
+            'updated_at' => now()->subMinutes(21),
         ]);
 
         Http::fake([
@@ -797,7 +797,7 @@ class PaymentFlowTest extends TestCase
         $this->assertDatabaseCount('cash_receipt_details', 1);
     }
 
-    public function test_reconcile_allows_verification_after_30_seconds_even_on_production_urls(): void
+    public function test_reconcile_allows_verification_after_20_minutes_even_on_production_urls(): void
     {
         config([
             'services.phicommerce.mid' => 'PROD_MID',
@@ -812,8 +812,8 @@ class PaymentFlowTest extends TestCase
             'merchant_txn_no' => 'MSY26120212000000101',
             'amount' => 2222.00,
             'status' => 'PENDING',
-            'created_at' => now()->subSeconds(10),
-            'updated_at' => now()->subSeconds(10),
+            'created_at' => now()->subMinutes(10),
+            'updated_at' => now()->subMinutes(10),
         ]);
 
         $readyId = DB::table('payment_transactions')->insertGetId([
@@ -822,8 +822,8 @@ class PaymentFlowTest extends TestCase
             'merchant_txn_no' => 'MSY26120212000000102',
             'amount' => 2222.00,
             'status' => 'PENDING',
-            'created_at' => now()->subSeconds(35),
-            'updated_at' => now()->subSeconds(35),
+            'created_at' => now()->subMinutes(21),
+            'updated_at' => now()->subMinutes(21),
         ]);
 
         Http::fake([
@@ -831,19 +831,19 @@ class PaymentFlowTest extends TestCase
                 'responseCode' => '0000',
                 'txnStatus' => 'SUC',
                 'txnResponseCode' => '0000',
-                'txnID' => 'GW_PROD_30S',
-                'paymentID' => 'PAY_PROD_30S',
+                'txnID' => 'GW_PROD_20M',
+                'paymentID' => 'PAY_PROD_20M',
                 'paymentMode' => 'UPI',
             ], 200),
         ]);
 
-        // Within 30 seconds: blocked with warning
+        // Within 20 minutes: blocked with warning
         $this->actingAs($this->citizen)
             ->get("/mmsay/citizen/payment/reconcile/{$tooSoonId}")
             ->assertRedirect()
             ->assertSessionHas('warning');
 
-        // After 30 seconds: allowed even with production gateway URL
+        // After 20 minutes: allowed even with production gateway URL
         $this->actingAs($this->citizen)
             ->get("/mmsay/citizen/payment/reconcile/{$readyId}")
             ->assertRedirect()
@@ -852,7 +852,7 @@ class PaymentFlowTest extends TestCase
         $this->assertDatabaseHas('payment_transactions', [
             'id' => $readyId,
             'status' => 'SUCCESS',
-            'payment_id' => 'PAY_PROD_30S',
+            'payment_id' => 'PAY_PROD_20M',
         ]);
     }
 
@@ -889,8 +889,8 @@ class PaymentFlowTest extends TestCase
             'status' => 'PENDING',
         ]);
 
-        // 2. Status Check: responseCode=000 with txnResponseCode=R1000 stays PENDING;
-        //    responseCode=000 with txnResponseCode=000 marks SUCCESS
+        // 2. Status Check: responseCode=000 with txnResponseCode=R1000 stays PENDING (within 20m);
+        //    responseCode=000 with txnResponseCode=000 marks SUCCESS (after 20m verify)
         Http::fake([
             '*' => Http::sequence()
                 ->push([
@@ -910,15 +910,18 @@ class PaymentFlowTest extends TestCase
                 ], 200),
         ]);
 
-        $this->actingAs($this->citizen)
-            ->get("/mmsay/citizen/payment/reconcile/{$txPendingId}")
-            ->assertRedirect()
-            ->assertSessionHas('warning');
+        $txRow = DB::table('payment_transactions')->where('id', $txPendingId)->first();
+        $pendingOutcome = app(\App\Http\Controllers\PaymentController::class)->reconcilePendingTransaction($txRow, true);
+        $this->assertSame('PENDING', $pendingOutcome['status']);
 
         $this->assertDatabaseHas('payment_transactions', [
             'id' => $txPendingId,
             'status' => 'PENDING',
         ]);
+
+        DB::table('payment_transactions')
+            ->where('id', $txPendingId)
+            ->update(['created_at' => now()->subMinutes(21)]);
 
         $this->actingAs($this->citizen)
             ->get("/mmsay/citizen/payment/reconcile/{$txPendingId}")
@@ -974,8 +977,8 @@ class PaymentFlowTest extends TestCase
             'merchant_txn_no' => 'MSY26120216000000301',
             'amount' => 2222.00,
             'status' => 'PENDING',
-            'created_at' => now()->subMinutes(5),
-            'updated_at' => now()->subMinutes(5),
+            'created_at' => now()->subMinutes(21),
+            'updated_at' => now()->subMinutes(21),
         ]);
 
         // Status page hides Pay Now and displays clear verification notice
@@ -1000,7 +1003,7 @@ class PaymentFlowTest extends TestCase
 
         $this->assertDatabaseCount('payment_transactions', 1);
 
-        // Once Verify confirms bank did not receive money (R1000 after 2 minutes), new payment is allowed
+        // Once Verify confirms bank did not receive money (R1000 after 20 minutes), new payment is allowed
         Http::fake([
             '*' => Http::sequence()
                 ->push([

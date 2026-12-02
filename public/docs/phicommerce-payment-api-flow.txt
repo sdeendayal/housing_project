@@ -30,7 +30,7 @@ Step 3: Payment Completion & Response Channels
   [3B] Server-to-Server Webhook  -> POST/GET /api/payment/webhook
                                     (and /api/mmsay/citizen/payment/webhook)
   [3C] Status Check API          -> POST /pg/api/command (transactionType = STATUS)
-       - Triggered manually via Citizen UI "Verify" button (available 30 seconds
+       - Triggered manually via Citizen UI "Verify" button (available 20 minutes
          after initiation for PENDING, and immediately for FAIL/REJ).
        - Triggered automatically via hourly scheduler (`app:reconcile-pending-payments`).
 
@@ -137,7 +137,7 @@ Both endpoints validate `secureHash` first, then classify the outcome:
 -----------------------------------------------
 Triggers:
   - Citizen UI "Verify" button (`GET /mmsay/citizen/payment/reconcile/{id}`),
-    available 30 seconds after initiation for PENDING transactions (and
+    available 20 minutes after initiation for PENDING transactions (and
     immediately for FAIL / REJ transactions).
   - Scheduled hourly cron (`app:reconcile-pending-payments`) for stale PENDING
     transactions (older than 30 minutes in Production / 5 minutes in UAT).
@@ -165,8 +165,8 @@ Response Code Evaluation:
      - Condition: `txnResponseCode = R1000 / P0030`, `responseCode = R1000 / P0030`,
                   `txnStatus = REQ / INI / PND / PENDING`, or API `000 / 0000`
                   with empty `txnStatus` and `txnResponseCode`.
-     - Action   : Remains `PENDING` within 2 minutes of initiation; marked
-                  `FAIL (INCOMPLETE)` after 2 minutes so the citizen can retry.
+     - Action   : Remains `PENDING` within 20 minutes of initiation; marked
+                  `FAIL (INCOMPLETE)` after 20 minutes so the citizen can retry.
 
   c) Not Initiated at Gateway:
      - Condition: `responseCode = P0039`

@@ -133,7 +133,7 @@
         </div>
         <div class="px-2.5 py-1.5 bg-amber-50 border-b border-amber-100 flex items-center gap-1.5 text-amber-800 text-[9px] font-medium">
             <span class="material-symbols-outlined text-[13px] text-amber-600 shrink-0">schedule</span>
-            <span><strong>Note:</strong> Pending transactions can be verified / refreshed <strong>30 seconds</strong> after the payment attempt. (पेंडिंग पेमेंट स्टेटस 30 सेकंड बाद Verify / Refresh किया जा सकता है।)</span>
+            <span><strong>Note:</strong> Pending transactions can be verified / refreshed <strong>20 minutes</strong> after the payment attempt. (पेंडिंग पेमेंट स्टेटस 20 मिनट बाद Verify / Refresh किया जा सकता है।)</span>
         </div>
         <div @class([
             'overflow-x-auto',
@@ -163,13 +163,15 @@
                         };
 
                         $txCreatedAt = $tx->created_at ? \Carbon\Carbon::parse($tx->created_at) : null;
-                        $canVerifyAt = $txCreatedAt ? $txCreatedAt->copy()->addSeconds(30) : null;
+                        $canVerifyAt = $txCreatedAt ? $txCreatedAt->copy()->addMinutes(20) : null;
                         $canVerify = $tx->status !== 'PENDING' || ($canVerifyAt ? now()->greaterThanOrEqualTo($canVerifyAt) : true);
 
                         $remainingTimeStr = '';
                         if (!$canVerify && $canVerifyAt) {
                             $remTotalSeconds = max(0, (int) now()->diffInSeconds($canVerifyAt, false));
-                            $remainingTimeStr = "{$remTotalSeconds}sec";
+                            $remMins = (int) floor($remTotalSeconds / 60);
+                            $remSecs = (int) ($remTotalSeconds % 60);
+                            $remainingTimeStr = $remMins > 0 ? "{$remMins}min {$remSecs}sec" : "{$remSecs}sec";
                         }
                     @endphp
                     <tr class="hover:bg-slate-50/80">
@@ -203,14 +205,14 @@
                                         <button type="button"
                                             disabled
                                             class="inline-flex items-center gap-0.5 px-2 py-1 rounded bg-slate-100 text-[9px] font-bold text-slate-400 border border-slate-200 cursor-not-allowed select-none opacity-80"
-                                            title="Verification available 30 seconds after payment attempt (Available on {{ $canVerifyAt?->format('d M Y h:i A') }})">
+                                            title="Verification available 20 minutes after payment attempt (Available on {{ $canVerifyAt?->format('d M Y h:i A') }})">
                                             <span class="material-symbols-outlined text-[10px]">lock_clock</span>
                                             Verify
                                         </button>
                                         <span class="text-[8px] text-amber-600 font-semibold mt-0.5 whitespace-nowrap tx-countdown-timer"
                                             data-target-time="{{ $canVerifyAt?->toIso8601String() }}"
                                             title="Available at {{ $canVerifyAt?->format('d M Y h:i A') }}">
-                                            In <span class="tx-countdown-text">{{ $remainingTimeStr }}</span> (30s rule)
+                                            In <span class="tx-countdown-text">{{ $remainingTimeStr }}</span> (20m rule)
                                         </span>
                                     </div>
                                 @endif
@@ -239,8 +241,12 @@
                         if (textSpan) textSpan.innerText = '0sec';
                         timer.innerHTML = '<span class="text-emerald-600 font-bold">Ready to verify (Refresh page)</span>';
                     } else {
+                        var minutes = Math.floor(diffSec / 60);
+                        var seconds = diffSec % 60;
                         if (textSpan) {
-                            textSpan.innerText = diffSec + 'sec';
+                            textSpan.innerText = minutes > 0
+                                ? (minutes + 'min ' + seconds + 'sec')
+                                : (seconds + 'sec');
                         }
                     }
                 });

@@ -616,18 +616,21 @@ class PaymentController extends Controller
             return redirect()->back()->with('error', 'This transaction is flagged for manual review and cannot be re-verified automatically.');
         }
 
-        // Backend Validation: Allow verification after 30 seconds of initiation in all environments.
+        // Backend Validation: Allow verification after 20 minutes of initiation in all environments.
         $isUatOrStaging = $this->isUatOrStagingMode();
 
         $createdAt = $tx->created_at ? Carbon::parse($tx->created_at) : null;
         if ($tx->status === 'PENDING' && $createdAt) {
-            $canVerifyAt = $createdAt->copy()->addSeconds(30);
+            $canVerifyAt = $createdAt->copy()->addMinutes(20);
             if (now()->lessThan($canVerifyAt)) {
-                $remSecs = max(0, (int) now()->diffInSeconds($canVerifyAt, false));
+                $remTotalSeconds = max(0, (int) now()->diffInSeconds($canVerifyAt, false));
+                $remMins = (int) floor($remTotalSeconds / 60);
+                $remSecs = (int) ($remTotalSeconds % 60);
+                $remTimeStr = $remMins > 0 ? "{$remMins}min {$remSecs}sec" : "{$remSecs}sec";
 
                 return redirect()->back()->with(
                     'warning',
-                    "पेंडिंग पेमेंट स्टेटस भुगतान प्रयास के 30 seconds बाद ही Verify / Refresh किया जा सकता है। कृपया {$canVerifyAt->format('d M Y, h:i:s A')} के बाद ({$remSecs}sec शेष) पुनः प्रयास करें।"
+                    "पेंडिंग पेमेंट स्टेटस भुगतान प्रयास के 20 minutes बाद ही Verify / Refresh किया जा सकता है। कृपया {$canVerifyAt->format('d M Y, h:i:s A')} के बाद ({$remTimeStr} शेष) पुनः प्रयास करें।"
                 );
             }
         }
@@ -808,7 +811,7 @@ class PaymentController extends Controller
                 }
 
                 $createdAt = $tx->created_at ? Carbon::parse($tx->created_at) : null;
-                $failEligibleAt = $createdAt ? $createdAt->copy()->addMinutes(2) : null;
+                $failEligibleAt = $createdAt ? $createdAt->copy()->addMinutes(20) : null;
                 $isOldEnoughToFail = !$failEligibleAt || now()->greaterThanOrEqualTo($failEligibleAt);
 
                 if ($isOldEnoughToFail) {

@@ -61,7 +61,7 @@
       |       |-- Verifies HMAC-SHA256 secureHash; processes asynchronously with HTTP 200 ACK
       |
       +---&gt; [3C] Status Check API (POST /pg/api/command, transactionType = STATUS)
-              |-- Triggered manually by citizen ("Verify" button after 30s) or Hourly Cron
+              |-- Triggered manually by citizen ("Verify" button after 20m) or Hourly Cron
               |-- responseCode 000/0000 = API request OK; txnResponseCode 000/0000 = Txn SUCCESS
       v
 [4] Atomic Finalization (under MySQL Advisory Lock + Row Lock)
@@ -160,7 +160,7 @@
 <ul>
     <li><strong>Triggers:</strong>
         <ul>
-            <li><strong>Manual Citizen Verify:</strong> Citizen clicks <em>Verify</em> on Dashboard / Payment Status (<code>GET /mmsay/citizen/payment/reconcile/{id}</code>). Enabled <strong>30 seconds</strong> after initiation for <code>PENDING</code> transactions (and immediately for <code>FAIL</code>/<code>REJ</code>).</li>
+            <li><strong>Manual Citizen Verify:</strong> Citizen clicks <em>Verify</em> on Dashboard / Payment Status (<code>GET /mmsay/citizen/payment/reconcile/{id}</code>). Enabled <strong>20 minutes</strong> after initiation for <code>PENDING</code> transactions (and immediately for <code>FAIL</code>/<code>REJ</code>).</li>
             <li><strong>Automated Cron Reconciliation:</strong> Scheduled command <code>app:reconcile-pending-payments</code> runs <strong>hourly</strong> for stale <code>PENDING</code> rows (older than 30 min in Production / 5 min in UAT).</li>
         </ul>
     </li>
@@ -183,7 +183,7 @@
                 <tr>
                     <td><code>txnResponseCode = R1000 / P0030</code>, <code>responseCode = R1000 / P0030</code>, <code>txnStatus = REQ / INI / PND / PENDING</code>, or API <code>000/0000</code> with empty <code>txnStatus</code> &amp; <code>txnResponseCode</code></td>
                     <td><span class="badge badge-warn">PENDING</span></td>
-                    <td>Remains <code>PENDING</code> if within 2 minutes of initiation; automatically marked <code>FAIL (INCOMPLETE)</code> after 2 minutes so the citizen can retry payment.</td>
+                    <td>Remains <code>PENDING</code> if within 20 minutes of initiation; automatically marked <code>FAIL (INCOMPLETE)</code> after 20 minutes so the citizen can retry payment.</td>
                 </tr>
                 <tr>
                     <td><code>responseCode = P0039</code></td>
