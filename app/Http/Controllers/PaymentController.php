@@ -81,6 +81,10 @@ class PaymentController extends Controller
                 ->with('warning', 'No payable installment balance is currently due.');
         }
 
+        if ($pendingTx = $this->findPendingTransactionForAsset($user->id, (int) $context['auction']->AssetId)) {
+            return $this->pendingTransactionRedirectResponse($pendingTx);
+        }
+
         $submittedAt = $purchaser->CreateDate ? Carbon::parse($purchaser->CreateDate) : null;
         $applicationNo = $purchaser->ApplicationNo;
         $applicationId = $applicationNo
@@ -167,17 +171,10 @@ class PaymentController extends Controller
             return redirect()->back()->with('error', 'Payment gateway is not configured for this environment. Please contact support.');
         }
 
-        // Prevent rapid duplicate/concurrent payment initiation for the same user & asset
-        $recentPendingExists = DB::table('payment_transactions')
-            ->where('user_id', $user->id)
-            ->where('asset_id', $assetId)
-            ->where('status', 'PENDING')
-            ->where('created_at', '>=', now()->subSeconds(15))
-            ->exists();
-
-        if ($recentPendingExists) {
-            return redirect()->back()
-                ->with('warning', 'A payment initiation is already in progress. Please wait a few seconds before trying again.');
+        // Block new payment initiation whenever a PENDING transaction exists for this user & asset;
+        // citizen must verify it first so bank confirms FAIL/REJ before initiating another payment.
+        if ($pendingTx = $this->findPendingTransactionForAsset($user->id, $assetId)) {
+            return $this->pendingTransactionRedirectResponse($pendingTx);
         }
 
         $amount = number_format((float)$amountRaw, 2, '.', '');
@@ -964,6 +961,28 @@ class PaymentController extends Controller
         }
 
         return $commandUrl;
+    }
+
+    private function findPendingTransactionForAsset(int $userId, int $assetId): ?object
+    {
+        return DB::table('payment_transactions')
+            ->where('user_id', $userId)
+            ->where('asset_id', $assetId)
+            ->where('status', 'PENDING')
+            ->orderByDesc('created_at')
+            ->first();
+    }
+
+    private function pendingTransactionRedirectResponse(object $pendingTx): RedirectResponse
+    {
+        $amountFormatted = number_format((float) $pendingTx->amount, 2);
+
+        return redirect()->route('citizen.payment-status')
+            ->with('warning_title', 'Pending Payment Verification Required')
+            ->with(
+                'warning',
+                "आपका पिछला भुगतान ({$pendingTx->merchant_txn_no}, ₹{$amountFormatted}) अभी PENDING है। कृपया पहले नीचे Online Transaction Logs में Verify बटन दबाकर बैंक से स्टेटस कन्फर्म करें — पेमेंट फेल/रिजेक्ट होने के बाद ही नया भुगतान किया जा सकेगा। (Please verify your pending payment first; a new payment is allowed only after the bank confirms it failed/rejected.)"
+            );
     }
 
     /**

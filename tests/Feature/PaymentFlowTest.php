@@ -965,4 +965,72 @@ class PaymentFlowTest extends TestCase
             'payment_id' => 'PAY_CB_000',
         ]);
     }
+
+    public function test_new_payment_is_blocked_while_pending_transaction_exists_until_verified_as_failed(): void
+    {
+        $pendingId = DB::table('payment_transactions')->insertGetId([
+            'user_id' => $this->citizen->id,
+            'asset_id' => $this->assetId,
+            'merchant_txn_no' => 'MSY26120216000000301',
+            'amount' => 2222.00,
+            'status' => 'PENDING',
+            'created_at' => now()->subMinutes(5),
+            'updated_at' => now()->subMinutes(5),
+        ]);
+
+        // Status page hides Pay Now and displays clear verification notice
+        $statusRes = $this->actingAs($this->citizen)->get('/mmsay-payment-status');
+        $statusRes->assertOk();
+        $statusRes->assertSee('Pending Payment Verification Required');
+        $statusRes->assertDontSee('Pay Now');
+
+        // Direct pay form and pay submit are both blocked with warning
+        $this->actingAs($this->citizen)
+            ->get('/mmsay/citizen/payment/pay')
+            ->assertRedirect(route('citizen.payment-status'))
+            ->assertSessionHas('warning');
+
+        $this->actingAs($this->citizen)
+            ->post('/mmsay/citizen/payment/pay', [
+                'asset_id' => $this->assetId,
+                'amount_raw' => 2222.00,
+            ])
+            ->assertRedirect(route('citizen.payment-status'))
+            ->assertSessionHas('warning');
+
+        $this->assertDatabaseCount('payment_transactions', 1);
+
+        // Once Verify confirms bank did not receive money (P0039 / REJ), new payment is allowed
+        Http::fake([
+            '*' => Http::sequence()
+                ->push(['responseCode' => 'P0039', 'respDescription' => 'No transaction found'], 200)
+                ->push([
+                    'redirectURI' => 'https://uat.stage.phicommerce.com/pg/redirect',
+                    'tranCtx' => 'CTX_AFTER_FAIL',
+                ], 200),
+        ]);
+
+        $this->actingAs($this->citizen)
+            ->get("/mmsay/citizen/payment/reconcile/{$pendingId}")
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('payment_transactions', [
+            'id' => $pendingId,
+            'status' => 'FAIL',
+        ]);
+
+        $this->actingAs($this->citizen)
+            ->get('/mmsay/citizen/payment/pay')
+            ->assertOk();
+
+        $this->actingAs($this->citizen)
+            ->post('/mmsay/citizen/payment/pay', [
+                'asset_id' => $this->assetId,
+                'amount_raw' => 2222.00,
+            ])
+            ->assertRedirect('https://uat.stage.phicommerce.com/pg/redirect?tranCtx=CTX_AFTER_FAIL');
+
+        $this->assertDatabaseCount('payment_transactions', 2);
+    }
 }

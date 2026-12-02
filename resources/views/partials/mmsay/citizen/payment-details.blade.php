@@ -126,7 +126,7 @@
     @php
         $txScrollable = $onlineTransactions->count() > 5;
     @endphp
-    <div class="mt-4 rounded-lg border border-slate-100 overflow-hidden">
+    <div id="online-transactions-log" class="mt-4 rounded-lg border border-slate-100 overflow-hidden">
         <div class="px-2.5 py-1.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-2">
             <p class="text-[9px] font-bold uppercase text-slate-500 m-0">Online Transaction Logs (Gateway Attempts)</p>
             <p class="text-[9px] text-slate-400 m-0">Track payments, status checks, and failures</p>

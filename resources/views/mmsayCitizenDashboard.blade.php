@@ -4,6 +4,9 @@
 ])
 
 @section('content')
+    @php
+        $hasPendingDashboardTx = isset($onlineTransactions) && $onlineTransactions->contains('status', 'PENDING');
+    @endphp
     {{-- Payment status banner (top of dashboard) --}}
     <div class="citizen-payment-banner {{ $isFullyPaid ? 'citizen-payment-banner--success' : 'citizen-payment-banner--warning' }}">
         <div class="citizen-payment-banner__icon">
@@ -28,8 +31,8 @@
             </div>
         </div>
         @unless ($isFullyPaid)
-        <a href="{{ route('citizen.payment-status') }}" class="citizen-payment-banner__action">
-            Pay EMI
+        <a href="{{ $hasPendingDashboardTx ? route('citizen.payment-status') . '#online-transactions-log' : route('citizen.payment-status') }}" class="citizen-payment-banner__action">
+            {{ $hasPendingDashboardTx ? 'Verify Pending Payment' : 'Pay EMI' }}
             <span class="material-symbols-outlined text-[14px] notranslate" translate="no">arrow_forward</span>
         </a>
         @endunless
@@ -122,11 +125,19 @@
 
             <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
                 @if ($hasOutstanding)
-                <p class="text-[10px] text-slate-500 m-0">Outstanding amount pending</p>
-                <a href="{{ route('citizen.payment-status') }}" class="btn-v2-primary btn-v2-sm no-underline shrink-0">
-                    <span class="material-symbols-outlined text-[14px] notranslate" translate="no">payment</span>
-                    Pay Now
-                </a>
+                    @if ($hasPendingDashboardTx)
+                    <p class="text-[10px] text-amber-700 font-semibold m-0">Pending payment awaiting verification — verify before making a new payment</p>
+                    <a href="{{ route('citizen.payment-status') }}#online-transactions-log" class="btn-v2-primary btn-v2-sm no-underline shrink-0">
+                        <span class="material-symbols-outlined text-[14px] notranslate" translate="no">sync</span>
+                        Verify Pending Payment
+                    </a>
+                    @else
+                    <p class="text-[10px] text-slate-500 m-0">Outstanding amount pending</p>
+                    <a href="{{ route('citizen.payment-status') }}" class="btn-v2-primary btn-v2-sm no-underline shrink-0">
+                        <span class="material-symbols-outlined text-[14px] notranslate" translate="no">payment</span>
+                        Pay Now
+                    </a>
+                    @endif
                 @else
                 <p class="text-[10px] text-emerald-600 font-semibold m-0 flex items-center gap-1">
                     <span class="material-symbols-outlined text-[14px] notranslate" translate="no">verified</span>
