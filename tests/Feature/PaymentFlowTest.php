@@ -796,4 +796,63 @@ class PaymentFlowTest extends TestCase
         ]);
         $this->assertDatabaseCount('cash_receipt_details', 1);
     }
+
+    public function test_reconcile_allows_verification_after_30_seconds_even_on_production_urls(): void
+    {
+        config([
+            'services.phicommerce.mid' => 'PROD_MID',
+            'services.phicommerce.secret_key' => 'prod_secret',
+            'services.phicommerce.url' => 'https://secure.phicommerce.com/pg/api/v2/initiateSale',
+            'services.phicommerce.command_url' => 'https://secure.phicommerce.com/pg/api/command',
+        ]);
+
+        $tooSoonId = DB::table('payment_transactions')->insertGetId([
+            'user_id' => $this->citizen->id,
+            'asset_id' => $this->assetId,
+            'merchant_txn_no' => 'MSY26120212000000101',
+            'amount' => 2222.00,
+            'status' => 'PENDING',
+            'created_at' => now()->subSeconds(10),
+            'updated_at' => now()->subSeconds(10),
+        ]);
+
+        $readyId = DB::table('payment_transactions')->insertGetId([
+            'user_id' => $this->citizen->id,
+            'asset_id' => $this->assetId,
+            'merchant_txn_no' => 'MSY26120212000000102',
+            'amount' => 2222.00,
+            'status' => 'PENDING',
+            'created_at' => now()->subSeconds(35),
+            'updated_at' => now()->subSeconds(35),
+        ]);
+
+        Http::fake([
+            '*' => Http::response([
+                'responseCode' => '0000',
+                'txnStatus' => 'SUC',
+                'txnResponseCode' => '0000',
+                'txnID' => 'GW_PROD_30S',
+                'paymentID' => 'PAY_PROD_30S',
+                'paymentMode' => 'UPI',
+            ], 200),
+        ]);
+
+        // Within 30 seconds: blocked with warning
+        $this->actingAs($this->citizen)
+            ->get("/mmsay/citizen/payment/reconcile/{$tooSoonId}")
+            ->assertRedirect()
+            ->assertSessionHas('warning');
+
+        // After 30 seconds: allowed even with production gateway URL
+        $this->actingAs($this->citizen)
+            ->get("/mmsay/citizen/payment/reconcile/{$readyId}")
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('payment_transactions', [
+            'id' => $readyId,
+            'status' => 'SUCCESS',
+            'payment_id' => 'PAY_PROD_30S',
+        ]);
+    }
 }

@@ -619,24 +619,18 @@ class PaymentController extends Controller
             return redirect()->back()->with('error', 'This transaction is flagged for manual review and cannot be re-verified automatically.');
         }
 
-        // Backend Validation: In UAT / Staging, allow verification after 30 seconds for testing.
-        // In Production, verification is allowed after 24 hours of initiation.
+        // Backend Validation: Allow verification after 30 seconds of initiation in all environments.
         $isUatOrStaging = $this->isUatOrStagingMode();
 
         $createdAt = $tx->created_at ? Carbon::parse($tx->created_at) : null;
         if ($tx->status === 'PENDING' && $createdAt) {
-            $canVerifyAt = $isUatOrStaging ? $createdAt->copy()->addSeconds(30) : $createdAt->copy()->addHours(24);
+            $canVerifyAt = $createdAt->copy()->addSeconds(30);
             if (now()->lessThan($canVerifyAt)) {
-                $remTotalSeconds = max(0, (int) now()->diffInSeconds($canVerifyAt, false));
-                $remHours = (int) floor($remTotalSeconds / 3600);
-                $remMins = (int) floor(($remTotalSeconds % 3600) / 60);
-                $remSecs = (int) ($remTotalSeconds % 60);
-                $remTimeStr = $isUatOrStaging ? "{$remSecs}sec" : "{$remHours}h {$remMins}min {$remSecs}sec";
+                $remSecs = max(0, (int) now()->diffInSeconds($canVerifyAt, false));
 
-                $ruleDesc = $isUatOrStaging ? '30 seconds (Testing Mode)' : '24 hours';
                 return redirect()->back()->with(
                     'warning',
-                    "पेंडिंग पेमेंट स्टेटस भुगतान प्रयास के {$ruleDesc} बाद ही Verify / Refresh किया जा सकता है। कृपया {$canVerifyAt->format('d M Y, h:i:s A')} के बाद ({$remTimeStr} शेष) पुनः प्रयास करें。"
+                    "पेंडिंग पेमेंट स्टेटस भुगतान प्रयास के 30 seconds बाद ही Verify / Refresh किया जा सकता है। कृपया {$canVerifyAt->format('d M Y, h:i:s A')} के बाद ({$remSecs}sec शेष) पुनः प्रयास करें।"
                 );
             }
         }
@@ -829,13 +823,9 @@ class PaymentController extends Controller
                     ];
                 }
 
-                $pendingWaitMsg = $isUatOrStaging
-                    ? 'This transaction is still awaiting action from the user or bank. Please try verifying again shortly.'
-                    : 'This transaction is still awaiting action from the user or bank. Please try verifying again after 24 hours of initiation.';
-
                 return [
                     'flash_type' => 'warning',
-                    'message' => $pendingWaitMsg,
+                    'message' => 'This transaction is still awaiting action from the user or bank. Please try verifying again shortly.',
                     'status' => 'PENDING',
                 ];
             }
