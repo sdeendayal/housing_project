@@ -22,8 +22,8 @@
                         पहले अपनी PENDING पेमेंट ({{ $pendingTx->merchant_txn_no }} · ₹{{ number_format((float) $pendingTx->amount, 2) }}) को Verify करें
                     </p>
                     <p class="text-[10px] sm:text-[11px] text-slate-600 font-medium m-0 mt-1 leading-relaxed">
-                        डबल पेमेंट से बचने के लिए, पहले नीचे <strong>Online Transaction Logs</strong> में <strong>Verify</strong> बटन दबाकर बैंक से स्टेटस कन्फर्म करें। बैंक से पेमेंट FAIL/REJ कन्फर्म होने के बाद ही नया भुगतान कर पाएंगे।
-                        <span class="block text-slate-500 mt-0.5">Please verify your pending transaction below first; a new payment will be enabled once the bank confirms it failed/rejected.</span>
+                        डबल पेमेंट से बचने के लिए, पहले नीचे <strong>Online Transaction Logs</strong> में <strong>Verify</strong> बटन (भुगतान प्रयास के 20 मिनट बाद चालू होगा) दबाकर बैंक से स्टेटस कन्फर्म करें। बैंक से पेमेंट FAIL/REJ कन्फर्म होने के बाद ही नया भुगतान कर पाएंगे।
+                        <span class="block text-slate-500 mt-0.5">Please verify your pending transaction below (available 20 minutes after payment attempt); a new payment will be enabled once the bank confirms it failed/rejected.</span>
                     </p>
                 </div>
             </div>
