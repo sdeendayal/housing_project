@@ -723,7 +723,7 @@ class PaymentController extends Controller
 
                 if (
                     $responseCode === 'P0020'
-                    || in_array($txnStatus, ['REJ', 'FAIL', 'FAILED', 'ERR'], true)
+                    || in_array($txnStatus, ['REJ', 'FAIL', 'FAILED', 'ERR', 'CANCELLED', 'REF', 'REFUND', 'AUTOREFUND'], true)
                     || $txnResponseCode === '039'
                 ) {
                     $finalStatus = ($txnStatus === 'REJ' || $txnResponseCode === '039') ? 'REJ' : 'FAIL';
@@ -744,7 +744,14 @@ class PaymentController extends Controller
                     ];
                 }
 
-                if ($txnStatus === 'SUC' && ($txnResponseCode === '0000' || ($txnResponseCode === '' && $responseCode === '0000'))) {
+                // For Status Check API: responseCode 000/0000 only confirms the API request succeeded;
+                // txnResponseCode 000/0000 (or txnStatus=SUC with 000/0000) confirms actual transaction success.
+                $isTxnSuccessCode = in_array($txnResponseCode, ['000', '0000'], true);
+                $isApiSuccessCode = in_array($responseCode, ['000', '0000'], true);
+                $isStatusCheckSuccess = ($txnStatus === 'SUC' && ($isTxnSuccessCode || ($txnResponseCode === '' && $isApiSuccessCode)))
+                    || ($txnStatus === '' && $isTxnSuccessCode);
+
+                if ($isStatusCheckSuccess) {
                     $resolvedAmount = (isset($data['amount']) && is_numeric($data['amount']) && (float) $data['amount'] > 0)
                         ? $data['amount']
                         : $tx->amount;
@@ -781,10 +788,12 @@ class PaymentController extends Controller
                     ];
                 }
 
-                // If still pending (P0030 / Awaiting user action / REQ)
+                // If still pending (P0030 / R1000 / Awaiting user action / REQ)
                 $isGatewayPending = $responseCode === ''
-                    || in_array($responseCode, ['P0030', '0000'], true)
-                    || in_array($txnStatus, ['REQ', 'INI', 'PND', 'PENDING'], true);
+                    || in_array($responseCode, ['P0030', 'R1000'], true)
+                    || in_array($txnResponseCode, ['P0030', 'R1000'], true)
+                    || in_array($txnStatus, ['REQ', 'INI', 'PND', 'PENDING'], true)
+                    || ($isApiSuccessCode && $txnResponseCode === '' && $txnStatus === '');
 
                 if (!$isGatewayPending) {
                     Log::warning('Phicommerce status check returned unexpected non-terminal response code', [
@@ -853,7 +862,10 @@ class PaymentController extends Controller
 
     /**
      * Classify PhiCommerce callback/webhook status safely so non-SUC statuses
-     * (REJ, FAIL, REQ) are never promoted to SUCCESS by responseCode=0000 alone.
+     * (REJ, FAIL, REQ) are never promoted to SUCCESS by responseCode=000/0000 alone.
+     * For browser redirects and webhooks:
+     * - responseCode 000/0000 (or status=SUC) indicates transaction success.
+     * - responseCode R1000/P0030 (or status=REQ/INI/PENDING/PND) indicates pending.
      *
      * @return array{is_success: bool, is_pending: bool, non_success_status: string}
      */
@@ -862,11 +874,15 @@ class PaymentController extends Controller
         $status = strtoupper(trim($status));
         $responseCode = strtoupper(trim($responseCode));
 
-        $isSuccess = ($status === 'SUC') || ($status === '' && $responseCode === '0000');
+        $isSuccessCode = in_array($responseCode, ['000', '0000'], true);
+        $isPendingCode = in_array($responseCode, ['P0030', 'R1000'], true);
+        $isExplicitFailureStatus = in_array($status, ['REJ', 'FAIL', 'FAILED', 'ERR', 'CANCELLED', 'REF', 'REFUND', 'AUTOREFUND'], true);
 
-        $isPending = !$isSuccess && (
+        $isSuccess = ($status === 'SUC') || ($status === '' && $isSuccessCode);
+
+        $isPending = !$isSuccess && !$isExplicitFailureStatus && (
             in_array($status, ['REQ', 'INI', 'PENDING', 'PND'], true)
-            || ($responseCode === 'P0030' && !in_array($status, ['REJ', 'FAIL', 'FAILED', 'ERR', 'CANCELLED'], true))
+            || $isPendingCode
         );
 
         $nonSuccessStatus = ($status === 'REJ' || $responseCode === '039') ? 'REJ' : 'FAIL';

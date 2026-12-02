@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MMSAY - PhiCommerce Payment Gateway End-to-End API Flow</title>
+    <style>
+        @page { margin: 12mm 13mm; }
+        body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 9.5px; color: #1e293b; line-height: 1.4; }
+        .header { border-bottom: 3px solid #1e3a8a; padding-bottom: 6px; margin-bottom: 10px; }
+        h1 { font-size: 16.5px; color: #1e3a8a; margin: 0 0 3px; }
+        .subtitle { color: #475569; font-size: 9px; margin: 0; }
+        h2 { font-size: 12px; color: #1d4ed8; margin: 11px 0 5px; padding-bottom: 2px; border-bottom: 1px solid #cbd5e1; page-break-after: avoid; }
+        h3 { font-size: 10px; color: #0f172a; margin: 7px 0 3px; page-break-after: avoid; }
+        p { margin: 3px 0 5px; }
+        ul { margin: 2px 0 6px 15px; padding: 0; }
+        li { margin-bottom: 2px; }
+        table { width: 100%; border-collapse: collapse; margin: 5px 0 8px; font-size: 8.8px; }
+        th { background: #eff6ff; color: #1e3a8a; text-align: left; padding: 4.5px 6px; border: 1px solid #cbd5e1; font-weight: bold; }
+        td { padding: 4px 6px; border: 1px solid #e2e8f0; vertical-align: top; }
+        tr:nth-child(even) td { background: #f8fafc; }
+        code { font-family: DejaVu Sans Mono, Consolas, monospace; font-size: 8.2px; background: #f1f5f9; padding: 1px 3px; border-radius: 2px; color: #0f172a; }
+        .badge { display: inline-block; padding: 1.5px 6px; border-radius: 3px; font-size: 7.8px; font-weight: bold; }
+        .badge-ok { background: #dcfce7; color: #166534; }
+        .badge-warn { background: #fef3c7; color: #92400e; }
+        .badge-err { background: #fee2e2; color: #991b1b; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        .box { background: #f8fafc; border-left: 3.5px solid #2563eb; padding: 6px 8px; margin: 6px 0; font-size: 9px; }
+        .note { background: #ecfdf5; border: 1px solid #86efac; padding: 6px 8px; margin: 6px 0; font-size: 9px; }
+        .flow-box { background: #0f172a; color: #e2e8f0; padding: 7px 9px; font-family: DejaVu Sans Mono, Consolas, monospace; font-size: 8.2px; line-height: 1.45; border-radius: 4px; margin: 5px 0 8px; white-space: pre-wrap; }
+        .page-break { page-break-before: always; }
+        .footer { margin-top: 10px; padding-top: 5px; border-top: 1px solid #cbd5e1; font-size: 8.2px; color: #64748b; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>PhiCommerce Payment Gateway — End-to-End API &amp; Transaction Flow</h1>
+    <p class="subtitle">
+        <strong>Project:</strong> Mukhya Mantri Shehri Awas Yojana (MMSAY) Citizen Portal &mdash; Housing For All, Govt. of Haryana<br>
+        <strong>Document Purpose:</strong> UAT Sign-off &amp; End-to-End Integration Verification | <strong>Date:</strong> 02 Dec 2026 | <strong>Signature Algorithm:</strong> HMAC-SHA256 (<code>secureHash</code>)
+    </p>
+</div>
+
+<h2>1. End-to-End Transaction Lifecycle Overview</h2>
+<div class="flow-box">[1] Citizen (/mmsay/citizen/payment/pay)
+      |-- Validates active allotment, installment min/max &amp; Rs. 1,00,000 scheme cap
+      |-- Prevents duplicate initiation within 15s; inserts payment_transactions (status = PENDING)
+      v
+[2] Initiate Sale API (POST /pg/api/v2/initiateSale, transactionType = SALE)
+      |-- Generates 20-char alphanumeric merchantTxnNo (MSY + ymdHis + 5 digits) + secureHash
+      |-- Receives redirectURI &amp; tranCtx -&gt; Redirects citizen to PhiCommerce Hosted Checkout
+      v
+[3] Citizen completes / cancels payment on PhiCommerce (UPI / NetBanking / Cards)
+      |
+      +---&gt; [3A] Browser Redirect Callback: POST/GET /api/mmsay/citizen/payment/callback
+      |       |-- Verifies HMAC-SHA256 secureHash (timing-safe hash_equals)
+      |       |-- Classifies responseCode (000/0000 = SUCCESS, R1000/P0030 = PENDING, 039/REJ = REJ)
+      |       |-- Redirects citizen to /mmsay/citizen/payment/result (DB-verified display)
+      |
+      +---&gt; [3B] Server-to-Server Webhook: POST/GET /api/payment/webhook
+      |       |-- Verifies HMAC-SHA256 secureHash; processes asynchronously with HTTP 200 ACK
+      |
+      +---&gt; [3C] Status Check API (POST /pg/api/command, transactionType = STATUS)
+              |-- Triggered manually by citizen ("Verify" button after 30s) or Hourly Cron
+              |-- responseCode 000/0000 = API request OK; txnResponseCode 000/0000 = Txn SUCCESS
+      v
+[4] Atomic Finalization (under MySQL Advisory Lock + Row Lock)
+      |-- Marks payment_transactions = SUCCESS (idempotent; never overwritten by late REJ/FAIL)
+      |-- Inserts cash_receipt_details once &amp; updates ledger via LedgerService::recordPayment()</div>
+
+<h2>2. Integrated API Endpoints &amp; Security Controls</h2>
+<table>
+    <thead>
+        <tr>
+            <th style="width: 21%;">Component</th>
+            <th style="width: 34%;">Endpoint / Route</th>
+            <th style="width: 15%;">Method / Format</th>
+            <th style="width: 30%;">Authentication &amp; Security</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>1. Initiate Sale API</strong></td>
+            <td><code>PHICOMMERCE_URL</code><br>(<code>/pg/api/v2/initiateSale</code>)</td>
+            <td>Outbound POST<br>(JSON)</td>
+            <td><code>merchantId</code> + HMAC-SHA256 <code>secureHash</code> in JSON body &amp; header</td>
+        </tr>
+        <tr>
+            <td><strong>2. Status Check API</strong></td>
+            <td><code>PHICOMMERCE_COMMAND_URL</code><br>(<code>/pg/api/command</code>)</td>
+            <td>Outbound POST<br>(Form-URLencoded)</td>
+            <td><code>merchantID</code> + HMAC-SHA256 <code>secureHash</code> over ASCII-sorted params</td>
+        </tr>
+        <tr>
+            <td><strong>3. Browser Callback</strong></td>
+            <td><code>/api/mmsay/citizen/payment/callback</code></td>
+            <td>Inbound GET/POST<br>(API stateless)</td>
+            <td>HMAC-SHA256 <code>secureHash</code> verified before any DB update; redirects to DB-verified result page</td>
+        </tr>
+        <tr>
+            <td><strong>4. S2S Webhook / Advice</strong></td>
+            <td><code>/api/payment/webhook</code><br><code>/api/mmsay/citizen/payment/webhook</code></td>
+            <td>Inbound GET/POST<br>(JSON / Form)</td>
+            <td>HMAC-SHA256 <code>secureHash</code> verified; idempotent lock prevents duplicate credits</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="box">
+    <strong>HMAC-SHA256 (<code>secureHash</code>) Computation:</strong> Remove <code>secureHash</code> from payload, sort remaining keys case-sensitively in ASCII order (<code>ksort</code>), concatenate all scalar/boolean values without delimiters, and compute <code>hash_hmac('sha256', $hashText, $secretKey)</code>. Verified using timing-safe case-insensitive <code>hash_equals()</code>.
+</div>
+
+<h2>3. Detailed Flow per API</h2>
+
+<h3>3.1 Initiate Sale API (<code>transactionType = SALE</code>)</h3>
+<ul>
+    <li><strong>Pre-checks:</strong> Authenticated citizen must own the active <code>property_auction_detail</code> for the submitted <code>asset_id</code>. Amount must fall between installment due (or Rs. 1) and remaining cap (<code>min(FlatCost - paid, 100000 - paid)</code>). Rapid duplicate submissions within 15 seconds are blocked.</li>
+    <li><strong>Request Parameters:</strong> <code>merchantId</code>, <code>merchantTxnNo</code> (unique 20-char alphanumeric: <code>MSY</code> + timestamp + 5 random digits), <code>amount</code> (2-decimal INR), <code>currencyCode</code> (<code>356</code>), <code>payType</code> (<code>0</code>), <code>customerEmailID</code>, <code>customerMobileNo</code>, <code>customerName</code>, <code>transactionType</code> (<code>SALE</code>), <code>returnURL</code>, <code>txnDate</code> (<code>YmdHis</code>), <code>addlParam1</code> (<code>asset_id</code>), <code>addlParam2</code> (<code>user_id</code>), <code>secureHash</code>.</li>
+    <li><strong>Handling Response:</strong> Row is logged in <code>payment_transactions</code> as <code>PENDING</code> before calling PhiCommerce. On HTTP 200 with <code>redirectURI</code> and <code>tranCtx</code>, citizen is redirected to <code>redirectURI?tranCtx=...</code>. On error/exception, transaction is marked <code>FAIL</code> (<code>INIT_FAIL</code> / <code>GATEWAY_ERROR_*</code> / <code>CONNECTION_EXCEPTION</code>).</li>
+</ul>
+
+<h3>3.2 Browser Redirect Callback &amp; Webhook / Payment Advice API</h3>
+<p>Both endpoints share the same cryptographic verification and classification pipeline (<code>verifyPhiCommerceHash</code> + <code>classifyGatewayOutcome</code>):</p>
+<table>
+    <thead>
+        <tr>
+            <th style="width: 28%;">Incoming Gateway Payload</th>
+            <th style="width: 18%;">Classified State</th>
+            <th style="width: 54%;">System Action &amp; Response</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Missing or invalid <code>secureHash</code></td>
+            <td><span class="badge badge-err">REJECTED</span></td>
+            <td>No DB change. Callback redirects to result page with <code>FAIL</code>; Webhook returns HTTP <code>400</code>.</td>
+        </tr>
+        <tr>
+            <td><code>status = SUC</code> or (<code>status = ''</code> &amp; <code>responseCode = 000 / 0000</code>)</td>
+            <td><span class="badge badge-ok">SUCCESS</span></td>
+            <td>Acquires lock, verifies amount &amp; remaining cap, marks <code>SUCCESS</code>, creates <code>cash_receipt_details</code> once, updates <code>ledger</code>. Webhook returns HTTP <code>200</code>.</td>
+        </tr>
+        <tr>
+            <td><code>responseCode = R1000 / P0030</code> or <code>status = REQ / INI / PENDING / PND</code></td>
+            <td><span class="badge badge-warn">PENDING</span></td>
+            <td>Transaction stays <code>PENDING</code> (never falsely marked failed). Callback shows Pending page; Webhook returns HTTP <code>200 PENDING</code>.</td>
+        </tr>
+        <tr>
+            <td><code>status = REJ</code> or <code>responseCode = 039</code> (even if <code>responseCode = 000 / 0000</code>)</td>
+            <td><span class="badge badge-err">REJ</span></td>
+            <td>Marked <code>REJ</code> (ignored if already <code>SUCCESS</code>). No receipt created. Webhook returns HTTP <code>200</code>.</td>
+        </tr>
+        <tr>
+            <td><code>FAIL / FAILED / ERR / CANCELLED / REF / REFUND / AUTOREFUND</code></td>
+            <td><span class="badge badge-err">FAIL</span></td>
+            <td>Marked <code>FAIL</code> (ignored if already <code>SUCCESS</code>). No receipt created. Webhook returns HTTP <code>200</code>.</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<h3>3.3 Status Check API (<code>transactionType = STATUS</code>)</h3>
+<ul>
+    <li><strong>Triggers:</strong>
+        <ul>
+            <li><strong>Manual Citizen Verify:</strong> Citizen clicks <em>Verify</em> on Dashboard / Payment Status (<code>GET /mmsay/citizen/payment/reconcile/{id}</code>). Enabled <strong>30 seconds</strong> after initiation for <code>PENDING</code> transactions (and immediately for <code>FAIL</code>/<code>REJ</code>).</li>
+            <li><strong>Automated Cron Reconciliation:</strong> Scheduled command <code>app:reconcile-pending-payments</code> runs <strong>hourly</strong> for stale <code>PENDING</code> rows (older than 30 min in Production / 5 min in UAT).</li>
+        </ul>
+    </li>
+    <li><strong>Request Payload:</strong> <code>amount</code>, <code>merchantID</code>, <code>merchantTxnNo</code>, <code>originalTxnNo</code>, <code>transactionType = STATUS</code>, <code>secureHash</code> (POST form-urlencoded).</li>
+    <li><strong>Response Code Rules:</strong>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 34%;">Gateway Response Condition</th>
+                    <th style="width: 16%;">Outcome</th>
+                    <th style="width: 50%;">Action Taken</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>txnResponseCode = 000 / 0000</code> (with <code>txnStatus = SUC</code> or empty), or <code>txnStatus = SUC</code> with API <code>000/0000</code></td>
+                    <td><span class="badge badge-ok">SUCCESS</span></td>
+                    <td>Finalizes transaction atomically, creates <code>cash_receipt_details</code> once, updates <code>ledger</code>. <em>(Note: top-level <code>responseCode 000/0000</code> alone never marks success.)</em></td>
+                </tr>
+                <tr>
+                    <td><code>txnResponseCode = R1000 / P0030</code>, <code>responseCode = R1000 / P0030</code>, <code>txnStatus = REQ / INI / PND / PENDING</code>, or API <code>000/0000</code> with empty <code>txnStatus</code> &amp; <code>txnResponseCode</code></td>
+                    <td><span class="badge badge-warn">PENDING</span></td>
+                    <td>Remains <code>PENDING</code> if within 24 hours (Production) / 5 min (UAT); automatically marked <code>FAIL (INCOMPLETE)</code> once timeout window elapses.</td>
+                </tr>
+                <tr>
+                    <td><code>responseCode = P0039</code></td>
+                    <td><span class="badge badge-err">FAIL</span></td>
+                    <td>Transaction was not initiated at gateway; marked <code>FAIL</code>.</td>
+                </tr>
+                <tr>
+                    <td><code>responseCode = P0020</code>, <code>txnResponseCode = 039</code>, or <code>txnStatus</code> in <code>REJ / FAIL / FAILED / ERR / CANCELLED / REF / REFUND / AUTOREFUND</code></td>
+                    <td><span class="badge badge-err">REJ / FAIL</span></td>
+                    <td>Marked <code>REJ</code> (for <code>REJ</code>/<code>039</code>) or <code>FAIL</code>; no receipt created.</td>
+                </tr>
+            </tbody>
+        </table>
+    </li>
+</ul>
+
+<h3>3.4 Auto-Refund Functionality &amp; Overpayment Protection</h3>
+<ul>
+    <li><strong>Gateway Auto-Refund (Timeout / Rejection):</strong> When a citizen's payment times out or fails bank confirmation after debit, PhiCommerce handles Auto-Refund at the gateway and sends S2S Payment Advice (<code>status = REJ</code>, <code>responseCode = 039</code> / <code>P0020</code>, or <code>REF</code>/<code>REFUND</code>/<code>AUTOREFUND</code>) or updates Status Check accordingly. Our system marks the row <code>REJ</code>/<code>FAIL</code> with description <em>"Transaction Rejected / Timeout (AutoRefund handled by PhiCommerce)"</em>, ensures zero receipt/ledger credit, and returns HTTP <code>200</code>.</li>
+    <li><strong>Idempotency Against Late Advices:</strong> If a transaction was already finalized as <code>SUCCESS</code>, any delayed <code>REJ</code>/<code>FAIL</code> advice is safely ignored (status never downgrades).</li>
+    <li><strong>Amount Mismatch &amp; Scheme Cap Refund Review:</strong> During finalization, the gateway amount is verified against the initiated <code>payment_transactions.amount</code> (tolerance Rs. 0.01) and against the remaining property/scheme cap under lock. Any mismatch or concurrent excess payment is blocked from <code>cash_receipt_details</code> and flagged as <code>FAIL</code> with <code>AMOUNT_MISMATCH</code> or <code>CAP_EXCEEDED</code> (<em>"requires refund review"</em>) in logs and DB.</li>
+</ul>
+
+<h2>4. Database Tables &amp; Integrity Guarantees</h2>
+<table>
+    <thead>
+        <tr>
+            <th style="width: 24%;">Table</th>
+            <th style="width: 38%;">When Updated</th>
+            <th style="width: 38%;">Integrity / Concurrency Protection</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>payment_transactions</code></td>
+            <td>Initiation (<code>PENDING</code>), Callback, Webhook, &amp; Status Check (<code>SUCCESS</code> / <code>FAIL</code> / <code>REJ</code>)</td>
+            <td>Unique <code>merchant_txn_no</code>; <code>SELECT ... FOR UPDATE</code> row lock during status transitions; <code>SUCCESS</code> is terminal.</td>
+        </tr>
+        <tr>
+            <td><code>cash_receipt_details</code></td>
+            <td>Inserted once on verified <code>SUCCESS</code></td>
+            <td>MySQL advisory lock (<code>GET_LOCK</code>) + <code>receipt_number</code> lock check prevents duplicate receipts across concurrent callbacks/webhooks.</td>
+        </tr>
+        <tr>
+            <td><code>ledger</code></td>
+            <td>Updated once alongside receipt creation via <code>LedgerService::recordPayment()</code></td>
+            <td>Executed inside the same DB transaction with dedicated ledger advisory lock (<code>hfa_ledger_insert_lock</code>).</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="note">
+    <strong>Result Page Anti-Spoofing:</strong> The public result URL (<code>/mmsay/citizen/payment/result</code>) always queries <code>payment_transactions</code> by <code>merchant_txn_no</code> before displaying <code>SUCCESS</code>, preventing URL query-parameter tampering.
+</div>
+
+<div class="footer">
+    Housing For All (MMSAY), Govt. of Haryana &mdash; PhiCommerce UAT Integration Document (Generated 02 Dec 2026)
+</div>
+
+</body>
+</html>

@@ -855,4 +855,114 @@ class PaymentFlowTest extends TestCase
             'payment_id' => 'PAY_PROD_30S',
         ]);
     }
+
+    public function test_status_check_and_callback_handle_000_and_r1000_codes_correctly(): void
+    {
+        // 1. Callback & Webhook with R1000 must stay PENDING (even without explicit status)
+        $txPendingId = DB::table('payment_transactions')->insertGetId([
+            'user_id' => $this->citizen->id,
+            'asset_id' => $this->assetId,
+            'merchant_txn_no' => 'MSY26120214000000201',
+            'amount' => 2222.00,
+            'status' => 'PENDING',
+            'created_at' => now()->subMinutes(2),
+            'updated_at' => now()->subMinutes(2),
+        ]);
+
+        $r1000Payload = $this->signPhiCommercePayload([
+            'merchantTxnNo' => 'MSY26120214000000201',
+            'amount' => '2222.00',
+            'responseCode' => 'R1000',
+            'respDescription' => 'Transaction pending at bank',
+        ]);
+
+        $cbPending = $this->post('/api/mmsay/citizen/payment/callback', $r1000Payload);
+        $cbPending->assertRedirect();
+        $this->assertStringContainsString('status=PENDING', $cbPending->headers->get('Location'));
+
+        $this->postJson('/api/payment/webhook', $r1000Payload)
+            ->assertStatus(200)
+            ->assertJson(['status' => 'PENDING']);
+
+        $this->assertDatabaseHas('payment_transactions', [
+            'id' => $txPendingId,
+            'status' => 'PENDING',
+        ]);
+
+        // 2. Status Check: responseCode=000 with txnResponseCode=R1000 stays PENDING;
+        //    responseCode=000 with txnResponseCode=000 marks SUCCESS
+        Http::fake([
+            '*' => Http::sequence()
+                ->push([
+                    'responseCode' => '000',
+                    'txnStatus' => 'REQ',
+                    'txnResponseCode' => 'R1000',
+                    'respDescription' => 'API request succeeded',
+                    'txnRespDescription' => 'Pending at issuer',
+                ], 200)
+                ->push([
+                    'responseCode' => '000',
+                    'txnStatus' => 'SUC',
+                    'txnResponseCode' => '000',
+                    'txnID' => 'GW_000_SUC',
+                    'paymentID' => 'PAY_000_SUC',
+                    'paymentMode' => 'UPI',
+                ], 200),
+        ]);
+
+        $this->actingAs($this->citizen)
+            ->get("/mmsay/citizen/payment/reconcile/{$txPendingId}")
+            ->assertRedirect()
+            ->assertSessionHas('warning');
+
+        $this->assertDatabaseHas('payment_transactions', [
+            'id' => $txPendingId,
+            'status' => 'PENDING',
+        ]);
+
+        $this->actingAs($this->citizen)
+            ->get("/mmsay/citizen/payment/reconcile/{$txPendingId}")
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('payment_transactions', [
+            'id' => $txPendingId,
+            'status' => 'SUCCESS',
+            'payment_id' => 'PAY_000_SUC',
+        ]);
+        $this->assertDatabaseHas('cash_receipt_details', [
+            'receipt_number' => 'PAY_000_SUC',
+            'total_paid_amount' => 2222.00,
+        ]);
+
+        // 3. Callback/Webhook with responseCode=000 (without status field) marks SUCCESS
+        $txCb000Id = DB::table('payment_transactions')->insertGetId([
+            'user_id' => $this->citizen->id,
+            'asset_id' => $this->assetId,
+            'merchant_txn_no' => 'MSY26120214000000202',
+            'amount' => 2222.00,
+            'status' => 'PENDING',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $cb000Payload = $this->signPhiCommercePayload([
+            'merchantTxnNo' => 'MSY26120214000000202',
+            'amount' => '2222.00',
+            'responseCode' => '000',
+            'txnID' => 'GW_CB_000',
+            'paymentID' => 'PAY_CB_000',
+            'paymentMode' => 'NB',
+        ]);
+
+        $cb000 = $this->post('/api/mmsay/citizen/payment/callback', $cb000Payload);
+        $cb000->assertRedirect();
+        $this->assertStringContainsString('status=SUCCESS', $cb000->headers->get('Location'));
+
+        $this->assertDatabaseHas('payment_transactions', [
+            'id' => $txCb000Id,
+            'status' => 'SUCCESS',
+            'payment_id' => 'PAY_CB_000',
+        ]);
+    }
 }
