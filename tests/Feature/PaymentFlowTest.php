@@ -776,8 +776,8 @@ class PaymentFlowTest extends TestCase
             'merchant_txn_no' => 'MSY26120112000000999',
             'amount' => 2222.00,
             'status' => 'PENDING',
-            'created_at' => now()->subMinutes(2),
-            'updated_at' => now()->subMinutes(2),
+            'created_at' => now()->subSeconds(45),
+            'updated_at' => now()->subSeconds(45),
         ]);
 
         $capPayload = $this->signPhiCommercePayload([
@@ -865,8 +865,8 @@ class PaymentFlowTest extends TestCase
             'merchant_txn_no' => 'MSY26120214000000201',
             'amount' => 2222.00,
             'status' => 'PENDING',
-            'created_at' => now()->subMinutes(2),
-            'updated_at' => now()->subMinutes(2),
+            'created_at' => now()->subSeconds(45),
+            'updated_at' => now()->subSeconds(45),
         ]);
 
         $r1000Payload = $this->signPhiCommercePayload([
@@ -1000,10 +1000,15 @@ class PaymentFlowTest extends TestCase
 
         $this->assertDatabaseCount('payment_transactions', 1);
 
-        // Once Verify confirms bank did not receive money (P0039 / REJ), new payment is allowed
+        // Once Verify confirms bank did not receive money (R1000 after 2 minutes), new payment is allowed
         Http::fake([
             '*' => Http::sequence()
-                ->push(['responseCode' => 'P0039', 'respDescription' => 'No transaction found'], 200)
+                ->push([
+                    'responseCode' => '000',
+                    'txnStatus' => 'REQ',
+                    'txnResponseCode' => 'R1000',
+                    'txnRespDescription' => 'Pending at bank',
+                ], 200)
                 ->push([
                     'redirectURI' => 'https://uat.stage.phicommerce.com/pg/redirect',
                     'tranCtx' => 'CTX_AFTER_FAIL',

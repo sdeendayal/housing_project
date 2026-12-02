@@ -183,7 +183,7 @@
                 <tr>
                     <td><code>txnResponseCode = R1000 / P0030</code>, <code>responseCode = R1000 / P0030</code>, <code>txnStatus = REQ / INI / PND / PENDING</code>, or API <code>000/0000</code> with empty <code>txnStatus</code> &amp; <code>txnResponseCode</code></td>
                     <td><span class="badge badge-warn">PENDING</span></td>
-                    <td>Remains <code>PENDING</code> if within 24 hours (Production) / 5 min (UAT); automatically marked <code>FAIL (INCOMPLETE)</code> once timeout window elapses.</td>
+                    <td>Remains <code>PENDING</code> if within 2 minutes of initiation; automatically marked <code>FAIL (INCOMPLETE)</code> after 2 minutes so the citizen can retry payment.</td>
                 </tr>
                 <tr>
                     <td><code>responseCode = P0039</code></td>

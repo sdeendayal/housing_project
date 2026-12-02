@@ -808,8 +808,8 @@ class PaymentController extends Controller
                 }
 
                 $createdAt = $tx->created_at ? Carbon::parse($tx->created_at) : null;
-                $diffInHours = $createdAt ? $createdAt->diffInHours(now()) : 9999;
-                $isOldEnoughToFail = $diffInHours >= 24 || ($isUatOrStaging && $createdAt && $createdAt->diffInMinutes(now()) >= 5);
+                $failEligibleAt = $createdAt ? $createdAt->copy()->addMinutes(2) : null;
+                $isOldEnoughToFail = !$failEligibleAt || now()->greaterThanOrEqualTo($failEligibleAt);
 
                 if ($isOldEnoughToFail) {
                     $this->markTransactionNonSuccess(
@@ -824,14 +824,16 @@ class PaymentController extends Controller
 
                     return [
                         'flash_type' => 'error',
-                        'message' => 'Payment was not completed. This transaction has been marked as failed.',
+                        'message' => 'Payment was not completed. This transaction has been marked as failed. You can now initiate a new payment.',
                         'status' => 'FAIL',
                     ];
                 }
 
+                $remWaitSecs = max(1, (int) now()->diffInSeconds($failEligibleAt, false));
+
                 return [
                     'flash_type' => 'warning',
-                    'message' => 'This transaction is still awaiting action from the user or bank. Please try verifying again shortly.',
+                    'message' => "This transaction is still awaiting action from the user or bank. If you did not complete the payment, please try verifying again after {$remWaitSecs} seconds.",
                     'status' => 'PENDING',
                 ];
             }

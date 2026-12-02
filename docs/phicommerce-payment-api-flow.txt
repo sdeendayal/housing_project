@@ -165,8 +165,8 @@ Response Code Evaluation:
      - Condition: `txnResponseCode = R1000 / P0030`, `responseCode = R1000 / P0030`,
                   `txnStatus = REQ / INI / PND / PENDING`, or API `000 / 0000`
                   with empty `txnStatus` and `txnResponseCode`.
-     - Action   : Remains `PENDING` within the 24-hour window in Production
-                  (5 minutes in UAT); marked `FAIL (INCOMPLETE)` after timeout.
+     - Action   : Remains `PENDING` within 2 minutes of initiation; marked
+                  `FAIL (INCOMPLETE)` after 2 minutes so the citizen can retry.
 
   c) Not Initiated at Gateway:
      - Condition: `responseCode = P0039`
