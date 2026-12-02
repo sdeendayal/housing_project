@@ -133,7 +133,7 @@
         </div>
         <div class="px-2.5 py-1.5 bg-amber-50 border-b border-amber-100 flex items-center gap-1.5 text-amber-800 text-[9px] font-medium">
             <span class="material-symbols-outlined text-[13px] text-amber-600 shrink-0">schedule</span>
-            <span><strong>Note:</strong> Pending transactions can be verified / refreshed <strong>20 minutes</strong> after the payment attempt. (पेंडिंग पेमेंट स्टेटस 20 मिनट बाद Verify / Refresh किया जा सकता है।)</span>
+            <span><strong>Note:</strong> Unverified transactions (Pending / Failed / Rejected) can be verified / refreshed <strong>20 minutes</strong> after the payment attempt. (पेमेंट स्टेटस भुगतान प्रयास के 20 मिनट बाद Verify / Refresh किया जा सकता है।)</span>
         </div>
         <div @class([
             'overflow-x-auto',
@@ -164,7 +164,7 @@
 
                         $txCreatedAt = $tx->created_at ? \Carbon\Carbon::parse($tx->created_at) : null;
                         $canVerifyAt = $txCreatedAt ? $txCreatedAt->copy()->addMinutes(20) : null;
-                        $canVerify = $tx->status !== 'PENDING' || ($canVerifyAt ? now()->greaterThanOrEqualTo($canVerifyAt) : true);
+                        $canVerify = $canVerifyAt ? now()->greaterThanOrEqualTo($canVerifyAt) : true;
 
                         $remainingTimeStr = '';
                         if (!$canVerify && $canVerifyAt) {

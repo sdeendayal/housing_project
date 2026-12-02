@@ -160,7 +160,7 @@
 <ul>
     <li><strong>Triggers:</strong>
         <ul>
-            <li><strong>Manual Citizen Verify:</strong> Citizen clicks <em>Verify</em> on Dashboard / Payment Status (<code>GET /mmsay/citizen/payment/reconcile/{id}</code>). Enabled <strong>20 minutes</strong> after initiation for <code>PENDING</code> transactions (and immediately for <code>FAIL</code>/<code>REJ</code>).</li>
+            <li><strong>Manual Citizen Verify:</strong> Citizen clicks <em>Verify</em> on Dashboard / Payment Status (<code>GET /mmsay/citizen/payment/reconcile/{id}</code>). Enabled <strong>20 minutes</strong> after initiation for all unverified transactions (<code>PENDING</code> / <code>FAIL</code> / <code>REJ</code>).</li>
             <li><strong>Automated Cron Reconciliation:</strong> Scheduled command <code>app:reconcile-pending-payments</code> runs <strong>hourly</strong> for stale <code>PENDING</code> rows (older than 30 min in Production / 5 min in UAT).</li>
         </ul>
     </li>

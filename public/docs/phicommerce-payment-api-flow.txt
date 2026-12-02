@@ -31,7 +31,7 @@ Step 3: Payment Completion & Response Channels
                                     (and /api/mmsay/citizen/payment/webhook)
   [3C] Status Check API          -> POST /pg/api/command (transactionType = STATUS)
        - Triggered manually via Citizen UI "Verify" button (available 20 minutes
-         after initiation for PENDING, and immediately for FAIL/REJ).
+         after initiation for unverified PENDING / FAIL / REJ transactions).
        - Triggered automatically via hourly scheduler (`app:reconcile-pending-payments`).
 
 Step 4: Atomic Finalization & Receipt Generation
@@ -137,8 +137,8 @@ Both endpoints validate `secureHash` first, then classify the outcome:
 -----------------------------------------------
 Triggers:
   - Citizen UI "Verify" button (`GET /mmsay/citizen/payment/reconcile/{id}`),
-    available 20 minutes after initiation for PENDING transactions (and
-    immediately for FAIL / REJ transactions).
+    available 20 minutes after initiation for unverified transactions
+    (PENDING / FAIL / REJ).
   - Scheduled hourly cron (`app:reconcile-pending-payments`) for stale PENDING
     transactions (older than 30 minutes in Production / 5 minutes in UAT).
 

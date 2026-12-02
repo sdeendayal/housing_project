@@ -826,6 +826,16 @@ class PaymentFlowTest extends TestCase
             'updated_at' => now()->subMinutes(21),
         ]);
 
+        $tooSoonRejId = DB::table('payment_transactions')->insertGetId([
+            'user_id' => $this->citizen->id,
+            'asset_id' => $this->assetId,
+            'merchant_txn_no' => 'MSY26120212000000103',
+            'amount' => 2222.00,
+            'status' => 'REJ',
+            'created_at' => now()->subMinutes(5),
+            'updated_at' => now()->subMinutes(5),
+        ]);
+
         Http::fake([
             '*' => Http::response([
                 'responseCode' => '0000',
@@ -837,9 +847,14 @@ class PaymentFlowTest extends TestCase
             ], 200),
         ]);
 
-        // Within 20 minutes: blocked with warning
+        // Within 20 minutes: both PENDING and FAIL/REJ are blocked with warning
         $this->actingAs($this->citizen)
             ->get("/mmsay/citizen/payment/reconcile/{$tooSoonId}")
+            ->assertRedirect()
+            ->assertSessionHas('warning');
+
+        $this->actingAs($this->citizen)
+            ->get("/mmsay/citizen/payment/reconcile/{$tooSoonRejId}")
             ->assertRedirect()
             ->assertSessionHas('warning');
 

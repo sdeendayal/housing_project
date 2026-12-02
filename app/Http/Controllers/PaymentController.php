@@ -616,11 +616,11 @@ class PaymentController extends Controller
             return redirect()->back()->with('error', 'This transaction is flagged for manual review and cannot be re-verified automatically.');
         }
 
-        // Backend Validation: Allow verification after 20 minutes of initiation in all environments.
+        // Backend Validation: Allow verification after 20 minutes of initiation for all non-SUCCESS statuses in all environments.
         $isUatOrStaging = $this->isUatOrStagingMode();
 
         $createdAt = $tx->created_at ? Carbon::parse($tx->created_at) : null;
-        if ($tx->status === 'PENDING' && $createdAt) {
+        if ($createdAt) {
             $canVerifyAt = $createdAt->copy()->addMinutes(20);
             if (now()->lessThan($canVerifyAt)) {
                 $remTotalSeconds = max(0, (int) now()->diffInSeconds($canVerifyAt, false));
@@ -630,7 +630,7 @@ class PaymentController extends Controller
 
                 return redirect()->back()->with(
                     'warning',
-                    "पेंडिंग पेमेंट स्टेटस भुगतान प्रयास के 20 minutes बाद ही Verify / Refresh किया जा सकता है। कृपया {$canVerifyAt->format('d M Y, h:i:s A')} के बाद ({$remTimeStr} शेष) पुनः प्रयास करें।"
+                    "पेमेंट स्टेटस भुगतान प्रयास के 20 minutes बाद ही Verify / Refresh किया जा सकता है। कृपया {$canVerifyAt->format('d M Y, h:i:s A')} के बाद ({$remTimeStr} शेष) पुनः प्रयास करें।"
                 );
             }
         }
