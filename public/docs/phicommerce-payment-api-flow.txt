@@ -5,7 +5,6 @@ Project           : Mukhya Mantri Shehri Awas Yojana (MMSAY) Citizen Portal
 Organization      : Housing For All, Govt. of Haryana
 Document Purpose  : UAT Sign-off & End-to-End Integration Verification
 Date              : 02 December 2026
-Signature Method  : HMAC-SHA256 (secureHash)
 
 
 --------------------------------------------------------------------------------
@@ -71,14 +70,6 @@ Step 4: Atomic Finalization & Receipt Generation
    - Method   : Inbound GET / POST (JSON or Form)
    - Security : HMAC-SHA256 secureHash verified; idempotent lock prevents
                 duplicate credits or status downgrade
-
-HMAC-SHA256 (`secureHash`) Verification Logic:
-  1. Remove `secureHash` from the parameter array.
-  2. Sort remaining keys case-sensitively in ASCII order (`ksort`).
-  3. Concatenate all scalar/boolean values without delimiters.
-  4. Compute `hash_hmac('sha256', $hashText, $secretKey)`.
-  5. Compare using timing-safe case-insensitive `hash_equals()`.
-
 
 --------------------------------------------------------------------------------
 3. DETAILED API FLOWS

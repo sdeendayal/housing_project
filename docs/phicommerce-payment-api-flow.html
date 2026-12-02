@@ -37,7 +37,7 @@
     <h1>PhiCommerce Payment Gateway — End-to-End API &amp; Transaction Flow</h1>
     <p class="subtitle">
         <strong>Project:</strong> Mukhya Mantri Shehri Awas Yojana (MMSAY) Citizen Portal &mdash; Housing For All, Govt. of Haryana<br>
-        <strong>Document Purpose:</strong> UAT Sign-off &amp; End-to-End Integration Verification | <strong>Date:</strong> 02 Dec 2026 | <strong>Signature Algorithm:</strong> HMAC-SHA256 (<code>secureHash</code>)
+        <strong>Document Purpose:</strong> UAT Sign-off &amp; End-to-End Integration Verification | <strong>Date:</strong> 02 Dec 2026
     </p>
 </div>
 
@@ -105,10 +105,6 @@
         </tr>
     </tbody>
 </table>
-
-<div class="box">
-    <strong>HMAC-SHA256 (<code>secureHash</code>) Computation:</strong> Remove <code>secureHash</code> from payload, sort remaining keys case-sensitively in ASCII order (<code>ksort</code>), concatenate all scalar/boolean values without delimiters, and compute <code>hash_hmac('sha256', $hashText, $secretKey)</code>. Verified using timing-safe case-insensitive <code>hash_equals()</code>.
-</div>
 
 <h2>3. Detailed Flow per API</h2>
 
@@ -238,10 +234,6 @@
         </tr>
     </tbody>
 </table>
-
-<div class="note">
-    <strong>Result Page Anti-Spoofing:</strong> The public result URL (<code>/mmsay/citizen/payment/result</code>) always queries <code>payment_transactions</code> by <code>merchant_txn_no</code> before displaying <code>SUCCESS</code>, preventing URL query-parameter tampering.
-</div>
 
 <div class="footer">
     Housing For All (MMSAY), Govt. of Haryana &mdash; PhiCommerce UAT Integration Document (Generated 02 Dec 2026)
