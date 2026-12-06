@@ -151,7 +151,7 @@
                     <h5 class="fw-bold text-dark mb-0"><i class="bi bi-calendar-check text-primary me-2"></i>Schedule Meeting</h5>
                 </div>
                 <div class="card-body p-3">
-                    <form action="{{ route('pp.officer.schedule-save', $application->secure_id) }}{{ request()->input('from') ? '?from='.request()->input('from') : '' }}" method="POST">
+                    <form action="{{ route('pp.officer.schedule-save', $application->secure_id) }}{{ request()->input('from') ? '?from='.request()->input('from') : '' }}" method="POST" data-pp-loading>
                         @csrf
                         
                         <div class="table-responsive mb-2">
