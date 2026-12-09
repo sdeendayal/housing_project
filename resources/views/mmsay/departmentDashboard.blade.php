@@ -610,8 +610,10 @@
                             </div>
                         </div>
 
-                        <span class="rounded-full bg-violet-50 px-2 py-1 text-[9px] font-semibold text-violet-600">
-                            ₹60,000 minimum
+                        @php($ppSummary = $possessionEligibility ?? \App\Services\PossessionEligibilityService::summary())
+                        <span class="rounded-full bg-violet-50 px-2 py-1 text-[9px] font-semibold text-violet-600"
+                            title="₹{{ number_format($ppSummary['initial_deposit']) }} + {{ $ppSummary['months'] }} months × ₹{{ number_format($ppSummary['monthly_amount']) }} (Oct 2024 – {{ $ppSummary['cutoff_label'] }})">
+                            {{ $ppSummary['formatted_amount'] }} minimum
                         </span>
                     </div>
 
@@ -645,7 +647,7 @@
                                     </h3>
 
                                     <p class="mt-1.5 text-[10px] leading-tight text-slate-400">
-                                        ₹60,000 or more
+                                        {{ $ppSummary['formatted_amount'] }} or more
                                     </p>
                                 </div>
 
@@ -684,7 +686,7 @@
                                     </h3>
 
                                     <p class="mt-1.5 text-[10px] leading-tight text-slate-400">
-                                        Below ₹60,000
+                                        Below {{ $ppSummary['formatted_amount'] }}
                                     </p>
                                 </div>
 

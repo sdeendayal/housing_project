@@ -35,9 +35,10 @@
     <table>
         <thead>
             <tr>
+                @php($ppSummary = $possessionEligibility ?? \App\Services\PossessionEligibilityService::summary())
                 <th>S.No.</th><th>Asset</th><th>Application</th><th>Applicant</th>
                 <th>Mobile</th><th>Location</th><th class="right">Received</th>
-                <th class="right">Required to ₹60,000</th>
+                <th class="right">Required to {{ $ppSummary['formatted_amount'] }}</th>
             </tr>
         </thead>
         <tbody>

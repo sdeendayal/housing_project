@@ -15,9 +15,10 @@
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
                 <div>
+                    @php($ppSummary = $possessionEligibility ?? \App\Services\PossessionEligibilityService::summary())
                     <h1 class="text-lg font-bold text-slate-900">Physical Possession Not Eligible</h1>
                     <p class="mt-0.5 text-xs text-slate-500">
-                        Candidates with total received amount below ₹60,000
+                        Candidates with total received amount below {{ $ppSummary['formatted_amount'] }} (₹{{ number_format($ppSummary['initial_deposit']) }} + {{ $ppSummary['months'] }} months × ₹{{ number_format($ppSummary['monthly_amount']) }}, Oct 2024 – {{ $ppSummary['cutoff_label'] }})
                     </p>
                 </div>
 

@@ -14,6 +14,7 @@ use App\Exports\PropertyExport;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\PropertiesExport;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Services\PossessionEligibilityService;
 use RuntimeException;
 
 class PropertyManagementController extends Controller
@@ -345,6 +346,7 @@ class PropertyManagementController extends Controller
         pad.PropertyAuctionId,
         pad.AssetId,
         pad.FlatCost,
+        pad.ReceivedAmount,
         (
             COALESCE(pad.ReceivedAmount, 0)
             + COALESCE(MAX(verified_cr_sum.total_receipts), 0)
@@ -369,12 +371,22 @@ class PropertyManagementController extends Controller
         |--------------------------------------------------------------------------
         */
 
+        $possessionEligibility = PossessionEligibilityService::summary();
+        $possessionEligibleSql = PossessionEligibilityService::eligibleSql(
+            'verified_payments.total_received',
+            'verified_payments.FlatCost'
+        );
+        $possessionNotEligibleSql = PossessionEligibilityService::notEligibleSql(
+            'verified_payments.total_received',
+            'verified_payments.FlatCost'
+        );
+
         $verifiedPaymentStats = DB::query()
             ->fromSub(
                 clone $verifiedAssetPaymentsQuery,
                 'verified_payments'
             )
-            ->selectRaw('
+            ->selectRaw("
         COUNT(*) AS total_candidates,
 
         SUM(
@@ -397,7 +409,7 @@ class PropertyManagementController extends Controller
 
         SUM(
             CASE
-                WHEN verified_payments.total_received >= 60000
+                WHEN {$possessionEligibleSql}
                 THEN 1
                 ELSE 0
             END
@@ -405,12 +417,12 @@ class PropertyManagementController extends Controller
 
         SUM(
             CASE
-                WHEN verified_payments.total_received < 60000
+                WHEN {$possessionNotEligibleSql}
                 THEN 1
                 ELSE 0
             END
         ) AS not_eligible_candidates
-    ')
+    ")
             ->first();
 
         /*
@@ -435,7 +447,7 @@ class PropertyManagementController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Physical possession ₹60,000 eligibility — same beneficiary base
+        | Physical possession dynamic installment eligibility — same beneficiary base
         |--------------------------------------------------------------------------
         */
 
@@ -449,10 +461,6 @@ class PropertyManagementController extends Controller
 
         $notEligiblePhysicalPossession = (int) (
             $verifiedPaymentStats->not_eligible_candidates ?? 0
-        );
-
-        $totalPhysicalPossessionCandidates = (int) (
-            $physicalPossessionStats->total_candidates ?? 0
         );
 
         /*
@@ -559,6 +567,7 @@ class PropertyManagementController extends Controller
             'eligiblePhysicalPossession',
             'notEligiblePhysicalPossession',
             'totalPhysicalPossessionCandidates',
+            'possessionEligibility',
             'latestPhysicalApplications',
             'eligibleAllottees',
             'notEligibleAllottees'
@@ -3438,7 +3447,7 @@ class PropertyManagementController extends Controller
                 $join->on('latest_ppa.asset_id', '=', 'payments.AssetId');
             })
             ->leftJoin('physical_possession_applications as ppa', 'ppa.id', '=', 'latest_ppa.application_id')
-            ->where('payments.total_received', '>=', 60000)
+            ->whereRaw(PossessionEligibilityService::eligibleSql('payments.total_received', 'payments.FlatCost'))
             ->when($filters['search'], function ($q) use ($filters) {
                 $rawSearch = $filters['search'];
                 $search = '%' . addcslashes($rawSearch, '%_\\') . '%';
@@ -3539,7 +3548,9 @@ class PropertyManagementController extends Controller
         $filters = $this->possessionFilters($request);
         $statusSql = $this->possessionStatusSql();
 
-        // Status cards and list use the exact same ₹60,000+ eligible base query.
+        $possessionEligibility = PossessionEligibilityService::summary();
+
+        // Status cards and list use the exact same dynamic installment eligible base query.
         $statusStats = $this->eligiblePossessionQuery($request, false)
             ->selectRaw("
             COUNT(*) AS total_records,
@@ -3601,7 +3612,8 @@ class PropertyManagementController extends Controller
             'filters',
             'districts',
             'cities',
-            'sectors'
+            'sectors',
+            'possessionEligibility'
         ));
     }
 
@@ -3779,6 +3791,16 @@ class PropertyManagementController extends Controller
 
     private function notEligiblePossessionQuery(Request $request)
     {
+        $baseRequiredAmount = (int) PossessionEligibilityService::baseRequiredAmount();
+        $notEligibleHavingSql = PossessionEligibilityService::notEligibleSql(
+            'COALESCE(pad.ReceivedAmount, 0) + COALESCE(SUM(cr.total_paid_amount), 0)',
+            'pad.FlatCost'
+        );
+        $shortfallSql = PossessionEligibilityService::shortfallSql(
+            'COALESCE(pad.ReceivedAmount, 0) + COALESCE(SUM(cr.total_paid_amount), 0)',
+            'pad.FlatCost'
+        );
+
         /*
          * One pass only: beneficiary -> purchaser -> auction -> receipts.
          */
@@ -3833,11 +3855,12 @@ class PropertyManagementController extends Controller
             ->whereNotNull('meb.application_number')
 
             /*
-             * Initial received already ₹60,000+ hai to receipts
+             * Initial received already dynamic threshold+ hai to receipts
              * calculate karne ke baad bhi Not Eligible nahi hoga.
              */
             ->whereRaw(
-                'COALESCE(pad.ReceivedAmount, 0) < 60000'
+                'COALESCE(pad.ReceivedAmount, 0) < ?',
+                [$baseRequiredAmount]
             )
             // Location filters
             ->when(
@@ -3916,10 +3939,7 @@ class PropertyManagementController extends Controller
                 'c.CityName',
                 's.SectorName'
             )
-            ->havingRaw('(
-                COALESCE(pad.ReceivedAmount, 0)
-                + COALESCE(SUM(cr.total_paid_amount), 0)
-            ) < 60000');
+            ->havingRaw($notEligibleHavingSql);
 
         $paymentSummary
             ->select([
@@ -3966,16 +3986,7 @@ class PropertyManagementController extends Controller
                 0
             ) AS pending_amount
         ')
-            ->selectRaw('
-            GREATEST(
-                60000
-                - (
-                    COALESCE(pad.ReceivedAmount, 0)
-                    + COALESCE(SUM(cr.total_paid_amount), 0)
-                ),
-                0
-            ) AS eligibility_shortfall
-        ');
+            ->selectRaw("({$shortfallSql}) AS eligibility_shortfall");
 
         return DB::query()
             ->fromSub($paymentSummary, 'ps');
@@ -4048,6 +4059,8 @@ class PropertyManagementController extends Controller
             ->paginate(self::LIST_PAGE_SIZE)
             ->withQueryString();
 
+        $possessionEligibility = PossessionEligibilityService::summary();
+
         return view(
             'mmsay.physicalPossessionNotEligible',
             compact(
@@ -4060,7 +4073,8 @@ class PropertyManagementController extends Controller
                 'sectorId',
                 'search',
                 'sortOrder',
-                'filters'
+                'filters',
+                'possessionEligibility'
             )
         );
     }
@@ -4111,7 +4125,7 @@ class PropertyManagementController extends Controller
                     'Cash Received',
                     'Total Received',
                     'Property Pending',
-                    'Required for ₹60,000',
+                    'Required for ' . PossessionEligibilityService::summary()['formatted_amount'],
                 ]);
 
                 $serial = 1;
@@ -4230,13 +4244,16 @@ class PropertyManagementController extends Controller
             ? $applications->last()->property_auction_id
             : null;
 
+        $possessionEligibility = PossessionEligibilityService::summary();
+
         return view(
             'mmsay.physicalPossessionNotEligiblePrint',
             compact(
                 'applications',
                 'hasMore',
                 'nextAfterId',
-                'sortOrder'
+                'sortOrder',
+                'possessionEligibility'
             )
         );
     }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PhysicalPossessionApplication;
 use App\Models\User;
+use App\Services\PossessionEligibilityService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Response;
@@ -90,14 +91,15 @@ class CitizenAuthController extends Controller
         $ppHasApplication = $latestPpApplication !== null;
         $ppHasDraftApplication = PhysicalPossessionApplication::where('user_id', $user->id)->where('status', 'draft')->exists();
 
-        $ppMinTotalPaidRequired = 60000;
+        $ppMinTotalPaidRequired = PossessionEligibilityService::requiredAmountForFlatCost($flatCost);
         $inEligibleTable = false;
         if ($applicationNo) {
             $inEligibleTable = DB::table('mmsay_eligible_beneficiaries')
                 ->where('application_number', $applicationNo)
                 ->exists();
         }
-        $isPpEligible = $totalPaid >= $ppMinTotalPaidRequired && $inEligibleTable;
+        $isPpEligible = $inEligibleTable
+            && PossessionEligibilityService::isEligible($totalPaid, $flatCost);
 
         $applicationSections = $this->buildApplicationDetailSections(
             $user,
