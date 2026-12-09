@@ -610,7 +610,9 @@
                             </div>
                         </div>
 
-                        @php($ppSummary = $possessionEligibility ?? \App\Services\PossessionEligibilityService::summary())
+                        @php
+                            $ppSummary = $possessionEligibility ?? \App\Services\PossessionEligibilityService::summary();
+                        @endphp
                         <span class="rounded-full bg-violet-50 px-2 py-1 text-[9px] font-semibold text-violet-600"
                             title="₹{{ number_format($ppSummary['initial_deposit']) }} + {{ $ppSummary['months'] }} months × ₹{{ number_format($ppSummary['monthly_amount']) }} (Oct 2024 – {{ $ppSummary['cutoff_label'] }})">
                             {{ $ppSummary['formatted_amount'] }} minimum

@@ -418,7 +418,9 @@
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
             <div>
                 <h6 class="fw-bold mb-1 text-dark"><i class="bi bi-person-check text-primary me-2"></i>Eligible Applicants Awaiting Schedule</h6>
-                @php($ppSummary = $possessionEligibility ?? \App\Services\PossessionEligibilityService::summary())
+                @php
+                    $ppSummary = $possessionEligibility ?? \App\Services\PossessionEligibilityService::summary();
+                @endphp
                 <p class="text-muted mb-0" style="font-size: 0.7rem;">Applicants with total paid >= {{ $ppSummary['formatted_amount'] }} (₹{{ number_format($ppSummary['initial_deposit']) }} + {{ $ppSummary['months'] }} months × ₹{{ number_format($ppSummary['monthly_amount']) }}). Action required to propose slot dates.</p>
             </div>
             <form action="{{ route('pp.officer.dashboard') }}" method="GET" class="d-flex gap-2 align-items-center mb-0">

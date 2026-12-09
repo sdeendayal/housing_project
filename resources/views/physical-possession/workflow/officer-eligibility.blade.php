@@ -23,7 +23,9 @@
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
                 <div>
                     <h5 class="fw-bold mb-1 text-dark">Eligible Applicants</h5>
-                    @php($ppSummary = $possessionEligibility ?? \App\Services\PossessionEligibilityService::summary())
+                    @php
+                        $ppSummary = $possessionEligibility ?? \App\Services\PossessionEligibilityService::summary();
+                    @endphp
                     <p class="text-muted small mb-0">Applicants whose total payments are at least {{ $ppSummary['formatted_amount'] }} (₹{{ number_format($ppSummary['initial_deposit']) }} + {{ $ppSummary['months'] }} months × ₹{{ number_format($ppSummary['monthly_amount']) }}, Oct 2024 – {{ $ppSummary['cutoff_label'] }}).</p>
                 </div>
                 <form action="{{ route('pp.officer.eligibility-list') }}" method="GET" class="d-flex gap-2 align-items-center">
