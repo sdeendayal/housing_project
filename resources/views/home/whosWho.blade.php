@@ -24,19 +24,8 @@ $officers = [
 @endphp
 
 <main class="lg:col-span-2">
-    <section class="bg-[#eef3f9] py-8">
+    <section class="bg-[#eef3f9] py-4">
         <div class="max-w-7xl mx-auto px-4">
-
-            {{-- Heading --}}
-            <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
-                <div class="text-center flex-1">
-                    <div class="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-5 py-2 rounded-full text-xs font-semibold shadow-sm">
-                        <span class="material-symbols-outlined text-[17px]">groups</span>
-                        <span data-who-lang="en" class="lang-show-en notranslate" translate="no">Who's Who</span>
-                        <span data-who-lang="hi" class="lang-show-hi notranslate" translate="no">कौन क्या है</span>
-                    </div>
-                </div>
-            </div>
 
             {{-- Table Card --}}
             <div class="bg-white rounded-[26px] shadow-lg border border-slate-200 px-4 md:px-6 py-6">
