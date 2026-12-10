@@ -45,7 +45,8 @@
     @php
         $currentType = $type ?? request()->route('type') ?? request()->query('type') ?? ($beneficiary->type ?? '');
         $isFunnelActive = request()->routeIs('ews.department.list') || request()->routeIs('ews.department.beneficiary.*');
-        $isDevActive = request()->routeIs('ews.department.developers.*') || request()->routeIs('ews.department.developer-flats.*') || request()->routeIs('ews.department.developer-logs.*');
+        $isStpActive = request()->routeIs('ews.department.developers.*');
+        $isDevActive = request()->routeIs('ews.department.developer-flats.*') || request()->routeIs('ews.department.builder-flats*') || request()->routeIs('ews.department.developer-logs.*');
         $isSeederActive = request()->routeIs('ews.department.seeder.*');
     @endphp
 
@@ -240,6 +241,17 @@
             </div>
         </div>
 
+        <!-- Standalone STP Accounts Management Link -->
+        <a href="{{ route('ews.department.developers.index') }}" class="w-full flex items-center justify-between rounded-xl px-4 py-2.5 transition-all text-left font-bold {{ $isStpActive ? 'bg-white/65 text-indigo-700 shadow-sm border border-white/50 backdrop-blur-md font-extrabold ring-1 ring-indigo-500/20' : 'hover:bg-white/40 hover:text-slate-950 text-slate-600 border border-transparent' }}">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[18px] {{ $isStpActive ? 'text-indigo-600 font-bold' : 'text-slate-500' }}">manage_accounts</span>
+                <span class="sidebar-text">STP Accounts</span>
+            </div>
+            @if(isset($developerCount))
+                <span class="text-[9px] font-black bg-indigo-600 text-white px-2 py-0.5 rounded-full shadow-sm shadow-indigo-600/20 sidebar-badge">{{ $developerCount }}</span>
+            @endif
+        </a>
+
         <!-- 2. Developers Management Section Header & Submenu -->
         <div class="pt-1">
             <button type="button" onclick="toggleDevelopersSubmenu()" class="w-full flex items-center justify-between rounded-xl px-4 py-2.5 transition-all text-left font-bold {{ $isDevActive ? 'bg-white/40 text-slate-900 border border-white/20 font-black' : 'hover:bg-white/40 hover:text-slate-955 text-slate-600 border border-transparent' }}">
@@ -252,17 +264,6 @@
 
             <!-- Developers Submenus -->
             <div id="developers-submenus" class="{{ $isDevActive ? '' : 'hidden' }} space-y-0.5 pl-2 border-l border-white/20 ml-4 transition-all duration-300 mt-1">
-                <!-- Developer Accounts (CRUD) -->
-                <a href="{{ route('ews.department.developers.index') }}" class="w-full flex items-center justify-between rounded-lg px-3 py-1.5 hover:bg-white/40 hover:text-slate-955 transition-all text-left {{ request()->routeIs('ews.department.developers.*') ? 'bg-white/50 text-indigo-700 font-extrabold shadow-sm border border-white/30' : '' }}">
-                    <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-sm {{ request()->routeIs('ews.department.developers.*') ? 'text-indigo-600 font-bold' : 'text-slate-455' }}">manage_accounts</span>
-                        <span class="sidebar-text">Developer Accounts (Master)</span>
-                    </div>
-                    @if(isset($developerCount))
-                        <span class="text-[9px] font-bold bg-indigo-600 text-white px-1.5 py-0.5 rounded-full shadow-sm shadow-indigo-600/10 sidebar-badge">{{ $developerCount }}</span>
-                    @endif
-                </a>
-
                 <!-- Developer Flat Submissions / Form Data -->
                 <a href="{{ route('ews.department.builder-flats') }}" class="w-full flex items-center justify-between rounded-lg px-3 py-1.5 hover:bg-white/40 hover:text-slate-955 transition-all text-left {{ (request()->routeIs('ews.department.developer-flats.*') || request()->routeIs('ews.department.builder-flats*')) ? 'bg-white/50 text-indigo-700 font-extrabold shadow-sm border border-white/30' : '' }}">
                     <div class="flex items-center gap-2">

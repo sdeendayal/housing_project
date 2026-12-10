@@ -179,7 +179,7 @@ class EwsDepartmentController extends Controller
 
         $totalCount = $allottedCount + $pendingCount;
 
-        $developerCount = User::whereIn('role', ['ews_stp', 'stp', 'ews_developer', 'ews_dtp', 'dtp'])->count();
+        $developerCount = User::whereIn('role', ['ews_stp', 'stp'])->count();
         $developerFlatsCount = DB::table('ews_builder_flats')->count();
         $developerLogsCount = DB::table('ews_developer_logs')->count();
         $notInSurveyCount = DB::table('all_ews_data_1')
@@ -322,7 +322,7 @@ class EwsDepartmentController extends Controller
 
         $totalCount = $allottedCount + $pendingCount;
 
-        $developerCount = User::whereIn('role', ['ews_stp', 'stp', 'ews_developer', 'ews_dtp', 'dtp'])->count();
+        $developerCount = User::whereIn('role', ['ews_stp', 'stp'])->count();
         $developerFlatsCount = DB::table('ews_builder_flats')->count();
         $developerLogsCount = DB::table('ews_developer_logs')->count();
         $notInSurveyCount = DB::table('all_ews_data_1')
@@ -891,7 +891,7 @@ class EwsDepartmentController extends Controller
                 ->orderBy('name')
                 ->get();
         }
-        $developerCount = User::whereIn('role', ['ews_stp', 'ews_developer'])->count();
+        $developerCount = User::whereIn('role', ['ews_stp', 'stp'])->count();
         $developerFlatsCount = DB::table('ews_builder_flats')->count();
         $developerLogsCount = DB::table('ews_developer_logs')->count();
 
@@ -902,7 +902,7 @@ class EwsDepartmentController extends Controller
 
     public function getDevelopersData(Request $request)
     {
-        $query = User::whereIn('role', ['ews_stp', 'ews_developer'])->orderBy('id', 'desc');
+        $query = User::whereIn('role', ['ews_stp', 'stp'])->orderBy('id', 'desc');
 
         return DataTables::of($query)
             ->addIndexColumn()
@@ -983,7 +983,7 @@ class EwsDepartmentController extends Controller
 
         // Validation Rule: Only 1 active STP can exist per zone!
         if ($isActive) {
-            $existingActive = User::whereIn('role', ['ews_stp', 'ews_developer'])
+            $existingActive = User::whereIn('role', ['ews_stp', 'stp'])
                 ->where('Is_Active', '1')
                 ->where(function($q) use ($zoneId, $cleanZone) {
                     if ($zoneId) {
@@ -1054,7 +1054,7 @@ class EwsDepartmentController extends Controller
             $allowedZones = ['FARIDABAD', 'GURUGRAM', 'HISAR', 'PANCHKULA', 'ROHTAK'];
         }
 
-        $user = User::whereIn('role', ['ews_stp', 'ews_developer'])
+        $user = User::whereIn('role', ['ews_stp', 'stp'])
             ->where(function ($q) use ($id) {
                 $q->where('secure_id', $id);
                 $decoded = EwsHelper::decodeSecureId($id);
@@ -1093,7 +1093,7 @@ class EwsDepartmentController extends Controller
 
         // Validation Rule: Only 1 active STP can exist per zone!
         if ($isActive) {
-            $existingActive = User::whereIn('role', ['ews_stp', 'ews_developer'])
+            $existingActive = User::whereIn('role', ['ews_stp', 'stp'])
                 ->where('Is_Active', '1')
                 ->where('id', '!=', $user->id)
                 ->where(function($q) use ($zoneId, $cleanZone) {
@@ -1161,7 +1161,7 @@ class EwsDepartmentController extends Controller
 
     public function destroyDeveloper($secureId)
     {
-        $user = User::whereIn('role', ['ews_stp', 'ews_developer'])
+        $user = User::whereIn('role', ['ews_stp', 'stp'])
             ->where(function($q) use ($secureId) {
                 $q->where('secure_id', $secureId);
                 $decoded = EwsHelper::decodeSecureId($secureId);
@@ -1212,7 +1212,7 @@ class EwsDepartmentController extends Controller
         $licensesList = $this->getMatrixLicensesList();
 
         // Sidebar badge counts
-        $developerCount = User::whereIn('role', ['ews_stp', 'stp', 'ews_developer'])->count();
+        $developerCount = User::whereIn('role', ['ews_stp', 'stp'])->count();
         $developerFlatsCount = DB::table('ews_builder_flats')->count();
         $developerLogsCount = DB::table('ews_developer_logs')->count();
 
@@ -1465,7 +1465,7 @@ class EwsDepartmentController extends Controller
     {
         $user = Auth::user();
         $districts = DB::table('ews_districts')->orderBy('name')->get();
-        $developerCount = User::whereIn('role', ['ews_stp', 'stp', 'ews_developer', 'ews_dtp', 'dtp'])->count();
+        $developerCount = User::whereIn('role', ['ews_stp', 'stp'])->count();
         $developerFlatsCount = DB::table('ews_builder_flats')->count();
         $developerLogsCount = DB::table('ews_developer_logs')->count();
 
@@ -1709,7 +1709,7 @@ class EwsDepartmentController extends Controller
         $search = $request->input('search');
         $format = strtolower($request->input('format', 'csv'));
 
-        $query = User::whereIn('role', ['ews_stp', 'ews_developer'])
+        $query = User::whereIn('role', ['ews_stp', 'stp'])
             ->orderBy('id', 'desc');
 
         if ($search) {
@@ -1721,7 +1721,7 @@ class EwsDepartmentController extends Controller
             });
         }
 
-        $headers = ['S.No.', 'STP Officer / Name', 'Mobile ID', 'Email Address', 'District', 'Flat Submissions'];
+        $headers = ['S.No.', 'STP Officer / Name', 'Mobile ID', 'Email Address', 'Assigned Zone'];
         $filename = "ews_stp_accounts_" . date('Y-m-d_H-i') . ".csv";
 
         if ($format === 'pdf') {
@@ -1743,14 +1743,12 @@ class EwsDepartmentController extends Controller
             
             $i = 0;
             $query->lazy(2000)->each(function($row) use ($file, &$i) {
-                $flatsCount = DB::table('ews_builder_flats')->where('created_by', $row->id)->count();
                 fputcsv($file, [
                     ++$i,
                     $row->name,
                     $row->mobile,
                     $row->email,
                     strtoupper($row->district_name ?? 'N/A'),
-                    $flatsCount,
                 ]);
             });
             
@@ -1998,15 +1996,13 @@ class EwsDepartmentController extends Controller
                         ($row->creator->name ?? 'N/A') . ' (' . ($row->creator->mobile ?? '') . ')'
                     ];
                 }
-                elseif (isset($row->email) && isset($row->role) && $row->role === 'ews_developer') {
-                    $flatsCount = DB::table('ews_builder_flats')->where('created_by', $row->id)->count();
+                elseif (isset($row->email) && isset($row->role) && in_array($row->role, ['ews_stp', 'stp', 'ews_developer'])) {
                     $cells = [
                         ++$i,
                         $row->name,
                         $row->mobile,
                         $row->email,
                         strtoupper($row->district_name ?? 'N/A'),
-                        $flatsCount,
                     ];
                 }
                 else {
@@ -2183,7 +2179,7 @@ class EwsDepartmentController extends Controller
             ->when($districtId, fn($q) => $q->where('dist_id', $districtId))
             ->count();
         
-        $developerCount = User::whereIn('role', ['ews_stp', 'stp', 'ews_developer', 'ews_dtp', 'dtp'])->count();
+        $developerCount = User::whereIn('role', ['ews_stp', 'stp'])->count();
         $developerFlatsCount = DB::table('ews_builder_flats')->count();
         $developerLogsCount = DB::table('ews_developer_logs')->count();
         

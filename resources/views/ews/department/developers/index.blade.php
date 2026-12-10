@@ -42,7 +42,7 @@
                     <span class="text-xs font-bold uppercase">Dashboard</span>
                 </a>
                 <div class="h-5 w-[1px] bg-slate-200"></div>
-                <span class="text-xs text-slate-500 font-medium">Developer Accounts Master Management (5 Designated Zones)</span>
+                <span class="text-xs text-slate-500 font-medium">STP Accounts Master Management (5 Designated Zones)</span>
             </div>
             <div class="flex items-center gap-3">
                 <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
@@ -99,13 +99,13 @@
                 <div>
                     <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
                         <span class="material-symbols-outlined text-emerald-600 text-xl">admin_panel_settings</span>
-                        <span>Developer Accounts Master Management</span>
+                        <span>STP Accounts Master Management</span>
                     </h2>
-                    <p class="text-xs text-slate-500 mt-1 font-medium">Create, update, and manage EWS Developer login credentials for 5 designated TCP Zones: <strong class="text-emerald-700 font-bold">Faridabad, Gurugram, Hisar, Panchkula, Rohtak</strong>.</p>
+                    <p class="text-xs text-slate-500 mt-1 font-medium">Create, update, and manage Senior Town Planner (STP) login credentials for 5 designated TCP Zones: <strong class="text-emerald-700 font-bold">Faridabad, Gurugram, Hisar, Panchkula, Rohtak</strong>.</p>
                 </div>
-                <button type="button" onclick="openAddModal()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-2">
+                <button type="button" onclick="openAddModal()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer">
                     <span class="material-symbols-outlined text-sm">person_add</span>
-                    <span>Add New Developer</span>
+                    <span>Add New STP</span>
                 </button>
             </div>
 
@@ -114,7 +114,7 @@
                 <div class="pb-4 border-b border-slate-100 mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
                     <h3 class="text-xs font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
                         <span class="material-symbols-outlined text-emerald-600 text-lg">manage_accounts</span>
-                        <span>All Developer Accounts</span>
+                        <span>All STP Accounts</span>
                     </h3>
 
                     <!-- Export Action Buttons -->
@@ -139,11 +139,10 @@
                         <thead>
                             <tr class="bg-slate-50 text-slate-500 uppercase text-[9px] font-bold border-b border-slate-100">
                                 <th style="width: 5%;">S.No.</th>
-                                <th>Developer Officer / Name</th>
+                                <th>STP Officer / Name</th>
                                 <th>Mobile Number (Login ID)</th>
                                 <th>Email Address</th>
                                 <th>Assigned Zone</th>
-                                <th>Flat Submissions</th>
                                 <th>Status</th>
                                 <th style="text-align: right; width: 15%;">Action</th>
                             </tr>
@@ -157,120 +156,160 @@
         </main>
     </div>
 
-    <!-- ADD DEVELOPER MODAL -->
-    <div id="add-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl border border-slate-150 w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-150">
-            <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
-                <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-emerald-400">person_add</span>
-                    <h3 class="text-sm font-black uppercase tracking-wider">Add New Developer Account</h3>
+    <!-- ADD STP MODAL -->
+    <div id="add-modal" class="fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl overflow-hidden my-auto">
+            <div class="bg-gradient-to-r from-emerald-800 via-teal-800 to-slate-900 text-white px-6 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-emerald-300 shrink-0">
+                        <span class="material-symbols-outlined text-[20px]">person_add</span>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-black uppercase tracking-wider leading-tight">Add New STP</h3>
+                        <p class="text-[10px] text-emerald-100/85 font-medium mt-0.5">Create zone-wise Senior Town Planner login credentials</p>
+                    </div>
                 </div>
-                <button type="button" onclick="closeAddModal()" class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition text-xl font-bold cursor-pointer">&times;</button>
+                <button type="button" onclick="closeAddModal()" class="w-8 h-8 flex items-center justify-center rounded-xl text-slate-300 hover:text-white hover:bg-white/15 transition text-xl font-bold cursor-pointer">&times;</button>
             </div>
 
-            <form action="{{ route('ews.department.developers.store') }}" method="POST" class="p-6 space-y-4">
+            <form action="{{ route('ews.department.developers.store') }}" method="POST" autocomplete="off" class="divide-y divide-slate-100">
                 @csrf
-                <div>
-                    <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1">Developer Zone / Name *</label>
-                    <input type="text" name="name" required placeholder="e.g. Developer Rohtak Zone" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold focus:outline-none focus:border-emerald-500">
+                <div class="p-6 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1.5">STP Zone / Name <span class="text-rose-500">*</span></label>
+                            <input type="text" name="name" required placeholder="e.g. STP Rohtak Zone" autocomplete="off"
+                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1.5">Assigned Zone <span class="text-rose-500">*</span></label>
+                            <select name="district_name" required
+                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 font-mono transition">
+                                <option value="">-- Select STP Zone --</option>
+                                @foreach($districts as $dist)
+                                    <option value="{{ $dist->name }}">{{ strtoupper($dist->name) }} ZONE</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1.5">Mobile Number (Login ID) <span class="text-rose-500">*</span></label>
+                            <div class="flex rounded-xl overflow-hidden border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition">
+                                <span class="px-3 flex items-center text-xs font-mono font-bold text-slate-500 bg-slate-100 border-r border-slate-200">+91</span>
+                                <input type="text" name="mobile" maxlength="10" required placeholder="10-digit mobile" autocomplete="off"
+                                    class="w-full bg-transparent px-3 py-2.5 text-xs font-bold font-mono text-slate-800 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1.5">Email Address <span class="text-rose-500">*</span></label>
+                            <input type="email" name="email" required placeholder="stp.zone@example.com" autocomplete="new-email"
+                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1.5">Password <span class="text-rose-500">*</span></label>
+                            <input type="password" name="password" required minlength="6" placeholder="Min. 6 characters" autocomplete="new-password"
+                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1.5">Account Status</label>
+                            <select name="Is_Active"
+                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition">
+                                <option value="1">Active</option>
+                                <option value="0">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <p class="text-[10px] text-slate-500 bg-emerald-50/70 border border-emerald-200/70 rounded-xl px-3 py-2 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-emerald-600 text-sm">info</span>
+                        <span>Designated TCP Zones: <strong>Faridabad, Gurugram, Hisar, Panchkula, Rohtak</strong> (1 Active STP per zone).</span>
+                    </p>
                 </div>
 
-                <div>
-                    <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1">Mobile Number (Login Mobile ID) *</label>
-                    <input type="text" name="mobile" maxlength="10" required placeholder="10-digit mobile number" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold font-mono focus:outline-none focus:border-emerald-500">
-                </div>
-
-                <div>
-                    <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1">Email Address *</label>
-                    <input type="email" name="email" required placeholder="developer@example.com" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold focus:outline-none focus:border-emerald-500">
-                </div>
-
-                <div>
-                    <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1">Assigned Zone * (Designated Developer Zones)</label>
-                    <select name="district_name" required class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold focus:outline-none focus:border-emerald-500 font-mono">
-                        <option value="">-- SELECT DEVELOPER ZONE --</option>
-                        @foreach($districts as $dist)
-                            <option value="{{ $dist->name }}">{{ strtoupper($dist->name) }} ZONE</option>
-                        @endforeach
-                    </select>
-                    <p class="text-[9px] text-slate-400 mt-1">Designated TCP Zones: Faridabad, Gurugram, Hisar, Panchkula, Rohtak.</p>
-                </div>
-
-                <div>
-                    <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1">Password *</label>
-                    <input type="password" name="password" required minlength="6" placeholder="Account Password" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold focus:outline-none focus:border-emerald-500">
-                </div>
-
-                <div>
-                    <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1">Account Status</label>
-                    <select name="Is_Active" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold focus:outline-none focus:border-emerald-500">
-                        <option value="1">Active</option>
-                        <option value="0">Inactive</option>
-                    </select>
-                </div>
-
-                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
-                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition cursor-pointer">Cancel</button>
-                    <button type="submit" class="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-lg hover:bg-emerald-700 transition cursor-pointer">Create Developer Account</button>
+                <div class="px-6 py-3.5 bg-slate-50 flex justify-end gap-2.5">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold rounded-xl transition cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl shadow-sm transition cursor-pointer">Create STP Account</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- EDIT DEVELOPER MODAL -->
-    <div id="edit-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl border border-slate-150 w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-150">
-            <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
-                <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-emerald-400">edit_note</span>
-                    <h3 class="text-sm font-black uppercase tracking-wider">Edit Developer Account</h3>
+    <!-- EDIT STP MODAL -->
+    <div id="edit-modal" class="fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl overflow-hidden my-auto">
+            <div class="bg-gradient-to-r from-emerald-800 via-teal-800 to-slate-900 text-white px-6 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-emerald-300 shrink-0">
+                        <span class="material-symbols-outlined text-[20px]">edit_note</span>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-black uppercase tracking-wider leading-tight">Edit STP Account</h3>
+                        <p class="text-[10px] text-emerald-100/85 font-medium mt-0.5">Update Senior Town Planner profile &amp; zone status</p>
+                    </div>
                 </div>
-                <button type="button" onclick="closeEditModal()" class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition text-xl font-bold cursor-pointer">&times;</button>
+                <button type="button" onclick="closeEditModal()" class="w-8 h-8 flex items-center justify-center rounded-xl text-slate-300 hover:text-white hover:bg-white/15 transition text-xl font-bold cursor-pointer">&times;</button>
             </div>
 
-            <form id="edit-form" action="" method="POST" class="p-6 space-y-4">
+            <form id="edit-form" action="" method="POST" autocomplete="off" class="divide-y divide-slate-100">
                 @csrf
                 @method('PUT')
-                <div>
-                    <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1">Developer Zone / Name *</label>
-                    <input type="text" id="edit-name" name="name" required class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold focus:outline-none focus:border-emerald-500">
+                <div class="p-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1.5">STP Zone / Name <span class="text-rose-500">*</span></label>
+                            <input type="text" id="edit-name" name="name" required
+                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1.5">Assigned Zone <span class="text-rose-500">*</span></label>
+                            <select id="edit-district_name" name="district_name" required
+                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 font-mono transition">
+                                @foreach($districts as $dist)
+                                    <option value="{{ $dist->name }}">{{ strtoupper($dist->name) }} ZONE</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1.5">Mobile Number (Login ID) <span class="text-rose-500">*</span></label>
+                            <div class="flex rounded-xl overflow-hidden border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition">
+                                <span class="px-3 flex items-center text-xs font-mono font-bold text-slate-500 bg-slate-100 border-r border-slate-200">+91</span>
+                                <input type="text" id="edit-mobile" name="mobile" maxlength="10" required
+                                    class="w-full bg-transparent px-3 py-2.5 text-xs font-bold font-mono text-slate-800 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1.5">Email Address <span class="text-rose-500">*</span></label>
+                            <input type="email" id="edit-email" name="email" required
+                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1.5">Password (Optional)</label>
+                            <input type="password" name="password" minlength="6" placeholder="Leave blank to keep current" autocomplete="new-password"
+                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1.5">Account Status</label>
+                            <select id="edit-Is_Active" name="Is_Active"
+                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition">
+                                <option value="1">Active</option>
+                                <option value="0">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
 
-                <div>
-                    <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1">Mobile Number (Login Mobile ID) *</label>
-                    <input type="text" id="edit-mobile" name="mobile" maxlength="10" required class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold font-mono focus:outline-none focus:border-emerald-500">
-                </div>
-
-                <div>
-                    <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1">Email Address *</label>
-                    <input type="email" id="edit-email" name="email" required class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold focus:outline-none focus:border-emerald-500">
-                </div>
-
-                <div>
-                    <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1">Assigned Zone * (Designated Developer Zones)</label>
-                    <select id="edit-district_name" name="district_name" required class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold focus:outline-none focus:border-emerald-500 font-mono">
-                        @foreach($districts as $dist)
-                            <option value="{{ $dist->name }}">{{ strtoupper($dist->name) }} ZONE</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1">Password (Leave blank to keep current)</label>
-                    <input type="password" name="password" minlength="6" placeholder="New Password" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold focus:outline-none focus:border-emerald-500">
-                </div>
-
-                <div>
-                    <label class="block text-[10px] font-black uppercase text-slate-600 tracking-wider mb-1">Account Status</label>
-                    <select id="edit-Is_Active" name="Is_Active" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold focus:outline-none focus:border-emerald-500">
-                        <option value="1">Active</option>
-                        <option value="0">Inactive</option>
-                    </select>
-                </div>
-
-                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
-                    <button type="button" onclick="closeEditModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition cursor-pointer">Cancel</button>
-                    <button type="submit" class="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-lg hover:bg-emerald-700 transition cursor-pointer">Update Developer Account</button>
+                <div class="px-6 py-3.5 bg-slate-50 flex justify-end gap-2.5">
+                    <button type="button" onclick="closeEditModal()" class="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold rounded-xl transition cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl shadow-sm transition cursor-pointer">Update STP Account</button>
                 </div>
             </form>
         </div>
@@ -300,13 +339,12 @@
                             return data.toUpperCase().includes('ZONE') ? data.toUpperCase() : data.toUpperCase() + ' ZONE';
                         }
                     },
-                    { data: 'flats_count', name: 'flats_count', class: 'font-mono font-bold text-slate-700' },
                     { data: 'status_badge', name: 'status_badge', orderable: false, searchable: false },
                     { data: 'actions', name: 'actions', orderable: false, searchable: false, class: 'text-right' }
                 ],
                 language: {
                     search: "_INPUT_",
-                    searchPlaceholder: "Search Developer accounts...",
+                    searchPlaceholder: "Search STP accounts...",
                 }
             });
         });
