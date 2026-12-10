@@ -138,7 +138,7 @@
 
                 <!-- Resend OTP and Change Number -->
                 <div class="flex items-center justify-between text-xs text-slate-500 pt-1 font-medium">
-                    <form method="POST" action="{{ route('ews.stp.login.resend-otp') }}" class="m-0">
+                    <form method="POST" action="{{ route('ews.stp.login.resend-otp') }}" class="m-0" id="stpResendForm">
                         @csrf
                         <button type="submit" class="text-blue-800 hover:text-blue-900 font-semibold transition cursor-pointer">
                             <i class="bi bi-arrow-clockwise text-xs"></i> Resend OTP
@@ -160,15 +160,59 @@
         </div>
     </div>
 
+    @include('partials.ews.stp-auth-loader', [
+        'loaderBadge' => 'EWS • Senior Town Planner',
+        'loaderTitle' => 'Verifying Security Code',
+        'loaderSubtitle' => 'Authenticating your 6-digit OTP & loading STP dashboard...',
+        'step1' => '1. Verifying OTP',
+        'step2' => '2. STP Role Auth',
+        'step3' => '3. Loading Portal',
+    ])
+
     <script>
-        document.getElementById('devOtpForm').addEventListener('submit', function (e) {
+        var otpEl = document.getElementById('otp');
+        if (otpEl) {
+            otpEl.addEventListener('input', function () {
+                this.value = this.value.replace(/\D/g, '').slice(0, 6);
+            });
+        }
+
+        document.getElementById('devOtpForm').addEventListener('submit', function () {
+            if (this.checkValidity && !this.checkValidity()) {
+                return;
+            }
             const btn = this.querySelector('button[type="submit"]');
             if (btn) {
+                btn.dataset.originalHtml = btn.innerHTML;
                 btn.disabled = true;
                 btn.innerHTML = '<span class="flex items-center justify-center gap-1.5"><i class="bi bi-arrow-repeat animate-spin"></i> Verifying OTP...</span>';
                 btn.classList.add('opacity-75', 'cursor-not-allowed');
             }
+            if (typeof window.stpShowLoader === 'function') {
+                window.stpShowLoader(
+                    'Verifying Security Code',
+                    'Authenticating your 6-digit OTP & loading STP dashboard...'
+                );
+            }
         });
+
+        var stpResendForm = document.getElementById('stpResendForm');
+        if (stpResendForm) {
+            stpResendForm.addEventListener('submit', function () {
+                const btn = this.querySelector('button[type="submit"]');
+                if (btn) {
+                    btn.dataset.originalHtml = btn.innerHTML;
+                    btn.disabled = true;
+                    btn.classList.add('opacity-75', 'cursor-not-allowed');
+                }
+                if (typeof window.stpShowLoader === 'function') {
+                    window.stpShowLoader(
+                        'Resending Verification OTP',
+                        'Generating a fresh 6-digit OTP for your STP mobile...'
+                    );
+                }
+            });
+        }
     </script>
 </body>
 </html>

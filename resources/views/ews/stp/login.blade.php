@@ -168,6 +168,15 @@
         </div>
     </div>
 
+    @include('partials.ews.stp-auth-loader', [
+        'loaderBadge' => 'EWS • Senior Town Planner',
+        'loaderTitle' => 'Sending Verification OTP',
+        'loaderSubtitle' => 'Validating registered STP mobile & dispatching secure OTP...',
+        'step1' => '1. Mobile Check',
+        'step2' => '2. OTP Dispatch',
+        'step3' => '3. Securing Session',
+    ])
+
     <script>
         function refreshStpCaptcha(btn) {
             if (btn.classList.contains('pointer-events-none')) return;
@@ -198,11 +207,21 @@
         }
 
         document.getElementById('devLoginForm').addEventListener('submit', function () {
+            if (this.checkValidity && !this.checkValidity()) {
+                return;
+            }
             const btn = this.querySelector('button[type="submit"]');
             if (btn) {
+                btn.dataset.originalHtml = btn.innerHTML;
                 btn.disabled = true;
                 btn.innerHTML = '<span class="flex items-center gap-2"><i class="bi bi-arrow-repeat animate-spin"></i> Sending OTP...</span>';
                 btn.classList.add('opacity-75', 'cursor-not-allowed');
+            }
+            if (typeof window.stpShowLoader === 'function') {
+                window.stpShowLoader(
+                    'Sending Verification OTP',
+                    'Validating registered STP mobile & dispatching secure OTP...'
+                );
             }
         });
     </script>
