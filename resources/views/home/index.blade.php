@@ -260,16 +260,6 @@
                                     Citizen Login
                                 </a>
 
-                                <a href="{{ route('login') }}"
-                                    class="flex items-center gap-2 px-4 py-3 hover:bg-blue-50 text-sm font-medium text-gray-700 transition-all border-t border-gray-100">
-
-                                    <span class="material-symbols-outlined text-[18px]">
-                                        business
-                                    </span>
-
-                                    Department Login
-                                </a>
-
                                 <a href="{{ route('pp.department.login') }}"
                                     class="flex items-center gap-2 px-4 py-3 hover:bg-blue-50 text-sm font-medium text-gray-700 transition-all border-t border-gray-100">
 
@@ -278,6 +268,16 @@
                                     </span>
 
                                     Site Engg Login
+                                </a>
+
+                                <a href="{{ route('login') }}"
+                                    class="flex items-center gap-2 px-4 py-3 hover:bg-blue-50 text-sm font-medium text-gray-700 transition-all border-t border-gray-100">
+
+                                    <span class="material-symbols-outlined text-[18px]">
+                                        business
+                                    </span>
+
+                                    Department Login
                                 </a>
 
                                 {{-- <a href="{{ route('pp.dtp.login') }}"
@@ -359,16 +359,6 @@
                                     Applicant Login
                                 </a>
 
-                                <a href="{{ route('mmgay.login') }}"
-                                    class="flex items-center gap-2 px-4 py-3 hover:bg-green-50 text-sm font-medium text-gray-700 transition-all border-t border-gray-100">
-
-                                    <span class="material-symbols-outlined text-[18px]">
-                                        business
-                                    </span>
-
-                                    Officer Login
-                                </a>
-
                                 <a href="{{ route('mmgay.bdo.login') }}"
                                     class="flex items-center gap-2 px-4 py-3 hover:bg-green-50 text-sm font-medium text-gray-700 transition-all border-t border-gray-100">
 
@@ -377,6 +367,16 @@
                                     </span>
 
                                     BDPO Login
+                                </a>
+
+                                <a href="{{ route('mmgay.login') }}"
+                                    class="flex items-center gap-2 px-4 py-3 hover:bg-green-50 text-sm font-medium text-gray-700 transition-all border-t border-gray-100">
+
+                                    <span class="material-symbols-outlined text-[18px]">
+                                        business
+                                    </span>
+
+                                    Officer Login
                                 </a>
 
                             </div>
