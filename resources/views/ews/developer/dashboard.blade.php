@@ -129,37 +129,51 @@
     <div class="flex-1 flex flex-col overflow-hidden h-full">
         
         <!-- Header -->
-        <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shrink-0 shadow-sm z-10">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600">
-                    <i class="bi bi-shield-fill-check"></i>
+        <header class="h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/90 px-5 sm:px-6 flex items-center justify-between shrink-0 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] z-10">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-blue-600 to-sky-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
+                    <i class="bi bi-shield-fill-check text-sm"></i>
                 </div>
-                <div>
-                    <h2 class="text-xs font-black tracking-wider text-slate-800 uppercase">
-                        @if($currentView === 'district')
-                            {{ !empty($user->district_name) ? (str_contains(strtoupper($user->district_name), 'ZONE') ? strtoupper($user->district_name) : strtoupper($user->district_name) . ' Zone') : 'Zone' }} Master Registry
-                        @elseif($currentView === 'my_flats')
-                            My Registered Flats Inventory
-                        @else
-                            Developer Command Dashboard
-                        @endif
-                    </h2>
-                    <p class="text-[8px] text-slate-455 font-mono uppercase">EWS Builder Housing Administration</p>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-xs sm:text-[13px] font-black tracking-wide text-slate-900 uppercase truncate">
+                            @if($currentView === 'district')
+                                {{ !empty($user->district_name) ? (str_contains(strtoupper($user->district_name), 'ZONE') ? strtoupper($user->district_name) : strtoupper($user->district_name) . ' Zone') : 'Zone' }} Master Registry
+                            @elseif($currentView === 'my_flats')
+                                My Registered Flats Inventory
+                            @else
+                                Developer Command Dashboard
+                            @endif
+                        </h2>
+                        <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[8.5px] font-extrabold text-emerald-700 uppercase tracking-wider shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live Console
+                        </span>
+                    </div>
+                    <p class="text-[9px] text-slate-500 font-medium tracking-wide uppercase truncate">EWS Builder Housing Administration • Haryana</p>
                 </div>
             </div>
 
             <!-- Profile context details -->
-            <div class="flex items-center gap-3">
-                <div class="text-right">
-                    <div class="text-[10px] text-slate-700 font-bold flex items-center gap-1 justify-end">
-                        <span>{{ $user->name }}</span>
-                        <i class="bi bi-person-circle text-sky-600"></i>
+            <div class="flex items-center gap-3 shrink-0">
+                <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
+                <div class="hidden sm:block h-6 w-px bg-slate-200"></div>
+                <div class="hidden sm:flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl bg-slate-50/90 border border-slate-200/80 shadow-2xs">
+                    <div class="text-right leading-tight">
+                        <div class="text-[10.5px] text-slate-900 font-extrabold flex items-center gap-1 justify-end">
+                            <span>{{ $user->name }}</span>
+                        </div>
+                        <div class="text-[8.5px] text-slate-500 font-mono">
+                            Developer • {{ $user->mobile }}
+                        </div>
                     </div>
-                    <div class="text-[8.5px] text-slate-500 font-mono">
-                        Developer Portal | Mobile: {{ $user->mobile }}
+                    <div class="relative shrink-0">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-sky-500 text-white font-black text-[11px] flex items-center justify-center shadow-sm">
+                            {{ strtoupper(substr($user->name ?? 'DV', 0, 2)) }}
+                        </div>
+                        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white"></span>
                     </div>
                 </div>
-                <a href="{{ route('ews.developer.logout') }}" class="md:hidden px-3 py-1.5 bg-red-50 text-red-650 rounded-lg text-[9px] font-black uppercase border border-red-100">
+                <a href="{{ route('ews.developer.logout') }}" class="md:hidden px-3 py-1.5 bg-red-50 text-red-600 rounded-lg text-[9px] font-black uppercase border border-red-200">
                     Logout
                 </a>
             </div>
@@ -169,18 +183,38 @@
         <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5 custom-scroll">
             
             @if($currentView === 'dashboard')
-                <!-- DASHBOARD VIEW: OVERVIEW TELEMETRY & PROJECT BREAKDOWN -->
-                
-                <!-- Sleek Compact Welcome Header -->
-                <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 rounded-xl px-4 py-2.5 text-white shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 relative overflow-hidden">
-                    <div class="flex items-center gap-3 relative z-10">
-                        <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0">
-                            <i class="bi bi-speedometer2 text-sm"></i>
+                <!-- DASHBOARD VIEW: EXECUTIVE HERO BANNER -->
+                <div class="relative rounded-2xl px-5 py-3.5 text-white shadow-md shadow-slate-900/10 overflow-hidden bg-gradient-to-r from-[#233047] via-[#2b3f63] to-[#26466d] border border-slate-500/25 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                    <!-- Subtle architectural blueprint grid & ambient glow -->
+                    <div class="pointer-events-none absolute inset-0 opacity-20 bg-[linear-gradient(to_right,rgba(148,163,184,0.16)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.16)_1px,transparent_1px)] bg-[size:22px_22px]"></div>
+                    <div class="pointer-events-none absolute -right-12 -top-12 w-56 h-56 rounded-full bg-sky-500/20 blur-3xl"></div>
+                    <div class="pointer-events-none absolute left-1/3 -bottom-14 w-48 h-48 rounded-full bg-indigo-500/20 blur-3xl"></div>
+
+                    <div class="flex items-center gap-3.5 relative z-10 min-w-0">
+                        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400/20 to-indigo-500/25 border border-sky-400/35 backdrop-blur-md flex items-center justify-center text-sky-300 shadow-inner shrink-0">
+                            <i class="bi bi-buildings-fill text-lg"></i>
                         </div>
-                        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-                            <h2 class="text-xs font-black tracking-tight text-white uppercase">Welcome, {{ $user->name }}</h2>
-                            <span class="text-[9px] text-slate-400 font-mono hidden md:inline">| EWS Developer Portal</span>
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2 class="text-sm sm:text-base font-black tracking-tight text-white uppercase">Welcome back, {{ $user->name }}</h2>
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[8.5px] font-bold text-emerald-300 uppercase tracking-wider">Verified Gateway</span>
+                            </div>
+                            <p class="text-[10.5px] text-slate-300/90 font-medium mt-0.5 truncate">
+                                Manage EWS unit registrations, track STP approvals & export verified compliance reports.
+                            </p>
                         </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 relative z-10 shrink-0">
+                        <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.08] border border-white/10 backdrop-blur-md text-[10px] font-mono text-slate-200">
+                            <i class="bi bi-calendar3 text-sky-300"></i>
+                            <span>{{ now()->format('d M Y') }}</span>
+                        </div>
+                        <a href="{{ route('ews.developer.flats.create') }}"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white text-[10px] font-black uppercase tracking-wider shadow-md shadow-sky-500/25 transition-all">
+                            <i class="bi bi-plus-circle-fill text-xs"></i>
+                            <span>Register New Flat</span>
+                        </a>
                     </div>
                 </div>
 

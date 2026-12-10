@@ -63,6 +63,7 @@
 
             <!-- Header Actions -->
             <div class="flex items-center gap-2.5">
+                <div id="google_translate_element" class="notranslate shrink-0 print:hidden" translate="no"></div>
                 <div class="relative">
                     <i class="bi bi-search absolute left-2.5 top-2 text-slate-400 text-xs"></i>
                     <input type="text" id="matrix-search-input" onkeyup="filterMatrixTable()" placeholder="Quick filter matrix..."

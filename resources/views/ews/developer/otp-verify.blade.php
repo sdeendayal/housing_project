@@ -266,7 +266,7 @@
 
                 <!-- Resend & Change Number Options -->
                 <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-3 text-xs">
-                    <form method="POST" action="{{ route('ews.developer.login.resend-otp') }}">
+                    <form method="POST" action="{{ route('ews.developer.login.resend-otp') }}" onsubmit="showThemeLoader('Dispatching fresh 6-digit passcode via SMS...')">
                         @csrf
                         <button type="submit" id="resendBtn" class="text-indigo-600 hover:text-indigo-900 font-bold flex items-center gap-1.5 text-xs cursor-pointer">
                             <i class="bi bi-arrow-clockwise"></i>
@@ -307,39 +307,12 @@
 
     </div>
 
-    <!-- Theme Loader Modal -->
-    <div id="themeLoader" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex-col items-center justify-center">
-        <div class="flex flex-col items-center max-w-sm text-center p-6 rounded-2xl bg-slate-900/95 border border-slate-700/60 shadow-2xl">
-            <div class="relative w-16 h-16 mb-4">
-                <div class="orbital-spinner w-16 h-16"></div>
-                <div class="absolute inset-0 flex items-center justify-center">
-                    <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-500 to-emerald-400 flex items-center justify-center text-white shadow-lg">
-                        <i class="bi bi-shield-check text-sm"></i>
-                    </div>
-                </div>
-            </div>
-            <h4 class="text-base font-black text-white uppercase brand-font tracking-wide mb-1" id="loaderTitle">
-                Authorizing Session
-            </h4>
-            <p class="text-[11px] text-slate-400 font-normal leading-relaxed" id="loaderSubtitle">
-                Validating security OTP & opening your Developer Registry space...
-            </p>
-        </div>
-    </div>
+    @include('partials.ews.developer-auth-loader', [
+        'defaultTitle' => 'Authorizing Developer Session',
+        'defaultSubtitle' => 'Validating security OTP & launching your Developer Registry workspace...'
+    ])
 
     <script>
-        function showThemeLoader(subtitleText = null) {
-            const loader = document.getElementById('themeLoader');
-            if (loader) {
-                if (subtitleText) {
-                    const sub = document.getElementById('loaderSubtitle');
-                    if (sub) sub.innerText = subtitleText;
-                }
-                loader.classList.remove('hidden');
-                loader.classList.add('flex');
-            }
-        }
-
         // Countdown timer for Resend button
         let secondsLeft = 60;
         const countdownEl = document.getElementById('countdown');
@@ -416,11 +389,7 @@
             updateHiddenOtp();
             if (hiddenOtpInput.value.length !== 6) {
                 e.preventDefault();
-                const loader = document.getElementById('themeLoader');
-                if (loader) {
-                    loader.classList.add('hidden');
-                    loader.classList.remove('flex');
-                }
+                if (window.hideThemeLoader) window.hideThemeLoader();
                 alert('Please enter all 6 digits of the verification passcode.');
                 for (let i = 0; i < boxes.length; i++) {
                     if (!boxes[i].value) {

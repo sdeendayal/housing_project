@@ -131,14 +131,17 @@
                 </div>
             </div>
 
-            <div class="text-right">
-                <div class="text-[10px] text-slate-650 font-bold flex items-center gap-1 justify-end">
-                    <span>{{ $user->name }}</span>
-                    @if(!empty($displayZoneName))
-                        <span class="text-[9px] bg-sky-100 text-sky-800 font-extrabold uppercase px-1.5 py-0.5 rounded border border-sky-200">({{ $displayZoneName }})</span>
-                    @endif
+            <div class="flex items-center gap-3">
+                <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
+                <div class="text-right">
+                    <div class="text-[10px] text-slate-650 font-bold flex items-center gap-1 justify-end">
+                        <span>{{ $user->name }}</span>
+                        @if(!empty($displayZoneName))
+                            <span class="text-[9px] bg-sky-100 text-sky-800 font-extrabold uppercase px-1.5 py-0.5 rounded border border-sky-200">({{ $displayZoneName }})</span>
+                        @endif
+                    </div>
+                    <div class="text-[8.5px] text-slate-500 font-mono">Zone: <span class="font-bold text-slate-700 uppercase">{{ $displayZoneName ?? 'N/A' }}</span> | Mobile: {{ $user->mobile }}</div>
                 </div>
-                <div class="text-[8.5px] text-slate-500 font-mono">Zone: <span class="font-bold text-slate-700 uppercase">{{ $displayZoneName ?? 'N/A' }}</span> | Mobile: {{ $user->mobile }}</div>
             </div>
         </header>
 

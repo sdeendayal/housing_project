@@ -64,6 +64,7 @@
             </div>
 
             <div class="flex items-center gap-2">
+                <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
                 <a href="{{ route('ews.developer.possession.index') }}" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 border border-slate-300 shadow-xs">
                     <i class="bi bi-list-ul"></i>
                     <span>All Beneficiaries</span>

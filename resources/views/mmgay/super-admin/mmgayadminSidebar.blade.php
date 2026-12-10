@@ -1208,6 +1208,7 @@ header.top-admin-header {
                 items-center
                 gap-3
             ">
+            <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
 
 
             {{-- Date --}}

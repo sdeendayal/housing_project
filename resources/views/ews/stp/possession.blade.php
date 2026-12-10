@@ -86,6 +86,7 @@
             </div>
 
             <div class="flex items-center gap-3">
+                <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
                 <span class="px-3 py-1 bg-slate-100 border border-slate-200 rounded-lg text-xs font-bold text-slate-700 flex items-center gap-1.5">
                     <i class="bi bi-geo-alt-fill text-rose-500"></i>
                     <span>Zone: <strong class="text-slate-900">{{ $displayZoneName }}</strong></span>

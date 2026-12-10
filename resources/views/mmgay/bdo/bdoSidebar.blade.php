@@ -155,7 +155,8 @@
         <div class="h-6 w-[1px] bg-outline-variant"></div>
         <span class="text-xs text-slate-500 font-medium">Mukhyamantri Gramin Awas Yojana</span>
     </div>
-    <div class="flex items-center gap-md">
+    <div class="flex items-center gap-3">
+        <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
         <a href="{{ route('mmgay.bdo.profile') }}" class="flex items-center gap-sm pl-md hover:opacity-80 transition-all duration-200">
             <div class="text-right border-r pr-3 border-outline-variant mr-1">
                 <p class="text-body-md font-body-md font-bold text-on-surface">{{ Auth::user()->name }}</p>

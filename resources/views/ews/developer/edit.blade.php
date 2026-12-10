@@ -68,6 +68,7 @@
             </div>
 
             <div class="flex items-center gap-3">
+                <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
                 <a href="{{ route('ews.developer.dashboard') }}" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold uppercase transition flex items-center gap-1 shadow-2xs">
                     <i class="bi bi-grid-fill"></i> <span class="hidden sm:inline">Dashboard</span>
                 </a>

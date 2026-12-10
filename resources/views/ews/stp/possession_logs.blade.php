@@ -37,6 +37,9 @@
                     <p class="text-[10px] text-slate-500 font-medium">Complete immutable activity track of possession submissions, status changes, and geo-coordinates.</p>
                 </div>
             </div>
+            <div class="flex items-center gap-3">
+                <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
+            </div>
         </header>
 
         <!-- Log List Body -->

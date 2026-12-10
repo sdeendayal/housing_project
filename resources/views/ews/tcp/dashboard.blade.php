@@ -149,6 +149,7 @@
 
                 <!-- Right Side User & Session -->
                 <div class="flex items-center gap-2">
+                    <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
                     <div class="hidden sm:flex items-center gap-2 px-2 py-0.5 bg-slate-100/90 rounded-lg border border-slate-200">
                         <div class="w-5 h-5 rounded-md bg-cyan-600 text-white flex items-center justify-center text-[10px] font-bold shadow-2xs">
                             <i class="bi bi-shield-check"></i>

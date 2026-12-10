@@ -67,6 +67,7 @@
 
             <!-- Right: Action Buttons Toolbar -->
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <div id="google_translate_element" class="notranslate shrink-0 print:hidden" translate="no"></div>
                 <div id="action-toolbar" class="flex items-center gap-2 shrink-0">
                     <!-- Print Button -->
                     <button type="button" onclick="window.print()" title="Print Dossier"
