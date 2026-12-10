@@ -36,6 +36,7 @@
                 </div>
             </h1>
             <div class="flex items-center gap-2">
+                <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
                 <div class="text-right">
                     <p class="text-[10px] font-bold text-slate-700 leading-none">{{ $user->name }}</p>
                     <p class="text-[8px] text-blue-650 font-bold uppercase tracking-wider mt-0.5 leading-none">EWS ADMINISTRATOR</p>

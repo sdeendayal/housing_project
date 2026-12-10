@@ -135,10 +135,13 @@
                             </p>
                         </div>
                     </div>
-                    <!-- Premium Cyber Clock/Date Badge -->
-                    <div class="flex items-center gap-2 bg-[#044e3a]/45 backdrop-blur-md px-3 py-1.5 rounded-lg border border-emerald-400/35 text-[10px] font-black text-white tracking-widest uppercase shadow-[0_2px_8px_rgba(16,185,129,0.05)]">
-                        <span class="material-symbols-outlined text-[11px] text-emerald-300">calendar_today</span>
-                        <span class="text-white font-extrabold">{{ now()->format('d M Y') }}</span>
+                    <!-- Right Controls: Language + Date Badge -->
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
+                        <div class="flex items-center gap-2 bg-[#044e3a]/45 backdrop-blur-md px-3 py-1.5 rounded-lg border border-emerald-400/35 text-[10px] font-black text-white tracking-widest uppercase shadow-[0_2px_8px_rgba(16,185,129,0.05)]">
+                            <span class="material-symbols-outlined text-[11px] text-emerald-300">calendar_today</span>
+                            <span class="text-white font-extrabold">{{ now()->format('d M Y') }}</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -365,14 +368,6 @@
                                         <span class="text-amber-700 font-extrabold font-mono text-[10px]">{{ number_format($pendingCount) }}</span>
                                     </div>
                                     <span class="text-slate-300 group-hover:text-amber-750 transition flex items-center p-0.5" title="View List"><span class="material-symbols-outlined text-xs">visibility</span></span>
-                                </a>
-                                <a href="{{ route('ews.department.list', ['type' => 'draw_remaining', 'district_id' => $districtId, 'phase' => $phase]) }}" class="flex items-center justify-between p-0.5 rounded hover:bg-white/60 transition group border-t border-purple-100/10 pt-0.5">
-                                    <div class="flex items-center gap-1.5">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>
-                                        <span class="text-slate-600 group-hover:text-slate-900">Unallotted:</span>
-                                        <span class="text-slate-655 font-extrabold font-mono text-[10px]">{{ number_format($drawRemainingCount) }}</span>
-                                    </div>
-                                    <span class="text-slate-300 group-hover:text-slate-700 transition flex items-center p-0.5" title="View List"><span class="material-symbols-outlined text-xs">visibility</span></span>
                                 </a>
                             </div>
                         </div>

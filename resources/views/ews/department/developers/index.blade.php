@@ -45,6 +45,7 @@
                 <span class="text-xs text-slate-500 font-medium">Developer Accounts Master Management (5 Designated Zones)</span>
             </div>
             <div class="flex items-center gap-3">
+                <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
                 <div class="text-right">
                     <p class="text-xs font-bold text-slate-700">{{ $user->name }}</p>
                     <p class="text-[10px] text-slate-400 font-semibold uppercase">EWS Administrator</p>

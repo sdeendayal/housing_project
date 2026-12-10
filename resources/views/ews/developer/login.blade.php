@@ -98,8 +98,8 @@
                         <span class="font-medium text-slate-200">Instant Mobile OTP Enrollment & Dashboard Access</span>
                     </div>
                     <div class="flex items-center gap-2.5 p-2 rounded-xl bg-white/5 border border-white/10 backdrop-blur-md">
-                        <i class="bi bi-diagram-3-fill text-indigo-400 text-sm shrink-0"></i>
-                        <span class="font-medium text-slate-200">End-to-End Unit Registry & Handover Audit Trail</span>
+                        <i class="bi bi-building-add text-indigo-400 text-sm shrink-0"></i>
+                        <span class="font-medium text-slate-200">Single &amp; Bulk EWS Flat Registration with STP Tracking</span>
                     </div>
                 </div>
             </div>
@@ -107,9 +107,9 @@
             <!-- Bottom Compliance Tag -->
             <div class="relative z-10 flex items-center justify-between text-[9px] text-slate-400 border-t border-white/10 pt-2.5 font-mono">
                 <span class="flex items-center gap-1.5 text-emerald-400 font-bold">
-                    <i class="bi bi-lock-fill"></i> 256-Bit SSL Secured
+                    <i class="bi bi-shield-check"></i> Housing For All • Haryana
                 </span>
-                <span>RERA & HSVP Compliant</span>
+                <span>Designed &amp; Developed by DITECH</span>
             </div>
         </div>
 
@@ -127,7 +127,6 @@
                         <div class="text-[8px] text-slate-500 font-mono">HOUSING FOR ALL HARYANA</div>
                     </div>
                 </div>
-                <span class="text-[8px] text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full font-bold font-mono">OFFICIAL</span>
             </div>
 
             <!-- Main Content Area -->
@@ -139,9 +138,6 @@
                         <h3 class="text-xl font-black tracking-tight text-slate-900 brand-font">
                             Developer Gateway
                         </h3>
-                        <span class="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 uppercase tracking-wider">
-                            Official
-                        </span>
                     </div>
                     <p class="text-slate-500 text-[11px]">
                         Sign in with your registered mobile or register a new development entity.
