@@ -158,9 +158,9 @@
         </header>
 
         <!-- Form Workspace -->
-        <div class="flex-1 overflow-y-auto p-5 sm:p-6 bg-[#f3f7fc]">
+        <div class="flex-1 overflow-y-auto px-5 sm:px-6 py-4 sm:py-5 bg-[#f3f7fc]">
             
-            <div class="w-full max-w-4xl mx-auto">
+            <div class="w-full">
                 
                 <!-- Form Card -->
                 <div class="bg-white border border-slate-200/90 rounded-2xl shadow-lg shadow-slate-200/60 overflow-hidden">
