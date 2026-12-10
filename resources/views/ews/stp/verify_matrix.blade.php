@@ -182,7 +182,8 @@
                         <tbody class="divide-y divide-slate-150 text-slate-700">
                             @forelse($flats as $index => $f)
                                 @php
-                                    $locationText = collect([$f->town_name, $f->district_name, $f->sector_no ? 'Sec ' . $f->sector_no : null])->filter()->join(', ');
+                                    $sectorText = $f->sector_no ? (preg_match('/^sec(tor)?\b/i', trim($f->sector_no)) ? trim($f->sector_no) : 'Sec ' . $f->sector_no) : null;
+                                    $locationText = collect([$f->town_name, $f->district_name, $sectorText])->filter()->join(', ');
                                     $planApproved = strtolower($f->approved_building_plan ?? '') === 'yes';
                                     $hasOc = !empty($f->oc_status) && strtolower($f->oc_status) !== 'pending';
                                 @endphp

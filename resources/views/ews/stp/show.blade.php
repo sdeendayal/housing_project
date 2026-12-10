@@ -179,7 +179,7 @@
                                 </span>
                                 @if(!empty($flat->sector_no))
                                     <span class="text-slate-500 text-[9px]">•</span>
-                                    <span class="text-amber-300 font-bold">Sec {{ $flat->sector_no }}</span>
+                                    <span class="text-amber-300 font-bold">{{ preg_match('/^sec(tor)?\b/i', trim($flat->sector_no)) ? $flat->sector_no : 'Sec ' . $flat->sector_no }}</span>
                                 @endif
                             </div>
                         </div>
