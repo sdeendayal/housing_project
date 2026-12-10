@@ -207,7 +207,7 @@
                             <div class="space-y-1">
                                 <label for="register_flat" class="block text-[10px] font-black uppercase text-slate-500 tracking-wider flex items-center">
                                     <span class="px-1.5 py-0.5 rounded text-[8px] font-black uppercase bg-emerald-100 text-emerald-800 me-1.5">Step 1</span>
-                                    <span>Register Flat</span> <span class="text-red-500 ms-0.5">*</span>
+                                    <span>Select Flat / Plot</span> <span class="text-red-500 ms-0.5">*</span>
                                 </label>
                                 <div class="relative">
                                     <select id="register_flat" name="register_flat" required
@@ -440,7 +440,7 @@
                             <!-- Developer Plan (PDF Max 500 KB) -->
                             <div class="space-y-1">
                                 <label for="developer_plan" class="block text-[10px] font-black uppercase text-slate-600 tracking-wider flex items-center justify-between">
-                                    <span>Developer Plan (PDF)</span>
+                                    <span>Development Plan (PDF)</span>
                                     <span class="px-1.5 py-0.2 rounded text-[8px] font-extrabold bg-amber-100 text-amber-800">Max 500 KB</span>
                                 </label>
                                 <input type="file" id="developer_plan" name="developer_plan" accept=".pdf" onchange="validateDeveloperPlanPdf(this)" disabled
@@ -558,7 +558,7 @@
                                     <div>
                                         <h4 class="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
                                             <span class="px-1.5 py-0.5 rounded text-[8px] font-black uppercase bg-indigo-100 text-indigo-800">Step 10</span>
-                                            <span>Approved of Building Plan</span>
+                                            <span>Approval of Building Plan</span>
                                         </h4>
                                         <p class="text-[9px] text-slate-400 font-mono">Town & Country Planning statutory building approval</p>
                                     </div>
@@ -572,7 +572,7 @@
                                 <!-- Dropdown: Approved of Building Plan (Yes/No) -->
                                 <div class="space-y-1">
                                     <label for="approved_building_plan" class="block text-[10px] font-black uppercase text-slate-600 tracking-wider">
-                                        Approved of Building Plan <span class="text-red-500">*</span>
+                                        Approval of Building Plan <span class="text-red-500">*</span>
                                     </label>
                                     <select id="approved_building_plan" name="approved_building_plan" onchange="handleApprovedBuildingPlanChange()" disabled required
                                         class="w-full bg-slate-100 cursor-not-allowed opacity-60 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 font-bold focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
@@ -1507,7 +1507,7 @@
                 Swal.fire({
                     icon: 'error',
                     title: 'Invalid File Type',
-                    text: 'Developer Plan must be a PDF document (.pdf only).',
+                    text: 'Development Plan must be a PDF document (.pdf only).',
                     confirmButtonColor: '#ef4444'
                 });
                 initSequentialLockState();
@@ -1520,7 +1520,7 @@
                 Swal.fire({
                     icon: 'warning',
                     title: 'File Too Large (Max 500 KB)',
-                    html: `Uploaded Developer Plan size is <strong>${sizeInKb} KB</strong>.<br>Maximum allowed file size is <strong>500 KB</strong>.<br><br>Please compress the PDF and upload again.`,
+                    html: `Uploaded Development Plan size is <strong>${sizeInKb} KB</strong>.<br>Maximum allowed file size is <strong>500 KB</strong>.<br><br>Please compress the PDF and upload again.`,
                     confirmButtonColor: '#f59e0b'
                 });
                 initSequentialLockState();
@@ -1537,7 +1537,7 @@
             });
             Toast.fire({
                 icon: 'success',
-                title: `Developer Plan PDF verified (${sizeInKb} KB)`
+                title: `Development Plan PDF verified (${sizeInKb} KB)`
             });
             initSequentialLockState();
             return true;
@@ -3387,7 +3387,7 @@
 
             if (!regFlatVal) {
                 e.preventDefault();
-                Swal.fire({ icon: 'warning', title: 'Step 1 Incomplete', text: 'Please select Flat or Plot for Register Flat.', confirmButtonColor: '#0284c7' });
+                Swal.fire({ icon: 'warning', title: 'Step 1 Incomplete', text: 'Please select Flat or Plot.', confirmButtonColor: '#0284c7' });
                 const el = document.getElementById('register_flat'); if (el) el.focus();
                 return;
             }

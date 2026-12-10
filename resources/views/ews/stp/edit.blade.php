@@ -410,7 +410,7 @@
                             <div class="space-y-1">
                                 <div class="flex items-center justify-between">
                                     <label for="developer_plan" class="block text-[10px] font-black uppercase text-slate-600 tracking-wider">
-                                        <span>Developer Plan (PDF)</span>
+                                        <span>Development Plan (PDF)</span>
                                     </label>
                                     @php
                                         $currentDevPlan = $flat->developer_plan ?: ($project->developer_plan ?? null);
@@ -548,7 +548,7 @@
                                     <div>
                                         <h4 class="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
                                             <span class="px-1.5 py-0.5 rounded text-[8px] font-black uppercase bg-indigo-100 text-indigo-800">Step 10</span>
-                                            <span>Approved of Building Plan</span>
+                                            <span>Approval of Building Plan</span>
                                         </h4>
                                         <p class="text-[9px] text-slate-400 font-mono">Town & Country Planning statutory building approval</p>
                                     </div>
@@ -566,7 +566,7 @@
                                 <!-- Dropdown: Approved of Building Plan (Yes/No) -->
                                 <div class="space-y-1">
                                     <label for="approved_building_plan" class="block text-[10px] font-black uppercase text-slate-600 tracking-wider">
-                                        Approved of Building Plan <span class="text-red-500">*</span>
+                                        Approval of Building Plan <span class="text-red-500">*</span>
                                     </label>
                                     <select id="approved_building_plan" name="approved_building_plan" onchange="handleApprovedBuildingPlanChange()" required
                                         class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 font-bold focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none">

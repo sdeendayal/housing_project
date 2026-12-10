@@ -371,7 +371,7 @@
                                         <i class="bi bi-file-earmark-pdf-fill text-base"></i>
                                     </div>
                                     <div class="min-w-0">
-                                        <span class="block text-[9.5px] font-bold text-slate-800 truncate">Developer Layout Plan</span>
+                                        <span class="block text-[9.5px] font-bold text-slate-800 truncate">Development Layout Plan</span>
                                         <span class="block text-[8px] text-slate-400 font-mono">Architecture Plan PDF</span>
                                     </div>
                                 </div>
