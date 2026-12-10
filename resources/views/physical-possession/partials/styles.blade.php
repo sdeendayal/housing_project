@@ -355,8 +355,10 @@ body.pp-body-auth {
 .pp-main {
     margin-left: 232px;
     min-height: 100vh;
-    padding: 0.75rem 1rem 1rem;
+    padding: 0.75rem 1rem 0.5rem;
     max-width: 100%;
+    display: flex;
+    flex-direction: column;
 }
 
 .pp-menu-btn {
@@ -1489,5 +1491,33 @@ body.pp-body-auth {
         .pp-sidebar-collapsed #ppSidebarCollapseToggle i {
             transform: rotate(180deg) !important;
         }
+    }
+
+    .pp-footer {
+        margin-top: auto;
+        padding: 0.5rem 0 0.1rem;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        font-size: 0.7rem;
+        color: #64748b;
+        letter-spacing: 0.01em;
+    }
+
+    .pp-footer__brand strong {
+        color: #1e40af;
+        font-weight: 700;
+    }
+
+    [data-bs-theme="dark"] .pp-footer {
+        border-top-color: #334155;
+        color: #94a3b8;
+    }
+
+    [data-bs-theme="dark"] .pp-footer__brand strong {
+        color: #93c5fd;
     }
 </style>

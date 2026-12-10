@@ -61,6 +61,11 @@
         </div>
 
         @yield('content')
+
+        <footer class="pp-footer pp-no-print">
+            <span>Housing For All Department, Haryana</span>
+            <span class="pp-footer__brand">Designed &amp; Developed by <strong>DITECH</strong></span>
+        </footer>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

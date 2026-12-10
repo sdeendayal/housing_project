@@ -53,7 +53,10 @@
         <footer class="footer-v2 py-2 px-2.5 sm:px-4">
             <div class="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-center sm:text-left">
                 <p class="text-[10px] font-bold text-slate-600"><span class="notranslate" translate="no">Housing For All</span> · Govt. of Haryana</p>
-                <p class="text-[9px] text-slate-400">© 2026 DITECH Haryana</p>
+                <p class="text-[10.5px] font-semibold text-slate-600 flex items-center justify-center sm:justify-end gap-1.5">
+                    <span>Designed &amp; Developed by</span>
+                    <span class="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-700 font-extrabold tracking-wide shadow-2xs">DITECH</span>
+                </p>
             </div>
         </footer>
     </div>
