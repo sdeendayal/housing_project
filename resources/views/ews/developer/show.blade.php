@@ -101,7 +101,7 @@
                 <!-- Profile Context -->
                 <div class="text-right hidden xl:block shrink-0">
                     <div class="text-[10px] text-slate-700 font-bold flex items-center gap-1 justify-end">
-                        <span>{{ $user->name }}</span>
+                        <span>{{ ucfirst($user->name) }}</span>
                         <i class="bi bi-person-circle text-sky-600"></i>
                     </div>
                     <div class="text-[8.5px] text-slate-500 font-mono">Developer Portal | Mobile: {{ $user->mobile }}</div>

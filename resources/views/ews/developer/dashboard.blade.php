@@ -154,7 +154,7 @@
                 <div class="hidden sm:flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl bg-slate-50/90 border border-slate-200/80 shadow-2xs">
                     <div class="text-right leading-tight">
                         <div class="text-[10.5px] text-slate-900 font-extrabold flex items-center gap-1 justify-end">
-                            <span>{{ $user->name }}</span>
+                            <span>{{ ucfirst($user->name ?? 'Developer') }}</span>
                         </div>
                         <div class="text-[8.5px] text-slate-500 font-mono">
                             Developer • {{ $user->mobile }}
@@ -177,15 +177,14 @@
         <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5 custom-scroll">
             
             @if($currentView === 'dashboard')
-                <!-- DASHBOARD VIEW: EXECUTIVE HERO BANNER -->
-                <div class="relative rounded-2xl px-5 py-3.5 text-white shadow-md shadow-slate-900/10 overflow-hidden bg-gradient-to-r from-[#233047] via-[#2b3f63] to-[#26466d] border border-slate-500/25 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-                    <!-- Subtle architectural blueprint grid & ambient glow -->
-                    <div class="pointer-events-none absolute inset-0 opacity-20 bg-[linear-gradient(to_right,rgba(148,163,184,0.16)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.16)_1px,transparent_1px)] bg-[size:22px_22px]"></div>
-                    <div class="pointer-events-none absolute -right-12 -top-12 w-56 h-56 rounded-full bg-sky-500/20 blur-3xl"></div>
-                    <div class="pointer-events-none absolute left-1/3 -bottom-14 w-48 h-48 rounded-full bg-indigo-500/20 blur-3xl"></div>
+                <!-- DASHBOARD VIEW: VIBRANT ROYAL SAPPHIRE BANNER -->
+                <div class="relative rounded-2xl px-5 py-3.5 text-white shadow-md shadow-blue-600/15 overflow-hidden bg-gradient-to-r from-blue-700 via-indigo-600 to-sky-600 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <!-- Subtle decorative highlights -->
+                    <div class="pointer-events-none absolute -right-10 -top-12 w-44 h-44 rounded-full bg-white/15 blur-2xl"></div>
+                    <div class="pointer-events-none absolute left-1/3 -bottom-16 w-44 h-44 rounded-full bg-sky-300/20 blur-2xl"></div>
 
                     <div class="flex items-center gap-3.5 relative z-10 min-w-0">
-                        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400/20 to-indigo-500/25 border border-sky-400/35 backdrop-blur-md flex items-center justify-center text-sky-300 shadow-inner shrink-0">
+                        <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 backdrop-blur-md flex items-center justify-center text-white shadow-sm shrink-0">
                             <i class="bi bi-buildings-fill text-lg"></i>
                         </div>
                         <div class="min-w-0">
@@ -194,12 +193,12 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2 relative z-10 shrink-0">
-                        <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.08] border border-white/10 backdrop-blur-md text-[10px] font-mono text-slate-200">
-                            <i class="bi bi-calendar3 text-sky-300"></i>
+                        <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 border border-white/20 backdrop-blur-md text-[10px] font-mono text-white">
+                            <i class="bi bi-calendar3 text-sky-100"></i>
                             <span>{{ now()->format('d M Y') }}</span>
                         </div>
                         <a href="{{ route('ews.developer.flats.create') }}"
-                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white text-[10px] font-black uppercase tracking-wider shadow-md shadow-sky-500/25 transition-all">
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-700 text-[10px] font-black uppercase tracking-wider shadow-sm transition-all">
                             <i class="bi bi-plus-circle-fill text-xs"></i>
                             <span>Register New Flat</span>
                         </a>

@@ -120,62 +120,79 @@
     <div class="flex-1 flex flex-col overflow-hidden h-full">
         
         <!-- Header -->
-        <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shrink-0 shadow-sm z-10">
-            <div class="flex items-center gap-3">
-                <a href="{{ route('ews.developer.dashboard') }}" class="w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 flex items-center justify-center text-sky-600 hover:bg-sky-600 hover:text-white transition-all shadow-sm">
-                    <i class="bi bi-arrow-left"></i>
+        <header class="h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/90 px-5 sm:px-6 flex items-center justify-between shrink-0 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] z-10">
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="{{ route('ews.developer.dashboard') }}" title="Back to Dashboard"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-600 text-slate-700 hover:text-white border border-slate-200 hover:border-emerald-600 text-[10px] font-black uppercase tracking-wider transition-all shadow-2xs shrink-0">
+                    <i class="bi bi-arrow-left text-xs"></i>
+                    <span class="hidden sm:inline">Back</span>
                 </a>
-                <div>
-                    <h2 class="text-xs font-black tracking-wider text-slate-800 uppercase">Register EWS Flat Details</h2>
-                    <p class="text-[8px] text-slate-400 font-mono uppercase">Private Builder Flat Entry Form</p>
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 shrink-0">
+                    <i class="bi bi-building-add text-sm"></i>
+                </div>
+                <div class="min-w-0">
+                    <h2 class="text-xs sm:text-[13px] font-black tracking-wide text-slate-900 uppercase truncate">Register EWS Flat Details</h2>
                 </div>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3 shrink-0">
                 <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
-                <div class="text-right">
-                    <div class="text-[10px] text-slate-650 font-bold flex items-center gap-1 justify-end">
-                        <span>{{ $user->name }}</span>
-                        @if(!empty($displayZoneName))
-                            <span class="text-[9px] bg-sky-100 text-sky-800 font-extrabold uppercase px-1.5 py-0.5 rounded border border-sky-200">({{ $displayZoneName }})</span>
-                        @endif
+                <div class="hidden sm:block h-6 w-px bg-slate-200"></div>
+                <div class="hidden sm:flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl bg-slate-50/90 border border-slate-200/80 shadow-2xs">
+                    <div class="text-right leading-tight">
+                        <div class="text-[10.5px] text-slate-900 font-extrabold flex items-center gap-1 justify-end">
+                            <span>{{ ucfirst($user->name ?? 'Developer') }}</span>
+                        </div>
+                        <div class="text-[8.5px] text-slate-500 font-mono">
+                            Developer • {{ $user->mobile }}
+                        </div>
                     </div>
-                    <div class="text-[8.5px] text-slate-500 font-mono">Zone: <span class="font-bold text-slate-700 uppercase">{{ $displayZoneName ?? 'N/A' }}</span> | Mobile: {{ $user->mobile }}</div>
+                    <div class="relative shrink-0">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-600 to-teal-600 text-white font-black text-[11px] flex items-center justify-center shadow-sm">
+                            {{ strtoupper(substr($user->name ?? 'DV', 0, 2)) }}
+                        </div>
+                        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white"></span>
+                    </div>
                 </div>
             </div>
         </header>
 
         <!-- Form Workspace -->
-        <div class="flex-1 overflow-y-auto p-6">
+        <div class="flex-1 overflow-y-auto p-5 sm:p-6 bg-[#f3f7fc]">
             
             <div class="w-full max-w-4xl mx-auto">
                 
                 <!-- Form Card -->
-                <div class="bg-white border border-slate-200 rounded-xl shadow-sm dev-shadow overflow-hidden">
-                    <div class="px-6 py-4 border-b border-slate-150 bg-slate-50/50 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
-                                    <i class="bi bi-plus-circle text-sky-500 text-sm"></i>
-                                    Flat Registry Form
-                                </h3>
-                                <span id="mode-status-badge" class="text-[8.5px] font-black uppercase px-2 py-0.5 rounded {{ old('bulk_mode') == '1' ? 'bg-indigo-100 text-indigo-800 border border-indigo-200' : 'bg-sky-100 text-sky-800 border border-sky-200' }}">
-                                    {{ old('bulk_mode') == '1' ? 'Bulk Generation Mode' : 'Single Flat Mode' }}
-                                </span>
+                <div class="bg-white border border-slate-200/90 rounded-2xl shadow-lg shadow-slate-200/60 overflow-hidden">
+                    <div class="h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-blue-600"></div>
+                    <div class="px-6 py-4 border-b border-slate-200/80 bg-gradient-to-r from-emerald-50/80 via-white to-sky-50/70 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                                <i class="bi bi-buildings-fill text-base"></i>
                             </div>
-                            <p class="text-[8px] text-slate-400 font-mono mt-0.5 uppercase" id="mode-status-desc">
-                                {{ old('bulk_mode') == '1' ? 'Allotment record builder inputs (Bulk Generation of Multiple Flats)' : 'Allotment record builder inputs (Single Flat Entry)' }}
-                            </p>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-sm font-black uppercase tracking-wide text-slate-900">
+                                        Flat Registry Form
+                                    </h3>
+                                    <span id="mode-status-badge" class="text-[8.5px] font-black uppercase px-2 py-0.5 rounded {{ old('bulk_mode') == '1' ? 'bg-indigo-100 text-indigo-800 border border-indigo-200' : 'bg-sky-100 text-sky-800 border border-sky-200' }}">
+                                        {{ old('bulk_mode') == '1' ? 'Bulk Generation Mode' : 'Single Flat Mode' }}
+                                    </span>
+                                </div>
+                                <p class="text-[9px] text-slate-500 font-semibold mt-0.5" id="mode-status-desc">
+                                    {{ old('bulk_mode') == '1' ? 'Allotment record builder inputs (Bulk Generation of Multiple Flats)' : 'Allotment record builder inputs (Single Flat Entry)' }}
+                                </p>
+                            </div>
                         </div>
                         
-                        <div class="inline-flex p-0.5 bg-slate-200/80 rounded-lg text-[9px] font-black uppercase tracking-wider">
+                        <div class="inline-flex p-1 bg-slate-200/80 rounded-xl border border-slate-200 text-[9.5px] font-black uppercase tracking-wider shadow-inner">
                             <button type="button" id="tab-single" onclick="switchMode('single')"
-                                class="px-3 py-1 {{ old('bulk_mode') == '1' ? 'text-slate-600 hover:text-slate-800' : 'bg-white text-sky-700 shadow-sm' }} rounded-md transition-all font-black cursor-pointer">
-                                <i class="bi bi-file-earmark-plus me-0.5"></i> Single Flat
+                                class="px-3.5 py-1.5 {{ old('bulk_mode') == '1' ? 'text-slate-600 hover:text-slate-800' : 'bg-white text-sky-700 shadow-sm' }} rounded-lg transition-all font-black cursor-pointer">
+                                <i class="bi bi-file-earmark-plus me-1"></i> Single Flat
                             </button>
                             <button type="button" id="tab-bulk" onclick="switchMode('bulk')"
-                                class="px-3 py-1 {{ old('bulk_mode') == '1' ? 'bg-white text-sky-700 shadow-sm' : 'text-slate-600 hover:text-slate-800' }} rounded-md transition-all font-black cursor-pointer">
-                                <i class="bi bi-grid-3x3-gap-fill me-0.5"></i> Bulk Generation
+                                class="px-3.5 py-1.5 {{ old('bulk_mode') == '1' ? 'bg-white text-sky-700 shadow-sm' : 'text-slate-600 hover:text-slate-800' }} rounded-lg transition-all font-black cursor-pointer">
+                                <i class="bi bi-grid-3x3-gap-fill me-1"></i> Bulk Generation
                             </button>
                         </div>
                     </div>
