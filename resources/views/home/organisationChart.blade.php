@@ -67,7 +67,7 @@ $branches = [
 
 .org-chart-section {
     background: #fff;
-    padding: 35px 20px;
+    padding: 20px 20px 32px;
     overflow-x: auto;
 }
 
@@ -183,23 +183,6 @@ $branches = [
 <main class="lg:col-span-2">
 
     <section class="org-chart-section">
-
-        {{-- Heading --}}
-        <div class="max-w-7xl mx-auto">
-
-            <div class="flex justify-between items-center mb-8">
-
-                <div class="text-center flex-1">
-                    <span class="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-5 py-2 rounded-full text-xs font-semibold">
-                        <span class="material-symbols-outlined">account_tree</span>
-                        <span data-org-lang="en" class="lang-show-en">Organisation Chart</span>
-                        <span data-org-lang="hi" class="lang-show-hi notranslate" translate="no">विभागीय संरचना</span>
-                    </span>
-                </div>
-
-            </div>
-
-        </div>
 
         <div class="org-chart">
 
