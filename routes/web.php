@@ -13,15 +13,11 @@ use App\Http\Controllers\WebsiteController;
 use App\Http\Controllers\EwsDashboardController;
 
 
-// Route::get('/', [WebsiteController::class, 'index'])->name('home');
+Route::get('/', [WebsiteController::class, 'index'])->name('home');
 
 // Route::get('/', function () {
 //     return view('maintenance');
 // })->name('home');
-
-Route::get('/', function () {
-    return view('maintenance');
-})->name('home');
 
 Route::get('/help', function () {
     return view('home.help');
