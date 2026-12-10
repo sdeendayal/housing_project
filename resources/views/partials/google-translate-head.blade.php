@@ -74,7 +74,7 @@
     #google_translate_element select,
     #google_translate_element .goog-te-combo {
         display: inline-block !important;
-        padding: 3px 8px !important;
+        padding: 3px 26px 3px 10px !important;
         font-size: 12px !important;
         font-weight: 600 !important;
         line-height: 1.4 !important;
@@ -87,6 +87,7 @@
         cursor: pointer !important;
         outline: none !important;
         height: 28px !important;
+        min-width: 92px !important;
         transition: all 0.15s ease-in-out !important;
         font-family: inherit !important;
     }

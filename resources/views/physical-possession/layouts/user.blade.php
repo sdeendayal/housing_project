@@ -52,9 +52,12 @@
                     <div class="pp-page-sub text-truncate">Welcome, {{ Auth::user()->name }}</div>
                 </div>
             </div>
-            <button class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="ppToggleTheme()" title="Toggle theme">
-                <i class="bi bi-moon-stars"></i>
-            </button>
+            <div class="d-flex align-items-center gap-2 shrink-0">
+                <div id="google_translate_element" class="notranslate" translate="no"></div>
+                <button class="btn btn-sm btn-outline-secondary py-1 px-2 d-inline-flex align-items-center" style="height: 28px;" onclick="ppToggleTheme()" title="Toggle theme">
+                    <i class="bi bi-moon-stars"></i>
+                </button>
+            </div>
         </div>
 
         @yield('content')
