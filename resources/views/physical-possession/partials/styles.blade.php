@@ -1188,19 +1188,39 @@ body.pp-body-auth {
     min-height: 2.15rem;
     border: 1px solid rgba(148, 163, 184, 0.55);
     border-radius: 8px;
-    background: rgba(255, 255, 255, 0.82);
+    background: rgba(255, 255, 255, 0.92);
+    color: #0f172a !important;
+}
+
+.pp-auth-card__body .form-control {
+    font-weight: 600;
+    caret-color: #0f172a;
+}
+
+.pp-auth-card__body .form-control::placeholder {
+    color: #64748b !important;
+    font-weight: 400;
+    opacity: 1;
+}
+
+.pp-auth-card__body .form-control:-webkit-autofill,
+.pp-auth-card__body .form-control:-webkit-autofill:focus {
+    -webkit-text-fill-color: #0f172a !important;
+    -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
 }
 
 .pp-auth-card__body .input-group-text {
     padding: 0.3rem 0.55rem;
-    color: #475569;
-    background: rgba(248, 250, 252, 0.95);
+    color: #334155 !important;
+    font-weight: 600;
+    background: rgba(248, 250, 252, 0.98);
 }
 
 .pp-auth-card__body .form-control:focus {
     border-color: #005bac;
     box-shadow: 0 0 0 2px rgba(0, 91, 172, 0.14);
-    background: rgba(255, 255, 255, 0.95);
+    background: #ffffff;
+    color: #0f172a !important;
 }
 
 .pp-auth-card__body .field {
