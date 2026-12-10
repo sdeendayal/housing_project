@@ -135,21 +135,15 @@
                     <i class="bi bi-shield-fill-check text-sm"></i>
                 </div>
                 <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <h2 class="text-xs sm:text-[13px] font-black tracking-wide text-slate-900 uppercase truncate">
-                            @if($currentView === 'district')
-                                {{ !empty($user->district_name) ? (str_contains(strtoupper($user->district_name), 'ZONE') ? strtoupper($user->district_name) : strtoupper($user->district_name) . ' Zone') : 'Zone' }} Master Registry
-                            @elseif($currentView === 'my_flats')
-                                My Registered Flats Inventory
-                            @else
-                                Developer Command Dashboard
-                            @endif
-                        </h2>
-                        <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[8.5px] font-extrabold text-emerald-700 uppercase tracking-wider shrink-0">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live Console
-                        </span>
-                    </div>
-                    <p class="text-[9px] text-slate-500 font-medium tracking-wide uppercase truncate">EWS Builder Housing Administration • Haryana</p>
+                    <h2 class="text-xs sm:text-[13px] font-black tracking-wide text-slate-900 uppercase truncate">
+                        @if($currentView === 'district')
+                            {{ !empty($user->district_name) ? (str_contains(strtoupper($user->district_name), 'ZONE') ? strtoupper($user->district_name) : strtoupper($user->district_name) . ' Zone') : 'Zone' }} Master Registry
+                        @elseif($currentView === 'my_flats')
+                            My Registered Flats Inventory
+                        @else
+                            Developer Command Dashboard
+                        @endif
+                    </h2>
                 </div>
             </div>
 
@@ -195,13 +189,7 @@
                             <i class="bi bi-buildings-fill text-lg"></i>
                         </div>
                         <div class="min-w-0">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <h2 class="text-sm sm:text-base font-black tracking-tight text-white uppercase">Welcome back, {{ $user->name }}</h2>
-                                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[8.5px] font-bold text-emerald-300 uppercase tracking-wider">Verified Gateway</span>
-                            </div>
-                            <p class="text-[10.5px] text-slate-300/90 font-medium mt-0.5 truncate">
-                                Manage EWS unit registrations, track STP approvals & export verified compliance reports.
-                            </p>
+                            <h2 class="text-sm sm:text-base font-black tracking-tight text-white uppercase">Welcome back, {{ $user->name }}</h2>
                         </div>
                     </div>
 
@@ -336,7 +324,6 @@
                         <div>
                             <div class="flex items-center gap-2">
                                 <h3 class="text-xs font-black uppercase tracking-wider text-slate-800">My Registered Builder Flats Matrix</h3>
-                                <span class="px-1.5 py-0.2 bg-sky-100 text-sky-800 border border-sky-200 rounded text-[8px] font-black uppercase font-mono">Developer View</span>
                             </div>
                         </div>
                     </div>

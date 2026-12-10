@@ -24,28 +24,17 @@
 
     <!-- Brand logo -->
     <div class="h-16 px-5 border-b border-white/10 flex items-center gap-3 shrink-0 bg-[#1c273b]/80 backdrop-blur-md relative z-10">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-400 via-sky-400 to-emerald-400 p-[1px] shadow-md shadow-sky-500/20 shrink-0">
-            <div class="w-full h-full rounded-[11px] bg-[#1e2a3f] flex items-center justify-center">
-                <i class="bi bi-buildings-fill text-transparent bg-clip-text bg-gradient-to-tr from-sky-200 to-emerald-200 text-base"></i>
-            </div>
+        <div class="w-10 h-10 rounded-xl bg-white/95 p-1 flex items-center justify-center shadow-md shrink-0">
+            <img src="{{ asset('Haryana_emblem.png') }}" alt="Government of Haryana" class="w-full h-full object-contain">
         </div>
         <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-                <h1 class="text-xs font-black tracking-wide text-white uppercase leading-none">EWS Portal</h1>
-                <span class="px-1.5 py-0.5 rounded bg-indigo-400/20 border border-indigo-300/35 text-[7.5px] font-extrabold text-indigo-200 uppercase tracking-wider leading-none">Pro</span>
-            </div>
-            <p class="text-[8.5px] text-slate-300/80 font-mono tracking-widest uppercase mt-1 truncate">Developer Hub • Haryana</p>
+            <h1 class="text-sm font-black tracking-wide text-white uppercase leading-none">Dashboard</h1>
         </div>
     </div>
 
     <!-- Menu Navigation -->
     <div class="flex-1 px-3.5 py-5 space-y-5 overflow-y-auto custom-scroll relative z-10 flex flex-col justify-between">
         <div>
-            <div class="px-2.5 flex items-center justify-between mb-2.5">
-                <span class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Navigation</span>
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
-            </div>
-
             <div class="space-y-1.5">
                 <!-- 1. Dashboard -->
                 <a href="{{ route('ews.developer.dashboard') }}" id="nav-dashboard"
@@ -58,7 +47,6 @@
                     </div>
                     <div class="min-w-0 flex-1">
                         <span class="block text-xs {{ $isDashboardActive ? 'font-bold text-white' : 'font-semibold text-slate-200' }} leading-tight">Dashboard</span>
-                        <span class="block text-[9px] {{ $isDashboardActive ? 'text-sky-200/80' : 'text-slate-500 group-hover:text-slate-400' }} truncate mt-0.5">Command & Matrix</span>
                     </div>
                     <i class="bi bi-chevron-right text-[10px] {{ $isDashboardActive ? 'text-sky-300' : 'text-slate-600 opacity-0 group-hover:opacity-100' }} transition-opacity"></i>
                 </a>
@@ -74,9 +62,7 @@
                     </div>
                     <div class="min-w-0 flex-1">
                         <span class="block text-xs {{ $isRegisterFlatActive ? 'font-bold text-white' : 'font-semibold text-slate-200' }} leading-tight">Register Flat</span>
-                        <span class="block text-[9px] {{ $isRegisterFlatActive ? 'text-emerald-200/80' : 'text-slate-500 group-hover:text-slate-400' }} truncate mt-0.5">Add New EWS Unit</span>
                     </div>
-                    <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/25 text-[8px] font-bold text-emerald-300 uppercase">New</span>
                 </a>
             </div>
         </div>
@@ -93,8 +79,8 @@
             </div>
         </div>
 
-        <!-- Active Account & Workflow Status Card -->
-        <div class="rounded-2xl bg-white/[0.08] border border-white/[0.12] p-3.5 space-y-3 backdrop-blur-sm shadow-inner">
+        <!-- Active Account Card -->
+        <div class="rounded-2xl bg-white/[0.08] border border-white/[0.12] p-3 backdrop-blur-sm shadow-inner">
             <div class="flex items-center gap-2.5">
                 <div class="relative shrink-0">
                     <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-400 to-sky-400 text-white font-black text-xs flex items-center justify-center shadow-md">
@@ -106,12 +92,6 @@
                     <p class="text-[11px] font-bold text-white truncate leading-tight">{{ $sidebarUser->name ?? 'Developer' }}</p>
                     <p class="text-[9px] text-slate-300 font-mono truncate mt-0.5">+91 {{ $sidebarUser->mobile ?? 'N/A' }}</p>
                 </div>
-            </div>
-            <div class="pt-2 border-t border-white/[0.1] flex items-center justify-between text-[9px]">
-                <span class="text-slate-300 flex items-center gap-1">
-                    <i class="bi bi-patch-check-fill text-emerald-300"></i> Verified Builder
-                </span>
-                <span class="px-1.5 py-0.5 rounded bg-sky-400/15 text-sky-200 font-mono font-bold border border-sky-300/25">STP Linked</span>
             </div>
         </div>
     </div>
