@@ -275,7 +275,7 @@ class MmgayBdoApiController extends Controller
             return response()->json(['success' => false, 'message' => 'Beneficiary record not found.'], 404);
         }
 
-        if ($bdo->block_id && $owner->BlockId !== $bdo->block_id) {
+        if ($bdo->block_id && (int) $owner->BlockId !== (int) $bdo->block_id) {
             return response()->json(['success' => false, 'message' => 'Unauthorized access to beneficiary in another block.'], 403);
         }
 
@@ -381,7 +381,7 @@ class MmgayBdoApiController extends Controller
             return response()->json(['success' => false, 'message' => 'Application record not found.'], 404);
         }
 
-        if ($bdo->block_id && $application->block_id !== $bdo->block_id) {
+        if ($bdo->block_id && (int) $application->block_id !== (int) $bdo->block_id) {
             return response()->json(['success' => false, 'message' => 'Unauthorized block access.'], 403);
         }
 
@@ -620,7 +620,7 @@ class MmgayBdoApiController extends Controller
             return response()->json(['success' => false, 'message' => 'Application not found.'], 404);
         }
 
-        if ($bdo->block_id && $application->block_id !== $bdo->block_id) {
+        if ($bdo->block_id && (int) $application->block_id !== (int) $bdo->block_id) {
             return response()->json(['success' => false, 'message' => 'Unauthorized access.'], 403);
         }
 
@@ -667,7 +667,7 @@ class MmgayBdoApiController extends Controller
             return response()->json(['success' => false, 'message' => 'Application not found.'], 404);
         }
 
-        if ($bdo->block_id && $application->block_id !== $bdo->block_id) {
+        if ($bdo->block_id && (int) $application->block_id !== (int) $bdo->block_id) {
             return response()->json(['success' => false, 'message' => 'Unauthorized block access.'], 403);
         }
 
@@ -894,7 +894,7 @@ class MmgayBdoApiController extends Controller
             return response()->json(['success' => false, 'message' => 'Application not found.'], 404);
         }
 
-        if ($bdo && $bdo->block_id && $application->block_id !== $bdo->block_id) {
+        if ($bdo && $bdo->block_id && (int) $application->block_id !== (int) $bdo->block_id) {
             return response()->json(['success' => false, 'message' => 'Unauthorized block access.'], 403);
         }
 

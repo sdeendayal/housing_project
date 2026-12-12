@@ -245,16 +245,39 @@ class StpAuthApiController extends Controller
             'password' => 'required|string',
         ]);
 
-        $mobile = trim($request->input('mobile'));
-        $user = User::where('mobile', $mobile)
-            ->orWhere('email', $mobile)
-            ->first();
+        $config = config('otp-login.contexts.ews_stp');
+        $identifier = trim((string) $request->input('mobile'));
+        if (str_contains($identifier, '@')) {
+            $user = User::where('email', $identifier)->first();
+        } else {
+            $digits = preg_replace('/\D+/', '', $identifier);
+            if (strlen($digits) > 10) {
+                $digits = substr($digits, -10);
+            }
+            $user = User::where('mobile', $digits !== '' ? $digits : $identifier)
+                ->orWhere('email', $identifier)
+                ->first();
+        }
 
         if (!$user) {
             return response()->json([
                 'success' => false,
                 'message' => 'Account not found with provided credentials.'
             ], 404);
+        }
+
+        if (!$user->roleType || !$user->roleType->role_id) {
+            return response()->json([
+                'success' => false,
+                'message' => $config['not_registered_message'] ?? 'Mobile number is not registered as an EWS STP account.'
+            ], 403);
+        }
+
+        if (isset($config['scheme']) && $user->scheme !== $config['scheme']) {
+            return response()->json([
+                'success' => false,
+                'message' => $config['not_registered_message'] ?? 'Mobile number is not registered as an EWS STP account.'
+            ], 403);
         }
 
         $userRole = $user->roleSlug();

@@ -1000,14 +1000,15 @@ class StpApiController extends Controller
             $project = DB::table('ews_projects')->where('project_abbr', $projectAbbr)->first();
         }
 
+        $zoneData = $this->resolveStpZone($user);
         $projectId = $project ? $project->id : null;
         $projectName = $project ? $project->name : null;
         $distId = $beneficiary->dist_id ?: ($project ? $project->district_id : null);
         $districtName = $beneficiary->dist_name ?: ($project ? $project->district_name : null);
         $townId = $project ? $project->town_id : null;
         $townName = $project ? $project->town_name : null;
-        $zoneId = $project ? $project->zone_id : null;
-        $zoneName = $project ? $project->zone_name : null;
+        $zoneId = $project ? ($project->zone_id ?? ($zoneData['zone_id'] ?? null)) : ($zoneData['zone_id'] ?? null);
+        $zoneName = $project ? ($project->zone_name ?? ($zoneData['zone_name'] ?? null)) : ($zoneData['zone_name'] ?? null);
 
         $oldLetterPath = ($existingPossession && $letterPath && $existingPossession->possession_letter_path !== $letterPath)
             ? $existingPossession->possession_letter_path

@@ -154,26 +154,8 @@ class MmgayVillagerApiController extends Controller
         $oldStatus = $application->physical_possession_status;
         $selectedSlot = trim((string) $request->input('selected_slot'));
 
-        $offeredSlots = array_values(array_filter([
-            $application->visit_slot_1,
-            $application->visit_slot_2,
-            $application->visit_slot_3,
-        ]));
-        if (!empty($offeredSlots)) {
-            $normalizedSelected = preg_replace('/\s+/', ' ', $selectedSlot);
-            $matchedOffered = collect($offeredSlots)->contains(function ($slot) use ($normalizedSelected) {
-                return preg_replace('/\s+/', ' ', trim((string) $slot)) === $normalizedSelected;
-            });
-            if (!$matchedOffered) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Invalid slot selected. Please choose one of the scheduled visit slots.',
-                ], 422);
-            }
-        }
-
         try {
-            $dateTime = Carbon::parse($selectedSlot);
+            $dateTime = Carbon::parse($selectedSlot)->setTimezone(config('app.timezone'));
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
@@ -181,8 +163,26 @@ class MmgayVillagerApiController extends Controller
             ], 422);
         }
 
+        $offeredSlots = array_values(array_filter([
+            $application->visit_slot_1,
+            $application->visit_slot_2,
+            $application->visit_slot_3,
+        ]));
+        if (!empty($offeredSlots)) {
+            $matchedSlot = collect($offeredSlots)->first(function ($slot) use ($dateTime) {
+                return Carbon::parse($slot)->setTimezone(config('app.timezone'))->equalTo($dateTime);
+            });
+            if (!$matchedSlot) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid slot selected. Please choose one of the scheduled visit slots.',
+                ], 422);
+            }
+            $dateTime = Carbon::parse($matchedSlot)->setTimezone(config('app.timezone'));
+        }
+
         $application->update([
-            'meeting_slot' => $selectedSlot,
+            'meeting_slot' => $dateTime->format('Y-m-d H:i:s'),
             'citizen_visit_date' => $dateTime,
             'possession_date' => $dateTime->toDateString(),
             'physical_possession_status' => 'Slot Selected',

@@ -463,8 +463,13 @@ class PpOfficerApiController extends Controller
         $officer = Auth::user();
 
         // Check if officer is allowed to view, MMSAY eligible, and payment >= 60k
-        if (!$this->validatePossessionEligibility($application, $officer, $errorMessage)) {
-            return response()->json(['success' => false, 'message' => $errorMessage], 400);
+        // Check district authorization (matching Web officerVerifySave; avoid blocking already-scheduled cases on monthly escalation)
+        if ($officer->district_id && (int) $application->district_id !== (int) $officer->district_id) {
+            $officerDistrict = DB::table('districts')->where('DistrictId', $officer->district_id)->value('DistrictName') ?? 'your assigned district';
+            return response()->json([
+                'success' => false,
+                'message' => "Unauthorized Access: The applicant belongs to district '" . ($application->district_name ?? 'Unknown') . "', but you are assigned to " . $officerDistrict . " District."
+            ], 403);
         }
 
         // Fetch comprehensive property and allotment details
@@ -631,8 +636,13 @@ class PpOfficerApiController extends Controller
         }
 
         $officer = Auth::user();
-        if (!$this->validatePossessionEligibility($application, $officer, $errorMessage)) {
-            return response()->json(['success' => false, 'message' => $errorMessage], 400);
+        // Check district authorization (matching Web officerVerifySave; avoid blocking already-scheduled cases on monthly escalation)
+        if ($officer->district_id && (int) $application->district_id !== (int) $officer->district_id) {
+            $officerDistrict = DB::table('districts')->where('DistrictId', $officer->district_id)->value('DistrictName') ?? 'your assigned district';
+            return response()->json([
+                'success' => false,
+                'message' => "Unauthorized Access: The applicant belongs to district '" . ($application->district_name ?? 'Unknown') . "', but you are assigned to " . $officerDistrict . " District."
+            ], 403);
         }
         if (in_array($application->physical_possession_status, ['Slot Selected', 'Verified', 'Rejected'])) {
             return response()->json([
@@ -986,7 +996,7 @@ class PpOfficerApiController extends Controller
         $officer = Auth::user();
 
         // Check if officer is allowed to view (belongs to same district)
-        if ($officer->district_id && $application->district_id !== $officer->district_id) {
+        if ($officer->district_id && (int) $application->district_id !== (int) $officer->district_id) {
             return response()->json(['success' => false, 'message' => 'Unauthorized access to application in another district.'], 403);
         }
 
@@ -1059,8 +1069,13 @@ class PpOfficerApiController extends Controller
     {
         $officer = Auth::user();
 
-        if (!$this->validatePossessionEligibility($application, $officer, $errorMessage)) {
-            return response()->json(['success' => false, 'message' => $errorMessage], 400);
+        // Check district authorization (matching Web officerVerifySave; avoid blocking already-scheduled cases on monthly escalation)
+        if ($officer->district_id && (int) $application->district_id !== (int) $officer->district_id) {
+            $officerDistrict = DB::table('districts')->where('DistrictId', $officer->district_id)->value('DistrictName') ?? 'your assigned district';
+            return response()->json([
+                'success' => false,
+                'message' => "Unauthorized Access: The applicant belongs to district '" . ($application->district_name ?? 'Unknown') . "', but you are assigned to " . $officerDistrict . " District."
+            ], 403);
         }
 
         // Handle Reschedule Action
@@ -1276,7 +1291,7 @@ class PpOfficerApiController extends Controller
         $officer = Auth::user();
 
         // Check if officer is allowed to view (belongs to same district)
-        if ($officer->district_id && $application->district_id !== $officer->district_id) {
+        if ($officer->district_id && (int) $application->district_id !== (int) $officer->district_id) {
             return response()->json(['success' => false, 'message' => 'Unauthorized.'], 403);
         }
 
@@ -1646,7 +1661,7 @@ class PpOfficerApiController extends Controller
     private function validatePossessionEligibility($application, $officer, &$errorMessage)
     {
         // 1. District Check
-        if ($officer->district_id && $application->district_id !== $officer->district_id) {
+        if ($officer->district_id && (int) $application->district_id !== (int) $officer->district_id) {
             $officerDistrict = DB::table('districts')->where('DistrictId', $officer->district_id)->value('DistrictName') ?? 'your assigned district';
             $errorMessage = "Unauthorized Access: The applicant belongs to district '" . ($application->district_name ?? 'Unknown') . "', but you are assigned to " . $officerDistrict . " District.";
             return false;
