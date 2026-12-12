@@ -28,7 +28,7 @@ class PpOfficerApiController extends Controller
         
         // 3. Officer ke district ki applications ka query builder nikaalein
         $query = PhysicalPossessionApplication::query()
-            ->where('status', '!=', 'draft');
+            ->where('physical_possession_applications.status', '!=', 'draft');
 
         if ($officer->district_id) {
             $query->where('physical_possession_applications.district_id', $officer->district_id);
@@ -85,11 +85,11 @@ class PpOfficerApiController extends Controller
         // 5. Har ek status (Scheduled, Verified, Rejected) ke counts nikaalein
         $stats = [
             'awaiting_schedule' => $eligibleCount,
-            'scheduled' => (clone $query)->where('physical_possession_status', 'Visit Scheduled')->count(),
-            'submitted' => (clone $query)->whereIn('physical_possession_status', ['Slot Selected', 'Physical Possession Submitted'])->count(),
-            'epossession_pending' => (clone $query)->where('physical_possession_status', 'Site Verified')->count(),
-            'verified' => (clone $query)->where('physical_possession_status', 'Verified')->count(),
-            'rejected' => (clone $query)->where('physical_possession_status', 'Rejected')->count(),
+            'scheduled' => (clone $query)->where('physical_possession_applications.physical_possession_status', 'Visit Scheduled')->count(),
+            'submitted' => (clone $query)->whereIn('physical_possession_applications.physical_possession_status', ['Slot Selected', 'Physical Possession Submitted'])->count(),
+            'epossession_pending' => (clone $query)->where('physical_possession_applications.physical_possession_status', 'Site Verified')->count(),
+            'verified' => (clone $query)->where('physical_possession_applications.physical_possession_status', 'Verified')->count(),
+            'rejected' => (clone $query)->where('physical_possession_applications.physical_possession_status', 'Rejected')->count(),
         ];
         // Calculate total directly from database table query
         $stats['total'] = $baseEligibleQuery->count();
@@ -100,13 +100,13 @@ class PpOfficerApiController extends Controller
         for ($i = 6; $i >= 0; $i--) {
             $date = now()->subDays($i);
             $chartLabels[] = $date->format('d M');
-            $chartData[] = (clone $query)->whereDate('created_at', $date)->count();
+            $chartData[] = (clone $query)->whereDate('physical_possession_applications.created_at', $date)->count();
         }
 
         // 7. Dashboard par recent aur pending items ki list dikhane ke liye fetch karein
-        $recentApplications = (clone $query)->latest()->take(6)->get();
-        $pendingApplications = (clone $query)->where('status', 'pending')->latest()->take(4)->get();
-        $userCount = (clone $query)->distinct()->count('user_id');
+        $recentApplications = (clone $query)->latest('physical_possession_applications.created_at')->take(6)->get();
+        $pendingApplications = (clone $query)->where('physical_possession_applications.status', 'pending')->latest('physical_possession_applications.created_at')->take(4)->get();
+        $userCount = (clone $query)->distinct()->count('physical_possession_applications.user_id');
         
         // 8. Total verified vs rejected ka percentage calculate karein
         $decided = $stats['verified'] + $stats['rejected'];
@@ -143,10 +143,14 @@ class PpOfficerApiController extends Controller
      */
     public function getSlotCapacity(Request $request)
     {
+        $request->validate(['date' => 'required|date_format:Y-m-d']);
         $officer = Auth::user();
-        
+        $date = $request->input('date');
+
         $query = PhysicalPossessionApplication::query()
-            ->where('status', '!=', 'draft');
+            ->where('status', 'approved')
+            ->whereNotNull('citizen_visit_date')
+            ->whereDate('citizen_visit_date', $date);
 
         if ($officer->district_id) {
             $query->where('district_id', $officer->district_id);
@@ -154,12 +158,7 @@ class PpOfficerApiController extends Controller
             $query->where('district_name', 'like', '%' . $officer->district_name . '%');
         }
 
-        // Inputs query parameters
-        $date = $request->input('date', now()->toDateString());
-
-        // Slots booking counts grouping
-        $bookings = (clone $query)->whereDate('citizen_visit_date', $date)
-            ->selectRaw('HOUR(citizen_visit_date) as hour, COUNT(*) as count')
+        $bookings = $query->selectRaw('HOUR(citizen_visit_date) as hour, COUNT(*) as count')
             ->groupBy('hour')
             ->pluck('count', 'hour')
             ->toArray();
@@ -936,7 +935,9 @@ class PpOfficerApiController extends Controller
             $applications = $query->paginate(25)->withQueryString();
         } else {
             $query = PhysicalPossessionApplication::query()
-                ->whereNotNull('physical_possession_status');
+                ->leftJoin('property_private_purchasers as ppp_apps', 'physical_possession_applications.private_purchaser_id', '=', 'ppp_apps.PrivatePurchaserId')
+                ->whereNotNull('physical_possession_applications.physical_possession_status')
+                ->select('physical_possession_applications.*', 'ppp_apps.phase as purchaser_phase');
 
             if ($officer->district_id) {
                 $query->where('physical_possession_applications.district_id', $officer->district_id);
@@ -945,26 +946,24 @@ class PpOfficerApiController extends Controller
             }
 
             if ($phase) {
-                $query->join('property_private_purchasers as ppp_apps', 'physical_possession_applications.private_purchaser_id', '=', 'ppp_apps.PrivatePurchaserId')
-                      ->where('ppp_apps.phase', $phase)
-                      ->select('physical_possession_applications.*');
+                $query->where('ppp_apps.phase', $phase);
             }
 
             if (is_array($mappedStatus)) {
-                $query->whereIn('physical_possession_status', $mappedStatus);
+                $query->whereIn('physical_possession_applications.physical_possession_status', $mappedStatus);
             } else {
-                $query->where('physical_possession_status', $mappedStatus);
+                $query->where('physical_possession_applications.physical_possession_status', $mappedStatus);
             }
 
             if ($search) {
                 $query->where(function ($q) use ($search) {
-                    $q->where('applicant_name', 'like', "%{$search}%")
-                      ->orWhere('mobile', 'like', "%{$search}%")
-                      ->orWhere('application_number', 'like', "%{$search}%");
+                    $q->where('physical_possession_applications.applicant_name', 'like', "%{$search}%")
+                      ->orWhere('physical_possession_applications.mobile', 'like', "%{$search}%")
+                      ->orWhere('physical_possession_applications.application_number', 'like', "%{$search}%");
                 });
             }
 
-            $applications = $query->latest()->paginate(25)->withQueryString();
+            $applications = $query->latest('physical_possession_applications.created_at')->paginate(25)->withQueryString();
         }
 
         $applications->getCollection()->transform(function ($item) {
@@ -1159,7 +1158,7 @@ class PpOfficerApiController extends Controller
             // Step 2: E-Possession Verification
             $request->validate([
                 'possession_certificate' => 'required|file|mimes:pdf|max:500',
-                'site_engineer_file' => 'required|file|mimes:pdf,jpeg,jpg,png|max:500',
+                'site_engineer_file' => 'required|file|mimes:pdf|max:500',
             ]);
 
             if ($request->hasFile('possession_certificate')) {
@@ -1374,6 +1373,19 @@ class PpOfficerApiController extends Controller
             }
         }
 
+        // Base64 Logos for official header
+        $haryanaEmblemBase64 = null;
+        $haryanaEmblemPath = public_path('Haryana_emblem.png');
+        if (file_exists($haryanaEmblemPath)) {
+            $haryanaEmblemBase64 = 'data:image/png;base64,' . base64_encode(file_get_contents($haryanaEmblemPath));
+        }
+
+        $hsvpLogoBase64 = null;
+        $hsvpLogoPath = public_path('hsvp-logo.jpg');
+        if (file_exists($hsvpLogoPath)) {
+            $hsvpLogoBase64 = 'data:image/jpeg;base64,' . base64_encode(file_get_contents($hsvpLogoPath));
+        }
+
         return [
             'application' => $application,
             'purchaser' => $purchaser,
@@ -1391,12 +1403,19 @@ class PpOfficerApiController extends Controller
             'asset_size' => $purchaser?->AssetSize ?? $application->asset_size,
             'asset_unit' => $purchaser?->AssetUnit ?? $application->asset_unit,
             'flat_cost' => $flatCost,
+            'initial_deposit' => $initialDeposit,
+            'installment_paid' => $installmentPaid,
             'total_paid' => $totalPaid,
             'pending_amount' => $pendingAmount,
+            'member_id' => $purchaser?->MemberID ?? '—',
+            'allotment_date' => $purchaser?->CreateDate ? \Carbon\Carbon::parse($purchaser->CreateDate)->format('d M Y') : '—',
             'plot_image_base64' => $plotImageBase64,
+            'haryana_emblem_base64' => $haryanaEmblemBase64,
+            'hsvp_logo_base64' => $hsvpLogoBase64,
             'latitude' => $application->latitude ?? '—',
             'longitude' => $application->longitude ?? '—',
             'remarks' => $application->remarks ?? '—',
+            'verified_at' => $application->image_capture_datetime ? $application->image_capture_datetime->format('d M Y, h:i A') : '—',
             'site_engineer_name' => $siteEngineerName,
         ];
     }
@@ -1579,7 +1598,8 @@ class PpOfficerApiController extends Controller
                 $q->where('temp.PrivatePurchaserName', 'like', "%{$search}%")
                   ->orWhere('temp.MobileNo', 'like', "%{$search}%")
                   ->orWhere('temp.PPPId', 'like', "%{$search}%")
-                  ->orWhere('temp.ApplicationNo', 'like', "%{$search}%");
+                  ->orWhere('temp.ApplicationNo', 'like', "%{$search}%")
+                  ->orWhere('temp.AssetName', 'like', "%{$search}%");
             });
         }
 

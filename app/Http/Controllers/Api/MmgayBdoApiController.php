@@ -801,7 +801,7 @@ class MmgayBdoApiController extends Controller
                 'application' => $application
             ]);
 
-        } else {
+        } elseif ($currentStatus === 'Site Verified') {
             // Stage 2: Signed report upload & BDO Official Document (PDF only)
             $request->validate([
                 'site_engineer_file' => 'required|file|mimes:pdf|max:500',
@@ -874,6 +874,11 @@ class MmgayBdoApiController extends Controller
                 'message' => 'Application verified and approved successfully.',
                 'application' => $application
             ]);
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => 'Stage 2 verification is only allowed after Site Coordinates are verified (Current status: ' . $currentStatus . ').',
+            ], 422);
         }
     }
 
@@ -1086,6 +1091,7 @@ class MmgayBdoApiController extends Controller
         }
 
         $selectedVillageName = '';
+        $villageRecord = null;
         $siteDev = null;
         $logs = [];
 
@@ -1385,9 +1391,9 @@ class MmgayBdoApiController extends Controller
 
             $query = DB::table('ownermaster as o')
                 ->leftJoin('flatmaster as f', 'o.FlatId', '=', 'f.FlatId')
-                ->leftJoin('districtmaster as d', 'f.DistrictId', '=', 'd.DistrictId')
-                ->leftJoin('blockmaster as b', 'f.BlockId', '=', 'b.BlockId')
-                ->leftJoin('villagemaster as v', 'f.VillageId', '=', 'v.VillageId')
+                ->leftJoin('districtmaster as d', 'o.DistrictId', '=', 'd.DistrictId')
+                ->leftJoin('blockmaster as b', 'o.BlockId', '=', 'b.BlockId')
+                ->leftJoin('villagemaster as v', 'o.VillageId', '=', 'v.VillageId')
                 ->where('o.IsApproved', 1)
                 ->where('o.IsPaid', 1)
                 ->whereExists(function ($query) {

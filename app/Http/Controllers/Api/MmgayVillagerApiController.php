@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\MmgayPossessionApplication;
 use App\Models\MmgayPossessionStatusLog;
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\Schema;
 class MmgayVillagerApiController extends Controller
 {
     /**
-     * Show MMGAV Villager dashboard details.
+     * Show MMGAV Villager dashboard details (parity with MMGAYCitizenController::dashboard).
      */
     public function dashboard(Request $request)
     {
@@ -28,12 +29,18 @@ class MmgayVillagerApiController extends Controller
                 ->leftJoin('villagemaster', 'ownermaster.VillageId', '=', 'villagemaster.VillageId')
                 ->leftJoin('districtmaster', 'ownermaster.DistrictId', '=', 'districtmaster.DistrictId')
                 ->leftJoin('flatmaster', 'ownermaster.FlatId', '=', 'flatmaster.FlatId')
+                ->leftJoin('blockmaster as fb', 'flatmaster.BlockId', '=', 'fb.BlockId')
+                ->leftJoin('villagemaster as fv', 'flatmaster.VillageId', '=', 'fv.VillageId')
+                ->leftJoin('districtmaster as fd', 'flatmaster.DistrictId', '=', 'fd.DistrictId')
                 ->select(
                     'ownermaster.*',
                     'blockmaster.BlockName',
                     'villagemaster.VillageName',
                     'districtmaster.DistrictName',
-                    'flatmaster.FlatNo'
+                    'flatmaster.FlatNo',
+                    'fb.BlockName as AllottedBlockName',
+                    'fv.VillageName as AllottedVillageName',
+                    'fd.DistrictName as AllottedDistrictName'
                 )
                 ->where('ownermaster.MobileNo', $user->mobile)
                 ->first();
@@ -47,6 +54,16 @@ class MmgayVillagerApiController extends Controller
                 ->first();
 
             if ($possessionApplication) {
+                $possessionApplication->plot_image_url = $possessionApplication->plot_image
+                    ? asset('storage/' . ltrim($possessionApplication->plot_image, '/'))
+                    : null;
+                $possessionApplication->site_engineer_file_url = $possessionApplication->site_engineer_file
+                    ? asset('storage/' . ltrim($possessionApplication->site_engineer_file, '/'))
+                    : null;
+                $possessionApplication->possession_certificate_url = $possessionApplication->possession_certificate
+                    ? asset('storage/' . ltrim($possessionApplication->possession_certificate, '/'))
+                    : null;
+
                 $logs = DB::table('mmgay_possession_status_logs')
                     ->where('application_id', $possessionApplication->id)
                     ->orderBy('created_at', 'desc')
@@ -62,10 +79,15 @@ class MmgayVillagerApiController extends Controller
                 'mobile' => $user->mobile,
                 'email' => $user->email,
                 'role' => $user->role,
+                'scheme' => $user->scheme,
+                'district_id' => $user->district_id,
+                'district_name' => $user->district_name,
+                'block_id' => $user->block_id,
+                'block_name' => $user->block_name,
             ],
             'owner_info' => $ownerInfo,
             'possession_application' => $possessionApplication,
-            'logs' => $logs
+            'logs' => $logs,
         ]);
     }
 
@@ -86,7 +108,7 @@ class MmgayVillagerApiController extends Controller
         }
 
         $owner = DB::table('ownermaster')->where('OwnerId', $application->owner_id)->first();
-        if (!$owner || !\App\Models\MmgayPossessionApplication::isWhitelistedForPossession($owner->RegistrationNo)) {
+        if (!$owner || !MmgayPossessionApplication::isWhitelistedForPossession($owner->RegistrationNo)) {
             return response()->json(['success' => false, 'message' => 'Physical Possession is only available for verified HFA land registration entries.'], 400);
         }
 
@@ -98,12 +120,12 @@ class MmgayVillagerApiController extends Controller
             'success' => true,
             'application' => $application,
             'owner' => $owner,
-            'logs' => $logs
+            'logs' => $logs,
         ]);
     }
 
     /**
-     * Save Citizen slot selection.
+     * Save Citizen slot selection (validates slot against offered slots & handles bad date input).
      */
     public function submitPossession(Request $request)
     {
@@ -119,17 +141,45 @@ class MmgayVillagerApiController extends Controller
         }
 
         $owner = DB::table('ownermaster')->where('OwnerId', $application->owner_id)->first();
-        if (!$owner || !\App\Models\MmgayPossessionApplication::isWhitelistedForPossession($owner->RegistrationNo)) {
+        if (!$owner || !MmgayPossessionApplication::isWhitelistedForPossession($owner->RegistrationNo)) {
             return response()->json(['success' => false, 'message' => 'Physical Possession is only available for verified HFA land registration entries.'], 400);
         }
 
         $request->validate([
             'selected_slot' => 'required|string',
+        ], [
+            'selected_slot.required' => 'Please select the scheduled meeting slot.',
         ]);
 
         $oldStatus = $application->physical_possession_status;
-        $selectedSlot = $request->input('selected_slot');
-        $dateTime = Carbon::parse($selectedSlot);
+        $selectedSlot = trim((string) $request->input('selected_slot'));
+
+        $offeredSlots = array_values(array_filter([
+            $application->visit_slot_1,
+            $application->visit_slot_2,
+            $application->visit_slot_3,
+        ]));
+        if (!empty($offeredSlots)) {
+            $normalizedSelected = preg_replace('/\s+/', ' ', $selectedSlot);
+            $matchedOffered = collect($offeredSlots)->contains(function ($slot) use ($normalizedSelected) {
+                return preg_replace('/\s+/', ' ', trim((string) $slot)) === $normalizedSelected;
+            });
+            if (!$matchedOffered) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid slot selected. Please choose one of the scheduled visit slots.',
+                ], 422);
+            }
+        }
+
+        try {
+            $dateTime = Carbon::parse($selectedSlot);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid slot date/time format. Please select a valid scheduled slot.',
+            ], 422);
+        }
 
         $application->update([
             'meeting_slot' => $selectedSlot,
@@ -151,12 +201,12 @@ class MmgayVillagerApiController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'You have successfully selected the visit slot: ' . $dateTime->format('d M Y - h:i A') . ' and submitted your request.',
-            'application' => $application
+            'application' => $application,
         ]);
     }
 
     /**
-     * Download Citizen appointment slip.
+     * Download Citizen appointment slip (allotted flat location join + formatted location text matching Web).
      */
     public function downloadSlip(Request $request)
     {
@@ -171,15 +221,7 @@ class MmgayVillagerApiController extends Controller
             return response()->json(['success' => false, 'message' => 'No active possession application found.'], 404);
         }
 
-        $owner = DB::table('ownermaster as o')
-            ->leftJoin('blockmaster as b', 'o.BlockId', '=', 'b.BlockId')
-            ->leftJoin('villagemaster as v', 'o.VillageId', '=', 'v.VillageId')
-            ->leftJoin('districtmaster as d', 'o.DistrictId', '=', 'd.DistrictId')
-            ->leftJoin('flatmaster as f', 'o.FlatId', '=', 'f.FlatId')
-            ->where('o.OwnerId', $application->owner_id)
-            ->select('o.*', 'b.BlockName', 'v.VillageName', 'd.DistrictName', 'f.FlatNo')
-            ->first();
-
+        $owner = $this->resolveFormattedAllottedOwner($application->owner_id);
         if (!$owner) {
             return response()->json(['success' => false, 'message' => 'Owner details not found.'], 404);
         }
@@ -192,6 +234,107 @@ class MmgayVillagerApiController extends Controller
         $pdf = Pdf::loadView('mmgay.citizen.pdf.appointment-slip', $pdfData)->setPaper('a4');
         $safeAppNo = str_replace(['/', '\\'], '-', $application->application_number);
 
-        return $pdf->download('Possession-Slip-MMGAY-'.$safeAppNo.'.pdf');
+        return $pdf->download('Possession-Slip-MMGAY-' . $safeAppNo . '.pdf');
+    }
+
+    /**
+     * Download Prefilled Possession Report / Certificate PDF (parity with Web villager route).
+     */
+    public function downloadCertificate(Request $request, $secureId)
+    {
+        $user = Auth::user();
+
+        $application = MmgayPossessionApplication::where('secure_id', $secureId)->first();
+        if (!$application) {
+            return response()->json(['success' => false, 'message' => 'Application not found.'], 404);
+        }
+
+        if ((int) $application->user_id !== (int) $user->id) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized access.'], 403);
+        }
+
+        $owner = $this->resolveFormattedAllottedOwner($application->owner_id);
+        if (!$owner) {
+            return response()->json(['success' => false, 'message' => 'Owner details not found.'], 404);
+        }
+
+        $bdoName = '—';
+        if ($application->verified_by) {
+            $verifyingUser = User::find($application->verified_by);
+            if ($verifyingUser) {
+                $bdoName = $verifyingUser->name;
+            }
+        }
+
+        $pdfData = [
+            'application' => $application,
+            'owner' => $owner,
+            'bdoName' => $bdoName,
+            'verified_at' => $application->verified_at ? $application->verified_at->format('d M Y, h:i A') : '—',
+        ];
+
+        $pdf = Pdf::loadView('mmgay.bdo.pdf.prefilled-form', $pdfData)->setPaper('a4');
+        $safeAppNo = str_replace(['/', '\\'], '-', $application->application_number);
+
+        return $pdf->download('Possession-Report-MMGAY-' . $safeAppNo . '.pdf');
+    }
+
+    /**
+     * Download blank Final MMGAY Possession Letter Template PDF (parity with Web villager route).
+     */
+    public function downloadLetterTemplate(Request $request)
+    {
+        $filePath = public_path('docs/MMGAY-letter.pdf');
+        if (!file_exists($filePath)) {
+            $filePath = public_path('MMGAY-letter.pdf');
+        }
+        if (!file_exists($filePath)) {
+            return response()->json(['success' => false, 'message' => 'MMGAY Possession Letter template not found.'], 404);
+        }
+
+        if ($request->input('format') === 'json') {
+            $publicPath = file_exists(public_path('docs/MMGAY-letter.pdf'))
+                ? asset('docs/MMGAY-letter.pdf')
+                : asset('MMGAY-letter.pdf');
+            return response()->json([
+                'success' => true,
+                'file_url' => $publicPath,
+                'file_name' => 'MMGAY-letter.pdf',
+            ]);
+        }
+
+        return response()->download($filePath, 'MMGAY-letter.pdf');
+    }
+
+    /**
+     * Fetch owner with allotted flat Block/Village/District joins and standard prefixes.
+     */
+    private function resolveFormattedAllottedOwner($ownerId)
+    {
+        $owner = DB::table('ownermaster as o')
+            ->leftJoin('flatmaster as f', 'o.FlatId', '=', 'f.FlatId')
+            ->leftJoin('blockmaster as b', 'f.BlockId', '=', 'b.BlockId')
+            ->leftJoin('villagemaster as v', 'f.VillageId', '=', 'v.VillageId')
+            ->leftJoin('districtmaster as d', 'f.DistrictId', '=', 'd.DistrictId')
+            ->where('o.OwnerId', $ownerId)
+            ->select('o.*', 'b.BlockName', 'v.VillageName', 'd.DistrictName', 'f.FlatNo')
+            ->first();
+
+        if (!$owner) {
+            return null;
+        }
+
+        $owner->BlockName = 'Property Allotted Block: ' . ($owner->BlockName ?? '—');
+        $owner->VillageName = 'Property Allotted Village: ' . ($owner->VillageName ?? '—');
+        $owner->DistrictName = 'Property Allotted District: ' . ($owner->DistrictName ?? '—');
+
+        if (isset($owner->FlatNo)) {
+            $owner->FlatNo = 'Property Allotted Flat No: ' . $owner->FlatNo;
+        }
+        if (isset($owner->OwnerAddress)) {
+            $owner->OwnerAddress = 'Applicant Address: ' . $owner->OwnerAddress;
+        }
+
+        return $owner;
     }
 }

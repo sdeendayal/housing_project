@@ -18,12 +18,12 @@ Route::prefix('mmgay')->group(function () {
     Route::post('/bdo/login', [MmgayBdoAuthApiController::class, 'login']);
 
     // Villager login (OTP base)
-    Route::post('/villager/login/send-otp', [MmgayVillagerAuthApiController::class, 'sendOtp']);
+    Route::post('/villager/login/send-otp', [MmgayVillagerAuthApiController::class, 'sendOtp'])->middleware('throttle:5,1');
     Route::post('/villager/login/verify', [MmgayVillagerAuthApiController::class, 'verifyOtp']);
-    Route::post('/villager/login/resend-otp', [MmgayVillagerAuthApiController::class, 'resendOtp']);
+    Route::post('/villager/login/resend-otp', [MmgayVillagerAuthApiController::class, 'resendOtp'])->middleware('throttle:5,1');
 
     // BDO Authenticated APIs
-    Route::middleware(['auth:sanctum', 'role:mmgav_bdeo'])->prefix('bdo')->group(function () {
+    Route::middleware(['auth:sanctum', 'mmgay', 'role:mmgav_bdeo'])->prefix('bdo')->group(function () {
         Route::post('/logout', [MmgayBdoAuthApiController::class, 'logout']);
         Route::get('/dashboard', [MmgayBdoApiController::class, 'dashboard']);
         Route::get('/eligibility-list', [MmgayBdoApiController::class, 'eligibilityList']);
@@ -40,15 +40,18 @@ Route::prefix('mmgay')->group(function () {
         Route::get('/phase-report', [MmgayBdoApiController::class, 'phaseReport']);
         Route::get('/category-beneficiaries', [MmgayBdoApiController::class, 'categoryBeneficiaries']);
         Route::get('/category-beneficiaries/summary', [MmgayBdoApiController::class, 'categoryBeneficiariesSummary']);
+        Route::get('/category-beneficiaries/villages', [MmgayBdoApiController::class, 'categoryBeneficiariesVillages']);
     });
 
     // Villager Authenticated APIs
-    Route::middleware(['auth:sanctum', 'role:villager'])->prefix('villager')->group(function () {
+    Route::middleware(['auth:sanctum', 'mmgay', 'role:villager'])->prefix('villager')->group(function () {
         Route::post('/logout', [MmgayVillagerAuthApiController::class, 'logout']);
         Route::get('/dashboard', [MmgayVillagerApiController::class, 'dashboard']);
         Route::get('/submit-possession', [MmgayVillagerApiController::class, 'submitPossessionForm']);
         Route::post('/submit-possession', [MmgayVillagerApiController::class, 'submitPossession']);
         Route::get('/download-slip', [MmgayVillagerApiController::class, 'downloadSlip']);
+        Route::get('/download-certificate/{secure_id}', [MmgayVillagerApiController::class, 'downloadCertificate']);
+        Route::get('/download-letter', [MmgayVillagerApiController::class, 'downloadLetterTemplate']);
     });
 });
 
@@ -62,7 +65,7 @@ Route::prefix('possession')->group(function () {
     Route::post('/bdo/login', [MmgayBdoAuthApiController::class, 'login']);
 
     // BDO Authenticated APIs fallback (Support for /api/possession/bdo/...)
-    Route::middleware(['auth:sanctum', 'role:mmgav_bdeo'])->prefix('bdo')->group(function () {
+    Route::middleware(['auth:sanctum', 'mmgay', 'role:mmgav_bdeo'])->prefix('bdo')->group(function () {
         Route::post('/logout', [MmgayBdoAuthApiController::class, 'logout']);
         Route::get('/dashboard', [MmgayBdoApiController::class, 'dashboard']);
         Route::get('/eligibility-list', [MmgayBdoApiController::class, 'eligibilityList']);
@@ -79,12 +82,13 @@ Route::prefix('possession')->group(function () {
         Route::get('/phase-report', [MmgayBdoApiController::class, 'phaseReport']);
         Route::get('/category-beneficiaries', [MmgayBdoApiController::class, 'categoryBeneficiaries']);
         Route::get('/category-beneficiaries/summary', [MmgayBdoApiController::class, 'categoryBeneficiariesSummary']);
+        Route::get('/category-beneficiaries/villages', [MmgayBdoApiController::class, 'categoryBeneficiariesVillages']);
     });
 
     // Department officer OTP Login (public)
-    Route::post('/department/login/send-otp', [PpOfficerAuthApiController::class, 'sendOtp']);
+    Route::post('/department/login/send-otp', [PpOfficerAuthApiController::class, 'sendOtp'])->middleware('throttle:5,1');
     Route::post('/department/login/verify', [PpOfficerAuthApiController::class, 'verifyOtp']);
-    Route::post('/department/login/resend-otp', [PpOfficerAuthApiController::class, 'resendOtp']);
+    Route::post('/department/login/resend-otp', [PpOfficerAuthApiController::class, 'resendOtp'])->middleware('throttle:5,1');
     
     // Authenticated Department Officer APIs
     Route::middleware(['auth:sanctum', 'role:district_officer,department'])->prefix('officer')->group(function () {

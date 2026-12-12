@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\OtpVerificationService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -18,14 +17,23 @@ class PpOfficerAuthApiController extends Controller
     ) {}
 
     /**
+     * Normalize mobile to last 10 digits (matching SendOtpRequest/VerifyOtpRequest).
+     */
+    private function normalizeMobile(mixed $value): string
+    {
+        $digits = preg_replace('/\D+/', '', (string) ($value ?? ''));
+
+        return strlen($digits) > 10 ? substr($digits, -10) : $digits;
+    }
+
+    /**
      * Generate a new captcha for stateless API consumers.
      */
     public function refreshCaptcha()
     {
         $captcha = rand(1000, 9999);
         $key = Str::uuid()->toString();
-        
-        // Store in cache for 5 minutes
+
         Cache::put('captcha_' . $key, $captcha, 300);
 
         return response()->json([
@@ -40,33 +48,20 @@ class PpOfficerAuthApiController extends Controller
      */
     public function sendOtp(Request $request)
     {
+        $request->merge(['mobile' => $this->normalizeMobile($request->input('mobile'))]);
+
         $request->validate([
-            'mobile' => 'required|string',
+            'mobile' => ['required', 'digits:10', 'regex:/^[6-9]\d{9}$/'],
+        ], [
+            'mobile.digits' => 'Please enter a valid 10-digit mobile number.',
+            'mobile.regex' => 'Please enter a valid 10-digit Indian mobile number.',
         ]);
 
-        /*
-        // Captcha Verification
-        $captcha = $request->input('captcha');
-        $captchaKey = $request->input('captcha_key');
-
-        if ($captchaKey) {
-            $cachedCaptcha = Cache::get('captcha_' . $captchaKey);
-            if (!$cachedCaptcha || $cachedCaptcha != $captcha) {
-                return response()->json(['success' => false, 'message' => 'Invalid captcha. Please try again.'], 422);
-            }
-            Cache::forget('captcha_' . $captchaKey);
-        } else {
-            if ($captcha != session('captcha')) {
-                return response()->json(['success' => false, 'message' => 'Invalid captcha. Please try again.'], 422);
-            }
-        }
-        */
-
-        $config = config("otp-login.contexts.department");
-        $mobile = $request->mobile;
+        $config = config('otp-login.contexts.department');
+        $mobile = $request->input('mobile');
         $user = User::where('mobile', $mobile)->first();
 
-        if (! $user) {
+        if (! $user || ! $user->roleType || ! $user->roleType->role_id) {
             return response()->json(['success' => false, 'message' => $config['not_registered_message']], 404);
         }
 
@@ -96,7 +91,7 @@ class PpOfficerAuthApiController extends Controller
         return response()->json([
             'success' => true,
             'message' => $result['message'],
-            'resend_after' => $result['resend_after'] ?? 60
+            'resend_after' => $result['resend_after'] ?? 60,
         ]);
     }
 
@@ -105,18 +100,23 @@ class PpOfficerAuthApiController extends Controller
      */
     public function verifyOtp(Request $request)
     {
-        $request->validate([
-            'mobile' => 'required|string',
-            'otp' => 'required|string',
+        $request->merge([
+            'mobile' => $this->normalizeMobile($request->input('mobile')),
+            'otp' => preg_replace('/\D+/', '', (string) $request->input('otp', '')),
         ]);
 
-        $config = config("otp-login.contexts.department");
+        $request->validate([
+            'mobile' => ['required', 'digits:10', 'regex:/^[6-9]\d{9}$/'],
+            'otp' => ['required', 'digits:6'],
+        ]);
+
+        $config = config('otp-login.contexts.department');
         $mobile = $request->input('mobile');
         $otp = $request->input('otp');
 
         $user = User::where('mobile', $mobile)->first();
 
-        if (! $user) {
+        if (! $user || ! $user->roleType || ! $user->roleType->role_id) {
             return response()->json(['success' => false, 'message' => $config['not_registered_message']], 404);
         }
 
@@ -136,7 +136,6 @@ class PpOfficerAuthApiController extends Controller
             return response()->json(['success' => false, 'message' => $result['message']], 400);
         }
 
-        // Generate Sanctum Bearer Token
         $token = $user->createToken('officer_api_token')->plainTextToken;
 
         Log::info("{$config['log_label']} logged in via API OTP", [
@@ -157,7 +156,7 @@ class PpOfficerAuthApiController extends Controller
                 'role' => $user->roleSlug(),
                 'district_id' => $user->district_id,
                 'district_name' => $user->district_name,
-            ]
+            ],
         ]);
     }
 
@@ -166,16 +165,18 @@ class PpOfficerAuthApiController extends Controller
      */
     public function resendOtp(Request $request)
     {
+        $request->merge(['mobile' => $this->normalizeMobile($request->input('mobile'))]);
+
         $request->validate([
-            'mobile' => 'required|string',
+            'mobile' => ['required', 'digits:10', 'regex:/^[6-9]\d{9}$/'],
         ]);
 
-        $config = config("otp-login.contexts.department");
+        $config = config('otp-login.contexts.department');
         $mobile = $request->input('mobile');
 
         $user = User::where('mobile', $mobile)->first();
 
-        if (! $user) {
+        if (! $user || ! $user->roleType || ! $user->roleType->role_id) {
             return response()->json(['success' => false, 'message' => $config['not_registered_message']], 404);
         }
 
@@ -202,7 +203,8 @@ class PpOfficerAuthApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'A new OTP has been sent to your mobile number.'
+            'message' => 'A new OTP has been sent to your mobile number.',
+            'resend_after' => $result['resend_after'] ?? 60,
         ]);
     }
 
@@ -215,7 +217,7 @@ class PpOfficerAuthApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Logged out successfully.'
+            'message' => 'Logged out successfully.',
         ]);
     }
 }

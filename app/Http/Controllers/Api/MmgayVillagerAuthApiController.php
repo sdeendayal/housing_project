@@ -6,11 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\OtpVerificationService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 
 class MmgayVillagerAuthApiController extends Controller
 {
@@ -19,57 +16,67 @@ class MmgayVillagerAuthApiController extends Controller
     ) {}
 
     /**
-     * Send OTP to MMGAV Villager.
+     * Normalize mobile to last 10 digits (matching SendOtpRequest/VerifyOtpRequest).
      */
-    public function sendOtp(Request $request)
+    private function normalizeMobile(mixed $value): string
     {
-        $request->validate([
-            'mobile' => 'required|string',
-            'captcha' => 'required|string',
-            'captcha_key' => 'nullable|string',
-        ]);
+        $digits = preg_replace('/\D+/', '', (string) ($value ?? ''));
 
-        // Captcha Verification
-        $captcha = $request->input('captcha');
-        $captchaKey = $request->input('captcha_key');
+        return strlen($digits) > 10 ? substr($digits, -10) : $digits;
+    }
 
-        if ($captchaKey) {
-            $cachedCaptcha = Cache::get('bdo_captcha_' . $captchaKey);
-            if (!$cachedCaptcha || $cachedCaptcha != $captcha) {
-                return response()->json(['success' => false, 'message' => 'Invalid captcha. Please try again.'], 422);
-            }
-            Cache::forget('bdo_captcha_' . $captchaKey);
-        } else {
-            if ($captcha != session('bdo_captcha')) {
-                return response()->json(['success' => false, 'message' => 'Invalid captcha. Please try again.'], 422);
-            }
-        }
-
-        $config = config("otp-login.contexts.mmgav_villager");
-        $mobile = $request->mobile;
+    /**
+     * Validate villager user, roleType, scheme, and flat allotment consistently across sendOtp/verifyOtp/resendOtp.
+     */
+    private function resolveAuthorizedVillager(string $mobile, array $config): array
+    {
         $user = User::where('mobile', $mobile)->first();
 
-        if (! $user) {
-            return response()->json(['success' => false, 'message' => $config['not_registered_message']], 404);
+        if (! $user || ! $user->roleType || ! $user->roleType->role_id) {
+            return [null, response()->json(['success' => false, 'message' => $config['not_registered_message']], 404)];
         }
 
         if (isset($config['scheme']) && $user->scheme !== $config['scheme']) {
-            return response()->json(['success' => false, 'message' => $config['not_registered_message']], 404);
+            return [null, response()->json(['success' => false, 'message' => $config['not_registered_message']], 404)];
         }
 
         if ($user->roleSlug() !== 'villager') {
-            return response()->json(['success' => false, 'message' => $config['not_registered_message']], 404);
+            return [null, response()->json(['success' => false, 'message' => $config['not_registered_message']], 404)];
         }
 
-        // Additional physical possession villager check (must have ownermaster and flatMaster entry)
         $owner = DB::table('ownermaster')->where('MobileNo', $mobile)->first();
         if (! $owner) {
-            return response()->json(['success' => false, 'message' => 'You have not been allotted a flat yet.'], 400);
+            return [null, response()->json(['success' => false, 'message' => 'You have not been allotted a flat yet.'], 400)];
         }
 
         $flatExists = DB::table('flatmaster')->where('FlatId', $owner->FlatId)->exists();
         if (! $flatExists) {
-            return response()->json(['success' => false, 'message' => 'You have not been allotted a flat yet.'], 400);
+            return [null, response()->json(['success' => false, 'message' => 'You have not been allotted a flat yet.'], 400)];
+        }
+
+        return [$user, null];
+    }
+
+    /**
+     * Send OTP to MMGAV Villager.
+     */
+    public function sendOtp(Request $request)
+    {
+        $request->merge(['mobile' => $this->normalizeMobile($request->input('mobile'))]);
+
+        $request->validate([
+            'mobile' => ['required', 'digits:10', 'regex:/^[6-9]\d{9}$/'],
+        ], [
+            'mobile.digits' => 'Please enter a valid 10-digit mobile number.',
+            'mobile.regex' => 'Please enter a valid 10-digit Indian mobile number.',
+        ]);
+
+        $config = config('otp-login.contexts.mmgav_villager');
+        $mobile = $request->input('mobile');
+
+        [$user, $errorResponse] = $this->resolveAuthorizedVillager($mobile, $config);
+        if ($errorResponse) {
+            return $errorResponse;
         }
 
         $purpose = $config['otp_purpose'];
@@ -93,7 +100,7 @@ class MmgayVillagerAuthApiController extends Controller
         return response()->json([
             'success' => true,
             'message' => $result['message'],
-            'resend_after' => $result['resend_after'] ?? 60
+            'resend_after' => $result['resend_after'] ?? 60,
         ]);
     }
 
@@ -102,27 +109,23 @@ class MmgayVillagerAuthApiController extends Controller
      */
     public function verifyOtp(Request $request)
     {
-        $request->validate([
-            'mobile' => 'required|string',
-            'otp' => 'required|string',
+        $request->merge([
+            'mobile' => $this->normalizeMobile($request->input('mobile')),
+            'otp' => preg_replace('/\D+/', '', (string) $request->input('otp', '')),
         ]);
 
-        $config = config("otp-login.contexts.mmgav_villager");
+        $request->validate([
+            'mobile' => ['required', 'digits:10', 'regex:/^[6-9]\d{9}$/'],
+            'otp' => ['required', 'digits:6'],
+        ]);
+
+        $config = config('otp-login.contexts.mmgav_villager');
         $mobile = $request->input('mobile');
         $otp = $request->input('otp');
 
-        $user = User::where('mobile', $mobile)->first();
-
-        if (! $user) {
-            return response()->json(['success' => false, 'message' => $config['not_registered_message']], 404);
-        }
-
-        if (isset($config['scheme']) && $user->scheme !== $config['scheme']) {
-            return response()->json(['success' => false, 'message' => $config['not_registered_message']], 404);
-        }
-
-        if ($user->roleSlug() !== 'villager') {
-            return response()->json(['success' => false, 'message' => $config['not_registered_message']], 404);
+        [$user, $errorResponse] = $this->resolveAuthorizedVillager($mobile, $config);
+        if ($errorResponse) {
+            return $errorResponse;
         }
 
         $purpose = $config['otp_purpose'];
@@ -136,7 +139,6 @@ class MmgayVillagerAuthApiController extends Controller
             return response()->json(['success' => false, 'message' => $result['message']], 400);
         }
 
-        // Generate Sanctum Bearer Token
         $token = $user->createToken('villager_api_token')->plainTextToken;
 
         Log::info("{$config['log_label']} logged in via API OTP", [
@@ -155,11 +157,12 @@ class MmgayVillagerAuthApiController extends Controller
                 'mobile' => $user->mobile,
                 'email' => $user->email,
                 'role' => $user->roleSlug(),
+                'scheme' => $user->scheme,
                 'district_id' => $user->district_id,
                 'district_name' => $user->district_name,
                 'block_id' => $user->block_id,
                 'block_name' => $user->block_name,
-            ]
+            ],
         ]);
     }
 
@@ -168,25 +171,18 @@ class MmgayVillagerAuthApiController extends Controller
      */
     public function resendOtp(Request $request)
     {
+        $request->merge(['mobile' => $this->normalizeMobile($request->input('mobile'))]);
+
         $request->validate([
-            'mobile' => 'required|string',
+            'mobile' => ['required', 'digits:10', 'regex:/^[6-9]\d{9}$/'],
         ]);
 
-        $config = config("otp-login.contexts.mmgav_villager");
+        $config = config('otp-login.contexts.mmgav_villager');
         $mobile = $request->input('mobile');
 
-        $user = User::where('mobile', $mobile)->first();
-
-        if (! $user) {
-            return response()->json(['success' => false, 'message' => $config['not_registered_message']], 404);
-        }
-
-        if (isset($config['scheme']) && $user->scheme !== $config['scheme']) {
-            return response()->json(['success' => false, 'message' => $config['not_registered_message']], 404);
-        }
-
-        if ($user->roleSlug() !== 'villager') {
-            return response()->json(['success' => false, 'message' => $config['not_registered_message']], 404);
+        [$user, $errorResponse] = $this->resolveAuthorizedVillager($mobile, $config);
+        if ($errorResponse) {
+            return $errorResponse;
         }
 
         $purpose = $config['otp_purpose'];
@@ -208,7 +204,8 @@ class MmgayVillagerAuthApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'A new OTP has been sent to your mobile number.'
+            'message' => 'A new OTP has been sent to your mobile number.',
+            'resend_after' => $result['resend_after'] ?? 60,
         ]);
     }
 
@@ -221,7 +218,7 @@ class MmgayVillagerAuthApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Logged out successfully.'
+            'message' => 'Logged out successfully.',
         ]);
     }
 }

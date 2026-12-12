@@ -28,7 +28,7 @@ Route::post('/resend-otp', [StpAuthApiController::class, 'resendOtp'])->middlewa
 Route::post('/login', [StpAuthApiController::class, 'login'])->middleware('throttle:10,1');
 
 // Protected STP APIs (Requires Bearer Token & STP Role)
-Route::middleware(['auth:sanctum', 'role:ews_developer,ews_stp,stp'])->group(function () {
+Route::middleware(['auth:sanctum', 'role:ews_stp,stp'])->group(function () {
     Route::get('/profile', [StpAuthApiController::class, 'profile']);
     Route::post('/logout', [StpAuthApiController::class, 'logout']);
 
