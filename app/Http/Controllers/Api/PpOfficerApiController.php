@@ -462,22 +462,13 @@ class PpOfficerApiController extends Controller
 
         $officer = Auth::user();
 
-        // Check district authorization for all cases, and full eligibility/payment for unscheduled cases
-        if ($officer->district_id && (int) $application->district_id !== (int) $officer->district_id) {
+        // Check district authorization for all cases
+        if ($officer->district_id && $application->district_id && (int) $application->district_id !== (int) $officer->district_id) {
             $officerDistrict = DB::table('districts')->where('DistrictId', $officer->district_id)->value('DistrictName') ?? 'your assigned district';
             return response()->json([
                 'success' => false,
                 'message' => "Unauthorized Access: The applicant belongs to district '" . ($application->district_name ?? 'Unknown') . "', but you are assigned to " . $officerDistrict . " District."
             ], 403);
-        }
-
-        if ($application->physical_possession_status !== 'Visit Scheduled') {
-            if (!$this->validatePossessionEligibility($application, $officer, $errorMessage)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => $errorMessage,
-                ], 422);
-            }
         }
 
         // Fetch comprehensive property and allotment details
@@ -597,6 +588,23 @@ class PpOfficerApiController extends Controller
 
         if ($applicationDirty && $application->exists) {
             $application->save();
+        }
+
+        if ($officer->district_id && (int) $application->district_id !== (int) $officer->district_id) {
+            $officerDistrict = DB::table('districts')->where('DistrictId', $officer->district_id)->value('DistrictName') ?? 'your assigned district';
+            return response()->json([
+                'success' => false,
+                'message' => "Unauthorized Access: The applicant belongs to district '" . ($application->district_name ?? 'Unknown') . "', but you are assigned to " . $officerDistrict . " District."
+            ], 403);
+        }
+
+        if ($application->physical_possession_status !== 'Visit Scheduled') {
+            if (!$this->validatePossessionEligibility($application, $officer, $errorMessage)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $errorMessage,
+                ], 422);
+            }
         }
 
         $initialDeposit = 0.0;
