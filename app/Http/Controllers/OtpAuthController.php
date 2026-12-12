@@ -68,6 +68,10 @@ class OtpAuthController extends Controller
             return back()->withInput()->with('error', $config['not_registered_message']);
         }
 
+        if ($user->isAccountDisabled()) {
+            return back()->withInput()->with('error', 'Your account is inactive. Please contact administrator.');
+        }
+
          
 
         $userRole = $user->roleSlug();
@@ -191,6 +195,10 @@ class OtpAuthController extends Controller
             return redirect()->route($config['login_route'])->with('error', $config['not_registered_message']);
         }
 
+        if ($user->isAccountDisabled()) {
+            return redirect()->route($config['login_route'])->with('error', 'Your account is inactive. Please contact administrator.');
+        }
+
         $userRole = $user->roleSlug();
         if ($context === 'citizen') {
             if ($userRole !== 'citizen') {
@@ -296,6 +304,10 @@ class OtpAuthController extends Controller
 
         if (isset($config['scheme']) && $user->scheme !== $config['scheme']) {
             return redirect()->route($config['login_route'])->with('error', $config['not_registered_message']);
+        }
+
+        if ($user->isAccountDisabled()) {
+            return redirect()->route($config['login_route'])->with('error', 'Your account is inactive. Please contact administrator.');
         }
 
         $userRole = $user->roleSlug();

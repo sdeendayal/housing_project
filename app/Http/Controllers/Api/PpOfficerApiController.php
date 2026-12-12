@@ -462,14 +462,22 @@ class PpOfficerApiController extends Controller
 
         $officer = Auth::user();
 
-        // Check if officer is allowed to view, MMSAY eligible, and payment >= 60k
-        // Check district authorization (matching Web officerVerifySave; avoid blocking already-scheduled cases on monthly escalation)
+        // Check district authorization for all cases, and full eligibility/payment for unscheduled cases
         if ($officer->district_id && (int) $application->district_id !== (int) $officer->district_id) {
             $officerDistrict = DB::table('districts')->where('DistrictId', $officer->district_id)->value('DistrictName') ?? 'your assigned district';
             return response()->json([
                 'success' => false,
                 'message' => "Unauthorized Access: The applicant belongs to district '" . ($application->district_name ?? 'Unknown') . "', but you are assigned to " . $officerDistrict . " District."
             ], 403);
+        }
+
+        if ($application->physical_possession_status !== 'Visit Scheduled') {
+            if (!$this->validatePossessionEligibility($application, $officer, $errorMessage)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $errorMessage,
+                ], 422);
+            }
         }
 
         // Fetch comprehensive property and allotment details
@@ -636,7 +644,7 @@ class PpOfficerApiController extends Controller
         }
 
         $officer = Auth::user();
-        // Check district authorization (matching Web officerVerifySave; avoid blocking already-scheduled cases on monthly escalation)
+        // Check district authorization for all cases, and full eligibility/payment for unscheduled cases
         if ($officer->district_id && (int) $application->district_id !== (int) $officer->district_id) {
             $officerDistrict = DB::table('districts')->where('DistrictId', $officer->district_id)->value('DistrictName') ?? 'your assigned district';
             return response()->json([
@@ -649,6 +657,14 @@ class PpOfficerApiController extends Controller
                 'success' => false,
                 'message' => 'Cannot schedule or update schedule after slot is confirmed by citizen or verified.'
             ], 400);
+        }
+        if ($application->physical_possession_status !== 'Visit Scheduled') {
+            if (!$this->validatePossessionEligibility($application, $officer, $errorMessage)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $errorMessage,
+                ], 422);
+            }
         }
 
         $request->validate([
@@ -1113,6 +1129,7 @@ class PpOfficerApiController extends Controller
             $application->physical_possession_status = 'Eligible for Physical Possession';
             $application->possession_date = null;
             $application->meeting_slot = null;
+            $application->citizen_visit_date = null;
             $application->visit_slot_1 = null;
             $application->visit_slot_2 = null;
             $application->visit_slot_3 = null;
@@ -1228,7 +1245,7 @@ class PpOfficerApiController extends Controller
                 'application' => $application,
             ]);
 
-        } else {
+        } elseif (in_array($currentStatus, ['Slot Selected', 'Physical Possession Submitted'], true)) {
             // Step 1: Site Verification
             $request->validate([
                 'latitude' => 'required|string',
@@ -1280,6 +1297,11 @@ class PpOfficerApiController extends Controller
                 'message' => 'Site verification details submitted successfully. Now proceed to Step 2 (E-Possession).',
                 'application' => $application,
             ]);
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => 'Verification step is only allowed when status is Slot Selected, Physical Possession Submitted, or Site Verified (Current status: ' . ($currentStatus ?? 'Unknown') . ').',
+            ], 422);
         }
     }
 

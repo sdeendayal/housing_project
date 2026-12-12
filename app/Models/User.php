@@ -67,6 +67,17 @@ class User extends Authenticatable
         return $this->role;
     }
 
+    /**
+     * Check whether the account has been explicitly deactivated or soft-deleted.
+     */
+    public function isAccountDisabled(): bool
+    {
+        return $this->Is_Active === '0'
+            || $this->Is_Active === 0
+            || $this->Is_Deleted === '1'
+            || $this->Is_Deleted === 1;
+    }
+
     public function dashboardRoute(): string
     {
         $roleSlug = $this->roleSlug();

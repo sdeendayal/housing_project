@@ -130,4 +130,17 @@ class MobileApiParityTest extends TestCase
             ->assertStatus(403)
             ->assertJson(['success' => false]);
     }
+
+    public function test_inactive_pp_officer_is_blocked_from_otp_login(): void
+    {
+        $this->createUserWithRole('district_officer', [
+            'mobile' => '9833333333',
+            'scheme' => 'MMSAY',
+            'Is_Active' => '0',
+        ]);
+
+        $this->postJson('/api/possession/department/login/send-otp', [
+            'mobile' => '9833333333',
+        ])->assertStatus(403)->assertJson(['success' => false]);
+    }
 }

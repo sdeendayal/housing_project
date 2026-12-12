@@ -44,6 +44,10 @@ class MmgayVillagerAuthApiController extends Controller
             return [null, response()->json(['success' => false, 'message' => $config['not_registered_message']], 404)];
         }
 
+        if ($user->isAccountDisabled()) {
+            return [null, response()->json(['success' => false, 'message' => 'Your account is inactive. Please contact administrator.'], 403)];
+        }
+
         $owner = DB::table('ownermaster')->where('MobileNo', $mobile)->first();
         if (! $owner) {
             return [null, response()->json(['success' => false, 'message' => 'You have not been allotted a flat yet.'], 400)];

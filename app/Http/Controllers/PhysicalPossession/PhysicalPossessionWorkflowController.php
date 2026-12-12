@@ -756,6 +756,7 @@ class PhysicalPossessionWorkflowController extends Controller
             $application->physical_possession_status = 'Eligible for Physical Possession';
             $application->possession_date = null;
             $application->meeting_slot = null;
+            $application->citizen_visit_date = null;
             $application->visit_slot_1 = null;
             $application->visit_slot_2 = null;
             $application->visit_slot_3 = null;
@@ -843,7 +844,7 @@ class PhysicalPossessionWorkflowController extends Controller
                 return redirect()->route('pp.officer.caste-eligibility')->with('success', 'Physical Possession application has been successfully verified and approved.');
             }
             return redirect()->route('pp.officer.possession-applications')->with('success', 'Physical Possession application has been successfully verified and approved.');
-        } else {
+        } elseif (in_array($currentStatus, ['Slot Selected', 'Physical Possession Submitted'], true)) {
             // Step 1 validation
             $request->validate([
                 'remarks' => 'required|string|max:1000',
@@ -900,6 +901,8 @@ class PhysicalPossessionWorkflowController extends Controller
                 $redirectUrl .= '?from=caste';
             }
             return redirect($redirectUrl)->with('success', 'Site verification submitted successfully. Now proceed to E-Possession step.');
+        } else {
+            return redirect()->back()->with('error', 'Verification is only allowed after the citizen selects a visit slot or during E-Possession.');
         }
     }
 

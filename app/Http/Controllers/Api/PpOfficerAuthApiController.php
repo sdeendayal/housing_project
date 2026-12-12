@@ -69,6 +69,10 @@ class PpOfficerAuthApiController extends Controller
             return response()->json(['success' => false, 'message' => $config['not_registered_message']], 404);
         }
 
+        if ($user->isAccountDisabled()) {
+            return response()->json(['success' => false, 'message' => 'Your account is inactive. Please contact administrator.'], 403);
+        }
+
         $purpose = $config['otp_purpose'];
 
         try {
@@ -122,6 +126,10 @@ class PpOfficerAuthApiController extends Controller
 
         if (in_array($user->roleSlug(), ['citizen', 'villager', 'mmgav_bdeo'], true)) {
             return response()->json(['success' => false, 'message' => $config['not_registered_message']], 404);
+        }
+
+        if ($user->isAccountDisabled()) {
+            return response()->json(['success' => false, 'message' => 'Your account is inactive. Please contact administrator.'], 403);
         }
 
         $purpose = $config['otp_purpose'];
@@ -182,6 +190,10 @@ class PpOfficerAuthApiController extends Controller
 
         if (in_array($user->roleSlug(), ['citizen', 'villager', 'mmgav_bdeo'], true)) {
             return response()->json(['success' => false, 'message' => $config['not_registered_message']], 404);
+        }
+
+        if ($user->isAccountDisabled()) {
+            return response()->json(['success' => false, 'message' => 'Your account is inactive. Please contact administrator.'], 403);
         }
 
         $purpose = $config['otp_purpose'];

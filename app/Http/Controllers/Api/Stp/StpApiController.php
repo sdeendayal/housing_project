@@ -324,11 +324,12 @@ class StpApiController extends Controller
     {
         $request->validate([
             'project_id' => 'required|exists:ews_projects,id',
-            'name' => 'required|string|max:255',
+            'name' => 'required_without:block_name|nullable|string|max:255',
+            'block_name' => 'required_without:name|nullable|string|max:255',
         ]);
 
         $projectId = (int)$request->project_id;
-        $cleanName = trim($request->name);
+        $cleanName = trim((string) ($request->input('name') ?: $request->input('block_name')));
 
         $exists = EwsBlock::where('project_id', $projectId)
             ->whereRaw('LOWER(name) = ?', [strtolower($cleanName)])
@@ -462,8 +463,16 @@ class StpApiController extends Controller
     {
         $user = $request->user();
         $zoneData = $this->resolveStpZone($user);
+        $zoneDistrictIds = array_map('intval', array_column($zoneData['districts'], 'id'));
         $districtId = $request->query('district_id') ?: $request->query('dist_id');
         $projectId = $request->query('project_id');
+
+        if ($districtId && !empty($zoneDistrictIds) && !in_array((int) $districtId, $zoneDistrictIds, true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized: This district does not belong to your assigned zone.',
+            ], 403);
+        }
 
         $abbrs = $this->getFilterProjectAbbrs($zoneData['districts'], $districtId, $projectId);
 
@@ -527,8 +536,16 @@ class StpApiController extends Controller
     {
         $user = $request->user();
         $zoneData = $this->resolveStpZone($user);
+        $zoneDistrictIds = array_map('intval', array_column($zoneData['districts'], 'id'));
         $districtId = $request->query('district_id') ?: $request->query('dist_id');
         $projectId = $projectId ?: $request->query('project_id');
+
+        if ($districtId && !empty($zoneDistrictIds) && !in_array((int) $districtId, $zoneDistrictIds, true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized: This district does not belong to your assigned zone.',
+            ], 403);
+        }
 
         $abbrs = $this->getFilterProjectAbbrs($zoneData['districts'], $districtId, $projectId);
 
@@ -621,7 +638,7 @@ class StpApiController extends Controller
         }
 
         // Search query (application number, name, flat number, mobile, secure_id)
-        $search = trim($request->query('search', ''));
+        $search = trim((string) ($request->query('search') ?: $request->query('search_keyword', '')));
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('application_number', 'LIKE', "%{$search}%")
