@@ -93,9 +93,15 @@
 
                             </div>
 
+<<<<<<< HEAD
                             {{-- <h2 class="text-xl font-bold text-civic-blue">
                                 Housing with Dignity
                             </h2> --}}
+=======
+                            <h2 class="text-xl font-bold text-civic-blue">
+                                <!-- Housing with Dignity -->
+                            </h2>
+>>>>>>> 1dca221c68c08cc8590d480d747deb258e8124eb
 
                         </div>
 
