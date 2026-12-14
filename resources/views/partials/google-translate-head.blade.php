@@ -74,7 +74,7 @@
     #google_translate_element select,
     #google_translate_element .goog-te-combo {
         display: inline-block !important;
-        padding: 3px 8px !important;
+        padding: 3px 26px 3px 10px !important;
         font-size: 12px !important;
         font-weight: 600 !important;
         line-height: 1.4 !important;
@@ -87,6 +87,7 @@
         cursor: pointer !important;
         outline: none !important;
         height: 28px !important;
+        min-width: 92px !important;
         transition: all 0.15s ease-in-out !important;
         font-family: inherit !important;
     }
@@ -116,16 +117,36 @@
     }
 
     /* 7. Fast bilingual visibility for marked elements without JS wait */
-    html.lang-hi .lang-show-en {
+    html.lang-hi .lang-show-en,
+    html.lang-hi [data-who-lang="en"],
+    html.lang-hi [data-org-lang="en"],
+    html.lang-hi [data-about-language="en"],
+    html.lang-hi [data-vision-lang="en"],
+    html.lang-hi [data-vision-content="en"] {
         display: none !important;
     }
-    html.lang-hi .lang-show-hi {
+    html.lang-hi .lang-show-hi,
+    html.lang-hi [data-who-lang="hi"],
+    html.lang-hi [data-org-lang="hi"],
+    html.lang-hi [data-about-language="hi"],
+    html.lang-hi [data-vision-lang="hi"],
+    html.lang-hi [data-vision-content="hi"] {
         display: inline !important;
     }
-    html.lang-en .lang-show-en {
+    html.lang-en .lang-show-en,
+    html.lang-en [data-who-lang="en"],
+    html.lang-en [data-org-lang="en"],
+    html.lang-en [data-about-language="en"],
+    html.lang-en [data-vision-lang="en"],
+    html.lang-en [data-vision-content="en"] {
         display: inline !important;
     }
-    html.lang-en .lang-show-hi {
+    html.lang-en .lang-show-hi,
+    html.lang-en [data-who-lang="hi"],
+    html.lang-en [data-org-lang="hi"],
+    html.lang-en [data-about-language="hi"],
+    html.lang-en [data-vision-lang="hi"],
+    html.lang-en [data-vision-content="hi"] {
         display: none !important;
     }
 </style>
@@ -217,6 +238,8 @@
             { regex: /Jagadhri/gi, replace: 'जगाधरी' },
 
             // Vision, Help, Org Chart & Who's Who corrections
+            { regex: /गहना\s*आवास/g, replace: 'सम्मानजनक आवास' },
+            { regex: /Housing with Dignity/gi, replace: 'सम्मानजनक आवास' },
             { regex: /हमारा\s+नज़रिया|हमारा\s+नजरिया/g, replace: 'हमारा लक्ष्य' },
             { regex: /(^|[^\u0900-\u097F])मदद([^\u0900-\u097F]|$)/g, replace: '$1सहायता$2' },
             { regex: /नियमावली/g, replace: 'विभागीय संरचना' },
@@ -225,9 +248,22 @@
             { regex: /कौन कौन है/g, replace: 'कौन क्या है' },
             { regex: /Who's Who/gi, replace: 'कौन क्या है' },
 
-            // Director General corrections
+            // Absolute anti-hallucination / Director General corrections
+            { regex: /आख़िर|आखिर/g, replace: 'महानिदेशक' },
+            { regex: /श्री\s+चन्द्र\s+शेखर\s+खरे[,\s]+आई[\.\s]*एस[\.\s]*एस/g, replace: 'श्री चन्द्र शेखर खरे, आई.ए.एस' },
             { regex: /निदेशक[\s\-]+जनरल|डायरेक्टर[\s\-]+जनरल/g, replace: 'महानिदेशक' },
-            { regex: /Director[\s\-]+General/gi, replace: 'महानिदेशक' }
+            { regex: /Director[\s\-]+General/gi, replace: 'महानिदेशक' },
+
+            // Latest News corrections
+            { regex: /ताज़ा\s+खबर|ताजा\s+खबर|ताज़ा\s+ख़बर|ताजा\s+ख़बर/g, replace: 'नवीनतम समाचार' },
+            { regex: /Latest News/gi, replace: 'नवीनतम समाचार' },
+
+            // Physical Possession corrections
+            { regex: /भौतिक\s+स्वामित्व\s+आवेदन\s+पोर्टल|भौतिक\s+कब्जा\s+आवेदन\s+पोर्टल|भौतिक\s+कब्ज़ा\s+आवेदन\s+पोर्टल/g, replace: '1 मरला प्लॉट का कब्ज़ा आवेदन पोर्टल' },
+            { regex: /Physical Possession Application Portal/gi, replace: '1 मरला प्लॉट का कब्ज़ा आवेदन पोर्टल' },
+            { regex: /भौतिक\s+स्वामित्व\s+योजना|भौतिक\s+कब्जा\s+योजना|भौतिक\s+कब्ज़ा\s+योजना/g, replace: '1 मरला प्लॉट का कब्ज़ा योजना' },
+            { regex: /Physical Possession Scheme/gi, replace: '1 मरला प्लॉट का कब्ज़ा योजना' },
+            { regex: /भौतिक\s+स्वामित्व|भौतिक\s+कब्जा|भौतिक\s+कब्ज़ा/g, replace: '1 मरला प्लॉट का कब्ज़ा' }
         ];
 
         var ENGLISH_DEPT_REPLACEMENTS = [
@@ -241,10 +277,15 @@
             { regex: /चरखी दादरी/g, replace: 'Charkhi Dadri' },
             { regex: /जगाधरी/g, replace: 'Jagadhri' },
             { regex: /हमारा लक्ष्य/g, replace: 'Our Vision' },
+            { regex: /सम्मानजनक आवास/g, replace: 'Housing with Dignity' },
             { regex: /सहायता/g, replace: 'Help' },
             { regex: /विभागीय संरचना/g, replace: 'Organisation Chart' },
             { regex: /कौन क्या है/g, replace: "Who's Who" },
-            { regex: /महानिदेशक/g, replace: 'Director General' }
+            { regex: /महानिदेशक/g, replace: 'Director General' },
+            { regex: /नवीनतम समाचार/g, replace: 'Latest News' },
+            { regex: /1 मरला प्लॉट का कब्ज़ा आवेदन पोर्टल/g, replace: 'Physical Possession Application Portal' },
+            { regex: /1 मरला प्लॉट का कब्ज़ा योजना/g, replace: 'Physical Possession Scheme' },
+            { regex: /1 मरला प्लॉट का कब्ज़ा/g, replace: 'Physical Possession' }
         ];
 
         // 2. High-performance targeted protection
@@ -255,6 +296,24 @@
             try {
                 // Check if current mode is Hindi and update root class
                 var isHindi = updateLangClass();
+
+                // 2A-0. Emergency check: under NO CONDITION should 'आख़िर' or 'आखिर' exist in Hindi mode
+                if (isHindi && document.body) {
+                    var bodyHtml = document.body.innerHTML;
+                    if (bodyHtml.indexOf('आख़िर') !== -1 || bodyHtml.indexOf('आखिर') !== -1) {
+                        var badWalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+                        var badNode;
+                        while ((badNode = badWalker.nextNode())) {
+                            if (/आख़िर|आखिर/.test(badNode.nodeValue)) {
+                                badNode.nodeValue = badNode.nodeValue.replace(/आख़िर|आखिर/g, 'महानिदेशक');
+                                if (badNode.parentElement) {
+                                    badNode.parentElement.classList.add('notranslate');
+                                    badNode.parentElement.setAttribute('translate', 'no');
+                                }
+                            }
+                        }
+                    }
+                }
 
                 // 2A. Update 'Home', 'Our Vision', and 'Help' navigation links
                 var homeEls = document.querySelectorAll('.nav-home-text');
@@ -345,8 +404,8 @@
 
                 // 2F. Process text nodes across body for Department of Housing For All, Locations, Nav & Schemes
                 var targetDeptRegex = isHindi
-                    ? /Department of Housing|Housing [Ff]or All|HOUSING FOR ALL|सभी के लिए आवास|सबके लिए आवास|चरकी|जगधरी|Charkhi|Charki|Jagadhri|हमारा\s+नज़रिया|हमारा\s+नजरिया|मदद|नियमावली|संगठन चार्ट|Organisation Chart|कौन कौन है|Who's Who|Director[\s\-]+General|निदेशक[\s\-]+जनरल|डायरेक्टर[\s\-]+जनरल/i
-                    : /हाउसिंग फॉर ऑल|चरखी दादरी|जगाधरी|हमारा लक्ष्य|सहायता|विभागीय संरचना|कौन क्या है|महानिदेशक/;
+                    ? /Department of Housing|Housing [Ff]or All|HOUSING FOR ALL|सभी के लिए आवास|सबके लिए आवास|चरकी|जगधरी|Charkhi|Charki|Jagadhri|हमारा\s+नज़रिया|हमारा\s+नजरिया|मदद|नियमावली|संगठन चार्ट|Organisation Chart|कौन कौन है|Who's Who|आख़िर|आखिर|Director[\s\-]+General|निदेशक[\s\-]+जनरल|डायरेक्टर[\s\-]+जनरल|Latest News|ताज़ा\s+खबर|ताजा\s+खबर|ताज़ा\s+ख़बर|ताजा\s+ख़बर|भौतिक\s+स्वामित्व|भौतिक\s+कब्जा|भौतिक\s+कब्ज़ा|Physical Possession/i
+                    : /हाउसिंग फॉर ऑल|चरखी दादरी|जगाधरी|हमारा लक्ष्य|सहायता|विभागीय संरचना|कौन क्या है|महानिदेशक|नवीनतम समाचार|1 मरला प्लॉट का कब्ज़ा/;
 
                 var bodyText = document.body ? (document.body.innerText || '') : '';
                 var shouldProcessDept = targetDeptRegex.test(bodyText);
@@ -364,18 +423,23 @@
                             continue;
                         }
 
-                        // Skip elements inside bilingual containers with specific data-attributes if in English mode
-                        if (!isHindi && parent.closest && parent.closest('[data-about-language="hi"], [data-org-lang="hi"], [data-vision-lang="hi"], [data-vision-content="hi"], [data-who-lang="hi"]')) {
-                            continue;
-                        }
-
-                        // Skip elements that already have dedicated bilingual classes
-                        if (parent.closest && parent.closest('.lang-show-en, .lang-show-hi')) {
-                            continue;
-                        }
-
                         var text = node.nodeValue;
                         var originalText = text;
+
+                        // Never skip if node contains 'आख़िर' or 'आखिर' in Hindi mode
+                        var isUrgentFix = isHindi && /आख़िर|आखिर/.test(text);
+
+                        if (!isUrgentFix) {
+                            // Skip elements inside bilingual containers with specific data-attributes if in English mode
+                            if (!isHindi && parent.closest && parent.closest('[data-about-language="hi"], [data-org-lang="hi"], [data-vision-lang="hi"], [data-vision-content="hi"], [data-who-lang="hi"]')) {
+                                continue;
+                            }
+
+                            // Skip elements that already have dedicated bilingual classes
+                            if (parent.closest && parent.closest('.lang-show-en, .lang-show-hi')) {
+                                continue;
+                            }
+                        }
 
                         // Restore English scheme acronyms (MMSAY, etc.) if translated
                         if (isHindi && HINDI_RESTORE_REGEX.test(text)) {

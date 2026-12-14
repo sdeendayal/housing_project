@@ -7,6 +7,7 @@
     </div>
 
     <div class="flex items-center space-x-6">
+        <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
 
         <!-- Notification -->
         <button class="relative p-2 text-slate-400 hover:text-slate-600">

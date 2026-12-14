@@ -50,8 +50,13 @@ class RoleMiddleware
                     $authorized = true;
                     break;
                 }
-            } elseif (in_array($role, ['ews_developer', 'ews_stp', 'stp'], true)) {
-                if (in_array($userRole, ['ews_developer', 'ews_stp', 'stp'], true)) {
+            } elseif (in_array($role, ['ews_developer', 'developer'], true)) {
+                if (in_array($userRole, ['ews_developer', 'developer'], true)) {
+                    $authorized = true;
+                    break;
+                }
+            } elseif (in_array($role, ['ews_stp', 'stp'], true)) {
+                if (in_array($userRole, ['ews_stp', 'stp'], true)) {
                     $authorized = true;
                     break;
                 }

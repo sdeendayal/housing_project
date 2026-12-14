@@ -50,6 +50,7 @@
             </div>
 
             <div class="flex items-center gap-3">
+                <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
                 <a href="{{ route('ews.stp.verify') }}" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold uppercase transition flex items-center gap-1 shadow-2xs">
                     <i class="bi bi-patch-check"></i> <span class="hidden sm:inline">Verify Console</span>
                 </a>
@@ -163,20 +164,22 @@
 
                         <!-- Row 1: Register Flat & Zone -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <!-- Step 1: Register Flat Input Field -->
+                            <!-- Step 1: Register Flat Dropdown -->
                             <div class="space-y-1">
                                 <label for="register_flat" class="block text-[10px] font-black uppercase text-slate-600 tracking-wider flex items-center">
                                     <span class="px-1.5 py-0.5 rounded text-[8px] font-black uppercase bg-emerald-100 text-emerald-800 me-1.5">Step 1</span>
-                                    <span>Register Flat / Title</span> <span class="text-red-500 ms-0.5">*</span>
+                                    <span>Register Flat</span> <span class="text-red-500 ms-0.5">*</span>
                                 </label>
                                 <div class="relative">
-                                    <input type="text" id="register_flat" name="register_flat" 
-                                        value="{{ old('register_flat', $flat->register_flat ?: ($flat->flat_code ?: ('Flat Unit ' . $flat->flat_number))) }}" 
-                                        placeholder="Enter flat title / registry name" required autocomplete="off"
+                                    <select id="register_flat" name="register_flat" required
                                         class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 font-bold focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:outline-none">
-                                    <span class="absolute right-3 top-2.5 text-slate-400">
-                                        <i class="bi bi-pencil-square"></i>
-                                    </span>
+                                        <option value="" disabled>Choose Flat or Plot...</option>
+                                        <option value="Flat" {{ strtolower(old('register_flat', $flat->register_flat)) == 'flat' ? 'selected' : '' }}>Flat</option>
+                                        <option value="Plot" {{ strtolower(old('register_flat', $flat->register_flat)) == 'plot' ? 'selected' : '' }}>Plot</option>
+                                        @if(!empty($flat->register_flat) && !in_array(strtolower($flat->register_flat), ['flat', 'plot']))
+                                            <option value="{{ $flat->register_flat }}" selected>{{ $flat->register_flat }}</option>
+                                        @endif
+                                    </select>
                                 </div>
                             </div>
 
@@ -407,7 +410,7 @@
                             <div class="space-y-1">
                                 <div class="flex items-center justify-between">
                                     <label for="developer_plan" class="block text-[10px] font-black uppercase text-slate-600 tracking-wider">
-                                        <span>Developer Plan (PDF)</span>
+                                        <span>Development Plan (PDF)</span>
                                     </label>
                                     @php
                                         $currentDevPlan = $flat->developer_plan ?: ($project->developer_plan ?? null);
@@ -545,7 +548,7 @@
                                     <div>
                                         <h4 class="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
                                             <span class="px-1.5 py-0.5 rounded text-[8px] font-black uppercase bg-indigo-100 text-indigo-800">Step 10</span>
-                                            <span>Approved of Building Plan</span>
+                                            <span>Approval of Building Plan</span>
                                         </h4>
                                         <p class="text-[9px] text-slate-400 font-mono">Town & Country Planning statutory building approval</p>
                                     </div>
@@ -563,7 +566,7 @@
                                 <!-- Dropdown: Approved of Building Plan (Yes/No) -->
                                 <div class="space-y-1">
                                     <label for="approved_building_plan" class="block text-[10px] font-black uppercase text-slate-600 tracking-wider">
-                                        Approved of Building Plan <span class="text-red-500">*</span>
+                                        Approval of Building Plan <span class="text-red-500">*</span>
                                     </label>
                                     <select id="approved_building_plan" name="approved_building_plan" onchange="handleApprovedBuildingPlanChange()" required
                                         class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 font-bold focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none">

@@ -67,6 +67,7 @@
 
             <!-- Right: Action Buttons Toolbar -->
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <div id="google_translate_element" class="notranslate shrink-0 print:hidden" translate="no"></div>
                 <div id="action-toolbar" class="flex items-center gap-2 shrink-0">
                     <!-- Print Button -->
                     <button type="button" onclick="window.print()" title="Print Dossier"
@@ -74,13 +75,6 @@
                         <i class="bi bi-printer text-slate-500"></i>
                         <span class="hidden md:inline">Print</span>
                     </button>
-
-                    <!-- Edit Flat Button -->
-                    <a href="{{ route('ews.developer.flats.edit', $flat->secure_id ?? \App\Helpers\EwsHelper::encodeSecureId($flat->id)) }}" title="Edit Flat Specifications"
-                        class="px-3 sm:px-3.5 py-1.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white rounded-lg text-xs font-black uppercase flex items-center gap-1.5 transition-all shadow-xs shrink-0 whitespace-nowrap">
-                        <i class="bi bi-pencil-square text-xs"></i>
-                        <span>Edit Flat</span>
-                    </a>
 
                     <!-- STP Status Badge (Read-Only for Developer) -->
                     @if($flat->is_aproved_by_dtp)
@@ -107,7 +101,7 @@
                 <!-- Profile Context -->
                 <div class="text-right hidden xl:block shrink-0">
                     <div class="text-[10px] text-slate-700 font-bold flex items-center gap-1 justify-end">
-                        <span>{{ $user->name }}</span>
+                        <span>{{ ucfirst($user->name) }}</span>
                         <i class="bi bi-person-circle text-sky-600"></i>
                     </div>
                     <div class="text-[8.5px] text-slate-500 font-mono">Developer Portal | Mobile: {{ $user->mobile }}</div>
@@ -377,7 +371,7 @@
                                         <i class="bi bi-file-earmark-pdf-fill text-base"></i>
                                     </div>
                                     <div class="min-w-0">
-                                        <span class="block text-[9.5px] font-bold text-slate-800 truncate">Developer Layout Plan</span>
+                                        <span class="block text-[9.5px] font-bold text-slate-800 truncate">Development Layout Plan</span>
                                         <span class="block text-[8px] text-slate-400 font-mono">Architecture Plan PDF</span>
                                     </div>
                                 </div>

@@ -43,6 +43,7 @@
 
             <!-- Profile context details -->
             <div class="flex items-center gap-3">
+                <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
                 <div class="text-right">
                     <div class="text-[10px] text-slate-650 font-bold flex items-center gap-1 justify-end">
                         <span>{{ $user->name }}</span>

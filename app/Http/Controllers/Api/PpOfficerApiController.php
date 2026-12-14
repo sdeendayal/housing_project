@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\PhysicalPossessionApplication;
 use App\Models\User;
+use App\Services\PossessionEligibilityService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -27,7 +28,7 @@ class PpOfficerApiController extends Controller
         
         // 3. Officer ke district ki applications ka query builder nikaalein
         $query = PhysicalPossessionApplication::query()
-            ->where('status', '!=', 'draft');
+            ->where('physical_possession_applications.status', '!=', 'draft');
 
         if ($officer->district_id) {
             $query->where('physical_possession_applications.district_id', $officer->district_id);
@@ -70,7 +71,7 @@ class PpOfficerApiController extends Controller
             $baseEligibleQuery->where('ppp.phase', $phase);
         }
 
-        $baseEligibleQuery->whereRaw("COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0) >= 60000");
+        $baseEligibleQuery->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost'));
 
         // Clone baseEligibleQuery and add status filters for schedule pending
         $tempEligibleQuery = (clone $baseEligibleQuery)
@@ -84,11 +85,11 @@ class PpOfficerApiController extends Controller
         // 5. Har ek status (Scheduled, Verified, Rejected) ke counts nikaalein
         $stats = [
             'awaiting_schedule' => $eligibleCount,
-            'scheduled' => (clone $query)->where('physical_possession_status', 'Visit Scheduled')->count(),
-            'submitted' => (clone $query)->whereIn('physical_possession_status', ['Slot Selected', 'Physical Possession Submitted'])->count(),
-            'epossession_pending' => (clone $query)->where('physical_possession_status', 'Site Verified')->count(),
-            'verified' => (clone $query)->where('physical_possession_status', 'Verified')->count(),
-            'rejected' => (clone $query)->where('physical_possession_status', 'Rejected')->count(),
+            'scheduled' => (clone $query)->where('physical_possession_applications.physical_possession_status', 'Visit Scheduled')->count(),
+            'submitted' => (clone $query)->whereIn('physical_possession_applications.physical_possession_status', ['Slot Selected', 'Physical Possession Submitted'])->count(),
+            'epossession_pending' => (clone $query)->where('physical_possession_applications.physical_possession_status', 'Site Verified')->count(),
+            'verified' => (clone $query)->where('physical_possession_applications.physical_possession_status', 'Verified')->count(),
+            'rejected' => (clone $query)->where('physical_possession_applications.physical_possession_status', 'Rejected')->count(),
         ];
         // Calculate total directly from database table query
         $stats['total'] = $baseEligibleQuery->count();
@@ -99,13 +100,13 @@ class PpOfficerApiController extends Controller
         for ($i = 6; $i >= 0; $i--) {
             $date = now()->subDays($i);
             $chartLabels[] = $date->format('d M');
-            $chartData[] = (clone $query)->whereDate('created_at', $date)->count();
+            $chartData[] = (clone $query)->whereDate('physical_possession_applications.created_at', $date)->count();
         }
 
         // 7. Dashboard par recent aur pending items ki list dikhane ke liye fetch karein
-        $recentApplications = (clone $query)->latest()->take(6)->get();
-        $pendingApplications = (clone $query)->where('status', 'pending')->latest()->take(4)->get();
-        $userCount = (clone $query)->distinct()->count('user_id');
+        $recentApplications = (clone $query)->latest('physical_possession_applications.created_at')->take(6)->get();
+        $pendingApplications = (clone $query)->where('physical_possession_applications.status', 'pending')->latest('physical_possession_applications.created_at')->take(4)->get();
+        $userCount = (clone $query)->distinct()->count('physical_possession_applications.user_id');
         
         // 8. Total verified vs rejected ka percentage calculate karein
         $decided = $stats['verified'] + $stats['rejected'];
@@ -142,10 +143,14 @@ class PpOfficerApiController extends Controller
      */
     public function getSlotCapacity(Request $request)
     {
+        $request->validate(['date' => 'required|date_format:Y-m-d']);
         $officer = Auth::user();
-        
+        $date = $request->input('date');
+
         $query = PhysicalPossessionApplication::query()
-            ->where('status', '!=', 'draft');
+            ->where('status', 'approved')
+            ->whereNotNull('citizen_visit_date')
+            ->whereDate('citizen_visit_date', $date);
 
         if ($officer->district_id) {
             $query->where('district_id', $officer->district_id);
@@ -153,12 +158,7 @@ class PpOfficerApiController extends Controller
             $query->where('district_name', 'like', '%' . $officer->district_name . '%');
         }
 
-        // Inputs query parameters
-        $date = $request->input('date', now()->toDateString());
-
-        // Slots booking counts grouping
-        $bookings = (clone $query)->whereDate('citizen_visit_date', $date)
-            ->selectRaw('HOUR(citizen_visit_date) as hour, COUNT(*) as count')
+        $bookings = $query->selectRaw('HOUR(citizen_visit_date) as hour, COUNT(*) as count')
             ->groupBy('hour')
             ->pluck('count', 'hour')
             ->toArray();
@@ -323,7 +323,7 @@ class PpOfficerApiController extends Controller
         // 5. Wrap query in a subquery structure (SQLite compatibility logic)
         $purchaserQuery = DB::table(DB::raw("({$tempQuery->toSql()}) as temp"))
             ->mergeBindings($tempQuery)
-            ->where('temp.total_paid', '>=', 60000);
+            ->whereRaw(PossessionEligibilityService::eligibleSql('temp.total_paid', 'temp.FlatCost'));
 
         // Apply status/type filter if provided
         $status = $request->input('status') ?? $request->input('type');
@@ -462,9 +462,13 @@ class PpOfficerApiController extends Controller
 
         $officer = Auth::user();
 
-        // Check if officer is allowed to view, MMSAY eligible, and payment >= 60k
-        if (!$this->validatePossessionEligibility($application, $officer, $errorMessage)) {
-            return response()->json(['success' => false, 'message' => $errorMessage], 400);
+        // Check district authorization for all cases
+        if ($officer->district_id && $application->district_id && (int) $application->district_id !== (int) $officer->district_id) {
+            $officerDistrict = DB::table('districts')->where('DistrictId', $officer->district_id)->value('DistrictName') ?? 'your assigned district';
+            return response()->json([
+                'success' => false,
+                'message' => "Unauthorized Access: The applicant belongs to district '" . ($application->district_name ?? 'Unknown') . "', but you are assigned to " . $officerDistrict . " District."
+            ], 403);
         }
 
         // Fetch comprehensive property and allotment details
@@ -586,6 +590,23 @@ class PpOfficerApiController extends Controller
             $application->save();
         }
 
+        if ($officer->district_id && (int) $application->district_id !== (int) $officer->district_id) {
+            $officerDistrict = DB::table('districts')->where('DistrictId', $officer->district_id)->value('DistrictName') ?? 'your assigned district';
+            return response()->json([
+                'success' => false,
+                'message' => "Unauthorized Access: The applicant belongs to district '" . ($application->district_name ?? 'Unknown') . "', but you are assigned to " . $officerDistrict . " District."
+            ], 403);
+        }
+
+        if ($application->physical_possession_status !== 'Visit Scheduled') {
+            if (!$this->validatePossessionEligibility($application, $officer, $errorMessage)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $errorMessage,
+                ], 422);
+            }
+        }
+
         $initialDeposit = 0.0;
         $installmentPaid = 0.0;
         if ($property) {
@@ -631,14 +652,27 @@ class PpOfficerApiController extends Controller
         }
 
         $officer = Auth::user();
-        if (!$this->validatePossessionEligibility($application, $officer, $errorMessage)) {
-            return response()->json(['success' => false, 'message' => $errorMessage], 400);
+        // Check district authorization for all cases, and full eligibility/payment for unscheduled cases
+        if ($officer->district_id && (int) $application->district_id !== (int) $officer->district_id) {
+            $officerDistrict = DB::table('districts')->where('DistrictId', $officer->district_id)->value('DistrictName') ?? 'your assigned district';
+            return response()->json([
+                'success' => false,
+                'message' => "Unauthorized Access: The applicant belongs to district '" . ($application->district_name ?? 'Unknown') . "', but you are assigned to " . $officerDistrict . " District."
+            ], 403);
         }
         if (in_array($application->physical_possession_status, ['Slot Selected', 'Verified', 'Rejected'])) {
             return response()->json([
                 'success' => false,
                 'message' => 'Cannot schedule or update schedule after slot is confirmed by citizen or verified.'
             ], 400);
+        }
+        if ($application->physical_possession_status !== 'Visit Scheduled') {
+            if (!$this->validatePossessionEligibility($application, $officer, $errorMessage)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $errorMessage,
+                ], 422);
+            }
         }
 
         $request->validate([
@@ -880,7 +914,7 @@ class PpOfficerApiController extends Controller
                 ->leftJoinSub($receiptsQuery, 'crd', 'pad.AssetId', '=', 'crd.asset_number')
                 ->where('pad.IsActive', 1)
                 ->where('pad.IsDeleted', 0)
-                ->whereRaw("COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0) >= 60000");
+                ->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost'));
 
             if ($mappedStatus === 'Eligible for Physical Possession') {
                 $query->where(function ($q) {
@@ -935,7 +969,9 @@ class PpOfficerApiController extends Controller
             $applications = $query->paginate(25)->withQueryString();
         } else {
             $query = PhysicalPossessionApplication::query()
-                ->whereNotNull('physical_possession_status');
+                ->leftJoin('property_private_purchasers as ppp_apps', 'physical_possession_applications.private_purchaser_id', '=', 'ppp_apps.PrivatePurchaserId')
+                ->whereNotNull('physical_possession_applications.physical_possession_status')
+                ->select('physical_possession_applications.*', 'ppp_apps.phase as purchaser_phase');
 
             if ($officer->district_id) {
                 $query->where('physical_possession_applications.district_id', $officer->district_id);
@@ -944,26 +980,24 @@ class PpOfficerApiController extends Controller
             }
 
             if ($phase) {
-                $query->join('property_private_purchasers as ppp_apps', 'physical_possession_applications.private_purchaser_id', '=', 'ppp_apps.PrivatePurchaserId')
-                      ->where('ppp_apps.phase', $phase)
-                      ->select('physical_possession_applications.*');
+                $query->where('ppp_apps.phase', $phase);
             }
 
             if (is_array($mappedStatus)) {
-                $query->whereIn('physical_possession_status', $mappedStatus);
+                $query->whereIn('physical_possession_applications.physical_possession_status', $mappedStatus);
             } else {
-                $query->where('physical_possession_status', $mappedStatus);
+                $query->where('physical_possession_applications.physical_possession_status', $mappedStatus);
             }
 
             if ($search) {
                 $query->where(function ($q) use ($search) {
-                    $q->where('applicant_name', 'like', "%{$search}%")
-                      ->orWhere('mobile', 'like', "%{$search}%")
-                      ->orWhere('application_number', 'like', "%{$search}%");
+                    $q->where('physical_possession_applications.applicant_name', 'like', "%{$search}%")
+                      ->orWhere('physical_possession_applications.mobile', 'like', "%{$search}%")
+                      ->orWhere('physical_possession_applications.application_number', 'like', "%{$search}%");
                 });
             }
 
-            $applications = $query->latest()->paginate(25)->withQueryString();
+            $applications = $query->latest('physical_possession_applications.created_at')->paginate(25)->withQueryString();
         }
 
         $applications->getCollection()->transform(function ($item) {
@@ -986,7 +1020,7 @@ class PpOfficerApiController extends Controller
         $officer = Auth::user();
 
         // Check if officer is allowed to view (belongs to same district)
-        if ($officer->district_id && $application->district_id !== $officer->district_id) {
+        if ($officer->district_id && (int) $application->district_id !== (int) $officer->district_id) {
             return response()->json(['success' => false, 'message' => 'Unauthorized access to application in another district.'], 403);
         }
 
@@ -1059,8 +1093,13 @@ class PpOfficerApiController extends Controller
     {
         $officer = Auth::user();
 
-        if (!$this->validatePossessionEligibility($application, $officer, $errorMessage)) {
-            return response()->json(['success' => false, 'message' => $errorMessage], 400);
+        // Check district authorization (matching Web officerVerifySave; avoid blocking already-scheduled cases on monthly escalation)
+        if ($officer->district_id && (int) $application->district_id !== (int) $officer->district_id) {
+            $officerDistrict = DB::table('districts')->where('DistrictId', $officer->district_id)->value('DistrictName') ?? 'your assigned district';
+            return response()->json([
+                'success' => false,
+                'message' => "Unauthorized Access: The applicant belongs to district '" . ($application->district_name ?? 'Unknown') . "', but you are assigned to " . $officerDistrict . " District."
+            ], 403);
         }
 
         // Handle Reschedule Action
@@ -1098,6 +1137,7 @@ class PpOfficerApiController extends Controller
             $application->physical_possession_status = 'Eligible for Physical Possession';
             $application->possession_date = null;
             $application->meeting_slot = null;
+            $application->citizen_visit_date = null;
             $application->visit_slot_1 = null;
             $application->visit_slot_2 = null;
             $application->visit_slot_3 = null;
@@ -1158,7 +1198,7 @@ class PpOfficerApiController extends Controller
             // Step 2: E-Possession Verification
             $request->validate([
                 'possession_certificate' => 'required|file|mimes:pdf|max:500',
-                'site_engineer_file' => 'required|file|mimes:pdf,jpeg,jpg,png|max:500',
+                'site_engineer_file' => 'required|file|mimes:pdf|max:500',
             ]);
 
             if ($request->hasFile('possession_certificate')) {
@@ -1213,7 +1253,7 @@ class PpOfficerApiController extends Controller
                 'application' => $application,
             ]);
 
-        } else {
+        } elseif (in_array($currentStatus, ['Slot Selected', 'Physical Possession Submitted'], true)) {
             // Step 1: Site Verification
             $request->validate([
                 'latitude' => 'required|string',
@@ -1265,6 +1305,11 @@ class PpOfficerApiController extends Controller
                 'message' => 'Site verification details submitted successfully. Now proceed to Step 2 (E-Possession).',
                 'application' => $application,
             ]);
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => 'Verification step is only allowed when status is Slot Selected, Physical Possession Submitted, or Site Verified (Current status: ' . ($currentStatus ?? 'Unknown') . ').',
+            ], 422);
         }
     }
 
@@ -1276,7 +1321,7 @@ class PpOfficerApiController extends Controller
         $officer = Auth::user();
 
         // Check if officer is allowed to view (belongs to same district)
-        if ($officer->district_id && $application->district_id !== $officer->district_id) {
+        if ($officer->district_id && (int) $application->district_id !== (int) $officer->district_id) {
             return response()->json(['success' => false, 'message' => 'Unauthorized.'], 403);
         }
 
@@ -1373,6 +1418,19 @@ class PpOfficerApiController extends Controller
             }
         }
 
+        // Base64 Logos for official header
+        $haryanaEmblemBase64 = null;
+        $haryanaEmblemPath = public_path('Haryana_emblem.png');
+        if (file_exists($haryanaEmblemPath)) {
+            $haryanaEmblemBase64 = 'data:image/png;base64,' . base64_encode(file_get_contents($haryanaEmblemPath));
+        }
+
+        $hsvpLogoBase64 = null;
+        $hsvpLogoPath = public_path('hsvp-logo.jpg');
+        if (file_exists($hsvpLogoPath)) {
+            $hsvpLogoBase64 = 'data:image/jpeg;base64,' . base64_encode(file_get_contents($hsvpLogoPath));
+        }
+
         return [
             'application' => $application,
             'purchaser' => $purchaser,
@@ -1390,12 +1448,19 @@ class PpOfficerApiController extends Controller
             'asset_size' => $purchaser?->AssetSize ?? $application->asset_size,
             'asset_unit' => $purchaser?->AssetUnit ?? $application->asset_unit,
             'flat_cost' => $flatCost,
+            'initial_deposit' => $initialDeposit,
+            'installment_paid' => $installmentPaid,
             'total_paid' => $totalPaid,
             'pending_amount' => $pendingAmount,
+            'member_id' => $purchaser?->MemberID ?? '—',
+            'allotment_date' => $purchaser?->CreateDate ? \Carbon\Carbon::parse($purchaser->CreateDate)->format('d M Y') : '—',
             'plot_image_base64' => $plotImageBase64,
+            'haryana_emblem_base64' => $haryanaEmblemBase64,
+            'hsvp_logo_base64' => $hsvpLogoBase64,
             'latitude' => $application->latitude ?? '—',
             'longitude' => $application->longitude ?? '—',
             'remarks' => $application->remarks ?? '—',
+            'verified_at' => $application->image_capture_datetime ? $application->image_capture_datetime->format('d M Y, h:i A') : '—',
             'site_engineer_name' => $siteEngineerName,
         ];
     }
@@ -1481,7 +1546,7 @@ class PpOfficerApiController extends Controller
 
         // Clone query to calculate counts for API response
         $countQuery = clone $tempQuery;
-        $countQuery->whereRaw("COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0) >= 60000");
+        $countQuery->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost'));
 
         $categoryCounts = $countQuery->selectRaw("
             SUM(CASE WHEN ppp.is_ghumantu = 1 THEN 1 ELSE 0 END) as count_gj,
@@ -1570,7 +1635,7 @@ class PpOfficerApiController extends Controller
 
         $purchaserQuery = DB::table(DB::raw("({$tempQuery->toSql()}) as temp"))
             ->mergeBindings($tempQuery)
-            ->where('temp.total_paid', '>=', 60000);
+            ->whereRaw(PossessionEligibilityService::eligibleSql('temp.total_paid', 'temp.FlatCost'));
 
         $search = $request->input('search');
         if ($search) {
@@ -1578,7 +1643,8 @@ class PpOfficerApiController extends Controller
                 $q->where('temp.PrivatePurchaserName', 'like', "%{$search}%")
                   ->orWhere('temp.MobileNo', 'like', "%{$search}%")
                   ->orWhere('temp.PPPId', 'like', "%{$search}%")
-                  ->orWhere('temp.ApplicationNo', 'like', "%{$search}%");
+                  ->orWhere('temp.ApplicationNo', 'like', "%{$search}%")
+                  ->orWhere('temp.AssetName', 'like', "%{$search}%");
             });
         }
 
@@ -1625,7 +1691,7 @@ class PpOfficerApiController extends Controller
     private function validatePossessionEligibility($application, $officer, &$errorMessage)
     {
         // 1. District Check
-        if ($officer->district_id && $application->district_id !== $officer->district_id) {
+        if ($officer->district_id && (int) $application->district_id !== (int) $officer->district_id) {
             $officerDistrict = DB::table('districts')->where('DistrictId', $officer->district_id)->value('DistrictName') ?? 'your assigned district';
             $errorMessage = "Unauthorized Access: The applicant belongs to district '" . ($application->district_name ?? 'Unknown') . "', but you are assigned to " . $officerDistrict . " District.";
             return false;
@@ -1636,7 +1702,7 @@ class PpOfficerApiController extends Controller
         $p = DB::table('property_private_purchasers as ppp')
             ->join('property_auction_detail as pad', 'ppp.PrivatePurchaserId', '=', 'pad.PurchaserID')
             ->where('ppp.PrivatePurchaserId', $purchaserId)
-            ->select('ppp.ApplicationNo', 'pad.AssetId', 'pad.ReceivedAmount')
+            ->select('ppp.ApplicationNo', 'pad.AssetId', 'pad.ReceivedAmount', 'pad.FlatCost')
             ->first();
 
         if (!$p) {
@@ -1654,7 +1720,7 @@ class PpOfficerApiController extends Controller
             return false;
         }
 
-        // 3. Total Payment Check (Initial Deposit + Installments >= 60,000)
+        // 3. Dynamic Payment Check (Total Paid >= ₹20,000 + elapsed months from Oct 2024 * ₹2,222)
         $initialDeposit = (float) ($p->ReceivedAmount ?? 0);
         $installmentPaid = 0.0;
         if ($p->AssetId) {
@@ -1665,9 +1731,11 @@ class PpOfficerApiController extends Controller
                 ->sum('total_paid_amount');
         }
         $totalPaid = $initialDeposit + $installmentPaid;
+        $flatCost = isset($p->FlatCost) ? (float) $p->FlatCost : null;
+        $requiredAmount = PossessionEligibilityService::requiredAmountForFlatCost($flatCost);
 
-        if ($totalPaid < 60000) {
-            $errorMessage = "Payment Check Failed: The total paid amount (Initial Deposit: ₹" . number_format($initialDeposit, 2) . " + Installments: ₹" . number_format($installmentPaid, 2) . ") is ₹" . number_format($totalPaid, 2) . ", which is less than the required ₹60,000 for Physical Possession.";
+        if ($totalPaid < $requiredAmount) {
+            $errorMessage = "Payment Check Failed: The total paid amount (Initial Deposit: ₹" . number_format($initialDeposit, 2) . " + Installments: ₹" . number_format($installmentPaid, 2) . ") is ₹" . number_format($totalPaid, 2) . ", which is less than the required ₹" . number_format($requiredAmount, 2) . " for Physical Possession.";
             return false;
         }
 

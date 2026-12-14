@@ -164,10 +164,22 @@
     </script>
 </head>
 
-<body class="flex min-h-screen overflow-y-auto">
+<body class="flex min-h-screen overflow-y-auto bg-[#f3f6fc]">
     @include('mmgay.bdo.bdoSidebar')
 
-    @yield('content')
+    <div class="flex-1 flex flex-col min-h-screen min-w-0">
+        <div class="flex-1 flex flex-col">
+            @yield('content')
+        </div>
+
+        <footer class="ml-[260px] mt-auto bg-white/90 border-t border-slate-200 px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-slate-600 shrink-0">
+            <span class="font-semibold text-slate-600">Housing For All · Govt. of Haryana</span>
+            <span class="font-semibold text-slate-600 flex items-center gap-1.5">
+                <span>Designed &amp; Developed by</span>
+                <span class="px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-blue-700 font-extrabold tracking-wide shadow-2xs">DITECH</span>
+            </span>
+        </footer>
+    </div>
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>

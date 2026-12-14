@@ -133,8 +133,8 @@
             <div class="pg-body">
                 {{-- Order Summary --}}
                 <div class="pg-summary">
-                    <p class="text-[9px] font-bold text-slate-400 uppercase m-0 mb-1">Transaction Ref.</p>
-                    <p class="text-[10px] text-slate-600 m-0 mb-4 break-all">{{ $merchantOrderId }}</p>
+                    <p class="text-[9px] font-bold text-slate-400 uppercase m-0 mb-1">Property Asset Ref.</p>
+                    <p class="text-[10px] font-bold text-slate-700 m-0 mb-4 break-all">ASSET-{{ $assetId }}</p>
                     
                     <p class="text-[9px] font-bold text-slate-400 uppercase m-0 mb-3">Applicant Details</p>
                     <div class="space-y-3 text-[10px]">
@@ -235,10 +235,24 @@
         form.addEventListener('submit', function (e) {
             const val = parseFloat(amountInput.value) || 0;
             const minAllowed = parseFloat(amountInput.getAttribute('min')) || 1;
-            if (val < minAllowed) {
+            const maxAllowed = parseFloat(amountInput.getAttribute('max')) || 100000;
+            if (val <= 0 || val < minAllowed) {
                 e.preventDefault();
                 alert('Payment amount cannot be less than the minimum required installment of ₹' + minAllowed.toLocaleString('en-IN', { minimumFractionDigits: 2 }));
                 return false;
+            }
+            if (val > maxAllowed) {
+                e.preventDefault();
+                alert('Payment amount cannot exceed ₹' + maxAllowed.toLocaleString('en-IN', { minimumFractionDigits: 2 }));
+                return false;
+            }
+
+            const payBtn = form.querySelector('.pg-pay-btn');
+            if (payBtn) {
+                payBtn.disabled = true;
+                payBtn.style.opacity = '0.7';
+                payBtn.style.cursor = 'not-allowed';
+                payBtn.innerHTML = '<span>Processing... Please wait</span>';
             }
         });
     }

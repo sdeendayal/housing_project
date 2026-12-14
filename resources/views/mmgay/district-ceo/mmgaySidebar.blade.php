@@ -503,8 +503,7 @@
 
     <!-- Right -->
     <div class="relative flex shrink-0 items-center gap-2.5">
-
-
+        <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
 
         <!-- Date -->
         <div

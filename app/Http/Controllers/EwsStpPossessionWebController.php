@@ -140,10 +140,10 @@ class EwsStpPossessionWebController extends Controller
                 }
             });
             $stats['total_allotted'] = (clone $baseQuery)->count();
-            $stats['possession_given'] = (clone $baseQuery)->where('is_possession_given', 1)->count();
-            $stats['possession_pending'] = (clone $baseQuery)->where(function ($q) {
-                $q->where('is_possession_given', 0)->orWhereNull('is_possession_given');
+            $stats['possession_given'] = (clone $baseQuery)->where(function ($q) {
+                $q->where('is_possession_given', 1)->orWhere('possession_status', 'GIVEN');
             })->count();
+            $stats['possession_pending'] = max(0, $stats['total_allotted'] - $stats['possession_given']);
         }
 
         $scopeName = "All {$displayZoneName} Projects ({$projects->count()} Projects)";
@@ -218,10 +218,10 @@ class EwsStpPossessionWebController extends Controller
                 }
             });
             $stats['total_allotted'] = (clone $baseQuery)->count();
-            $stats['possession_given'] = (clone $baseQuery)->where('is_possession_given', 1)->count();
-            $stats['possession_pending'] = (clone $baseQuery)->where(function ($q) {
-                $q->where('is_possession_given', 0)->orWhereNull('is_possession_given');
+            $stats['possession_given'] = (clone $baseQuery)->where(function ($q) {
+                $q->where('is_possession_given', 1)->orWhere('possession_status', 'GIVEN');
             })->count();
+            $stats['possession_pending'] = max(0, $stats['total_allotted'] - $stats['possession_given']);
         }
 
         // Determine scope display name and project abbreviation
@@ -300,10 +300,14 @@ class EwsStpPossessionWebController extends Controller
         if ($request->filled('possession_status')) {
             $status = strtoupper(trim($request->possession_status));
             if ($status === 'GIVEN') {
-                $query->where('is_possession_given', 1);
+                $query->where(function ($q) {
+                    $q->where('is_possession_given', 1)->orWhere('possession_status', 'GIVEN');
+                });
             } elseif ($status === 'PENDING') {
                 $query->where(function ($q) {
                     $q->where('is_possession_given', 0)->orWhereNull('is_possession_given');
+                })->where(function ($q) {
+                    $q->where('possession_status', '!=', 'GIVEN')->orWhereNull('possession_status');
                 });
             }
         }
@@ -476,7 +480,7 @@ class EwsStpPossessionWebController extends Controller
                 'flat_number' => $beneficiary->flat_no,
                 'project_name' => $project ? $project->name : null,
                 'is_possession_given' => (int)($beneficiary->is_possession_given ?? 0),
-                'possession_status' => $beneficiary->possession_status ?: 'PENDING',
+                'possession_status' => ((int)($beneficiary->is_possession_given ?? 0) === 1 || strtoupper((string)$beneficiary->possession_status) === 'GIVEN') ? 'GIVEN' : ($beneficiary->possession_status ?: 'PENDING'),
                 'possession_given_at' => $beneficiary->possession_given_at ? date('d M Y, h:i A', strtotime($beneficiary->possession_given_at)) : null,
             ],
             'possession' => $possession ? [
@@ -608,6 +612,7 @@ class EwsStpPossessionWebController extends Controller
             $project = DB::table('ews_projects')->where('project_abbr', $projectAbbr)->first();
         }
 
+        $zoneData = $this->resolveStpZone($user);
         $projectId = $project ? $project->id : null;
         $projectName = $project ? $project->name : null;
         $distId = $beneficiary->dist_id ?: ($project ? $project->district_id : null);
@@ -616,6 +621,13 @@ class EwsStpPossessionWebController extends Controller
         $townName = $project ? $project->town_name : null;
         $zoneId = $project ? $project->zone_id : ($zoneData['zone_id'] ?? null);
         $zoneName = $project ? $project->zone_name : ($zoneData['zone_name'] ?? null);
+
+        $oldLetterPath = ($existingPossession && $letterPath && $existingPossession->possession_letter_path !== $letterPath)
+            ? $existingPossession->possession_letter_path
+            : null;
+        $oldPhotoPath = ($existingPossession && $photoPath && $existingPossession->beneficiary_flat_photo_path !== $photoPath)
+            ? $existingPossession->beneficiary_flat_photo_path
+            : null;
 
         try {
             $possession = DB::transaction(function () use (
@@ -676,6 +688,8 @@ class EwsStpPossessionWebController extends Controller
 
                 if ($rawStatus === 'GIVEN') {
                     $possession->possession_given_at = now();
+                } else {
+                    $possession->possession_given_at = null;
                 }
                 $possession->save();
 
@@ -684,11 +698,9 @@ class EwsStpPossessionWebController extends Controller
                 $allottedUpdate = [
                     'is_possession_given' => $isGiven,
                     'possession_status' => $rawStatus,
+                    'possession_given_at' => ($rawStatus === 'GIVEN') ? now() : null,
                     'updated_at' => now(),
                 ];
-                if ($rawStatus === 'GIVEN') {
-                    $allottedUpdate['possession_given_at'] = now();
-                }
                 DB::table('ews_allotted_8')
                     ->where('id', $beneficiary->id)
                     ->update($allottedUpdate);
@@ -723,6 +735,13 @@ class EwsStpPossessionWebController extends Controller
 
                 return $possession;
             });
+
+            if ($oldLetterPath && Storage::disk('public')->exists($oldLetterPath)) {
+                Storage::disk('public')->delete($oldLetterPath);
+            }
+            if ($oldPhotoPath && Storage::disk('public')->exists($oldPhotoPath)) {
+                Storage::disk('public')->delete($oldPhotoPath);
+            }
 
             return response()->json([
                 'success' => true,

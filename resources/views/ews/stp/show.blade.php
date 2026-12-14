@@ -68,6 +68,7 @@
 
             <!-- Right: Action Buttons Toolbar -->
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <div id="google_translate_element" class="notranslate shrink-0 print:hidden" translate="no"></div>
                 <div id="action-toolbar" class="flex items-center gap-2 shrink-0">
                     <!-- Print Button -->
                     <button type="button" onclick="window.print()" title="Print Dossier"
@@ -178,7 +179,7 @@
                                 </span>
                                 @if(!empty($flat->sector_no))
                                     <span class="text-slate-500 text-[9px]">•</span>
-                                    <span class="text-amber-300 font-bold">Sec {{ $flat->sector_no }}</span>
+                                    <span class="text-amber-300 font-bold">{{ preg_match('/^sec(tor)?\b/i', trim($flat->sector_no)) ? $flat->sector_no : 'Sec ' . $flat->sector_no }}</span>
                                 @endif
                             </div>
                         </div>
@@ -408,7 +409,7 @@
                                         <i class="bi bi-file-earmark-pdf-fill text-base"></i>
                                     </div>
                                     <div class="min-w-0">
-                                        <span class="block text-[9.5px] font-bold text-slate-800 truncate">Developer Layout Plan</span>
+                                        <span class="block text-[9.5px] font-bold text-slate-800 truncate">Development Layout Plan</span>
                                         <span class="block text-[8px] text-slate-400 font-mono">Architecture PDF</span>
                                     </div>
                                 </div>

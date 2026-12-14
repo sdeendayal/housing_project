@@ -64,18 +64,30 @@
     $cleanDate = function($val) {
         if (empty($val)) return '';
         $s = trim((string)$val);
-        $s = preg_replace('/\s+00:00:00(\.0+)?$/i', '', $s);
-        $s = preg_replace('/\s+12:00:00\s*AM$/i', '', $s);
-        return $s;
+        $s = preg_replace('/[T\s]+\d{1,2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:\s*(?:AM|PM))?$/i', '', $s);
+        return trim($s);
     };
     $cleanDevValidity = $cleanDate($devValidity);
+
+    $formatSector = function($val) {
+        $s = trim((string)($val ?? ''));
+        if ($s === '' || $s === '—' || strcasecmp($s, 'N/A') === 0) return '';
+        return preg_match('/^sec(tor)?\b/i', $s) ? $s : 'Sector ' . $s;
+    };
+    $formatArea = function($val) {
+        $s = trim((string)($val ?? ''));
+        if ($s === '' || $s === '—' || strcasecmp($s, 'N/A') === 0) return '';
+        return preg_match('/\bacres?\b/i', $s) ? $s : $s . ' Acres';
+    };
 
     $apiLic = $api['LicenceNo'] ?? null;
     $apiProject = $api['ColonyName'] ?? null;
     $apiDeveloper = $api['Developer'] ?? null;
     $apiDistrict = $api['District'] ?? null;
     $apiSector = $api['Sector'] ?? null;
+    $apiSectorFull = $formatSector($apiSector);
     $apiArea = $api['AreaInAcre'] ?? null;
+    $apiAreaFull = $formatArea($apiArea);
     $apiDevPlan = $api['DevelopmentPlan'] ?? null;
     $apiPurpose = $api['Purpose'] ?? null;
     $apiValid = $api['LicenceValidUpto'] ?? null;
@@ -121,7 +133,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     
     <!-- Google Fonts & Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
     <!-- jQuery & SweetAlert2 -->
@@ -137,11 +149,36 @@
         .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         
+        .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined' !important;
+            font-weight: normal;
+            font-style: normal;
+            font-size: 20px;
+            line-height: 1;
+            letter-spacing: normal;
+            text-transform: none;
+            display: inline-block;
+            white-space: nowrap;
+            word-wrap: normal;
+            direction: ltr;
+            -webkit-font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+        }
+        
         @keyframes pulse-subtle {
             0%, 100% { opacity: 1; }
             50% { opacity: 0.6; }
         }
         .animate-pulse-subtle { animation: pulse-subtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+        /* Prevent SweetAlert2 from breaking body h-screen / sidebar full height */
+        html body.swal2-shown,
+        html body.swal2-height-auto,
+        html body.swal2-shown.swal2-height-auto {
+            height: 100vh !important;
+            max-height: 100vh !important;
+            overflow: hidden !important;
+        }
 
         @media print {
             body { background: white !important; }
@@ -236,7 +273,7 @@
                         {{ $flat->town_name ?? '' }}{{ $flat->town_name && $flat->district_name ? ', ' : '' }}{{ $flat->district_name ?? '' }} ({{ $flat->zone_name ?? 'Zone' }})
                     </span>
                     <span class="text-slate-600">•</span>
-                    <span class="text-sm text-amber-300 font-bold" id="hero-sector">Sector {{ $flat->sector_no ?? ($project->sector ?? '—') }}</span>
+                    <span class="text-sm text-amber-300 font-bold" id="hero-sector">{{ $formatSector($flat->sector_no ?? ($project->sector ?? null)) ?: 'Sector —' }}</span>
                 </div>
             </div>
 
@@ -288,7 +325,7 @@
                             </div>
                             <div class="py-1.5 flex items-center justify-between gap-2">
                                 <span class="text-slate-500 font-medium shrink-0">Town Planning Sector:</span>
-                                <span class="font-bold text-amber-700" id="card-sector-no">Sector {{ $flat->sector_no ?: ($project->sector ?? '—') }}</span>
+                                <span class="font-bold text-amber-700" id="card-sector-no">{{ $formatSector($flat->sector_no ?: ($project->sector ?? null)) ?: 'Sector —' }}</span>
                             </div>
                             <div class="py-1.5 flex items-start justify-between gap-2">
                                 <span class="text-slate-500 font-medium shrink-0">Site Address / Plan:</span>
@@ -347,7 +384,7 @@
                             </div>
                             <div class="py-1.5 flex items-center justify-between gap-2">
                                 <span class="text-slate-500 font-medium shrink-0">Total Project Area:</span>
-                                <span class="font-bold text-slate-800" id="card-area">{{ $flat->area_of_project ? $flat->area_of_project . ' Acres' : '—' }}</span>
+                                <span class="font-bold text-slate-800" id="card-area">{{ $formatArea($flat->area_of_project) ?: '—' }}</span>
                             </div>
                             <div class="py-1.5 flex items-center justify-between gap-2">
                                 <span class="text-slate-500 font-medium shrink-0">Master Dev Plan:</span>
@@ -392,7 +429,7 @@
                                 </span>
                             </div>
                             <div class="flex items-center justify-between text-xs text-slate-600">
-                                <span>Date: <strong class="font-mono text-slate-800 font-bold" id="card-building-plan-date">{{ $flat->building_plan_approval_date ?? '—' }}</strong></span>
+                                <span>Date: <strong class="font-mono text-slate-800 font-bold" id="card-building-plan-date">{{ $cleanDate($flat->building_plan_approval_date) ?: '—' }}</strong></span>
                                 @php
                                     $bldgPlanRaw = $flat->building_plan_copy ?: ($project->building_plan_copy ?? null);
                                     $bldgPlanUrl = null;
@@ -427,7 +464,7 @@
                                 </span>
                             </div>
                             <div class="flex items-center justify-between text-xs text-slate-600">
-                                <span>Date: <strong class="font-mono text-slate-800 font-bold" id="card-oc-date">{{ $flat->oc_date ?? '—' }}</strong></span>
+                                <span>Date: <strong class="font-mono text-slate-800 font-bold" id="card-oc-date">{{ $cleanDate($flat->oc_date) ?: '—' }}</strong></span>
                                 @php
                                     $ocRaw = $flat->oc_copy_file ?: ($flat->oc_copy ?: ($project->oc_copy ?? null));
                                     $ocFileUrl = null;
@@ -495,8 +532,43 @@
 
             </div>
 
+            <!-- STP Statutory Verification & Certification Remarks (Read-Only) -->
+            @if($flat->is_aproved_by_dtp)
+                <div class="bg-white border border-emerald-200 rounded-xl p-4 shadow-xs">
+                    <div class="flex items-center justify-between pb-2 mb-2 border-b border-emerald-100 flex-wrap gap-2">
+                        <h3 class="text-xs font-black uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+                            <i class="bi bi-patch-check-fill text-emerald-600 text-sm"></i>
+                            <span>Senior Town Planner (STP) Certification &amp; Approval Remarks</span>
+                        </h3>
+                        <span class="text-xs font-mono font-bold text-emerald-700">
+                            Certified by {{ $flat->dtp_user_name ?? 'STP Official' }}
+                            @if($flat->dtp_approved_at)
+                                • {{ date('d M, Y h:i A', strtotime($flat->dtp_approved_at)) }}
+                            @endif
+                        </span>
+                    </div>
+                    <p class="text-xs text-emerald-950 font-medium whitespace-pre-wrap leading-relaxed">{{ $flat->dtp_approval_remarks ?: ($flat->dtp_remarks ?: 'No remarks recorded.') }}</p>
+                </div>
+            @endif
+
+            <!-- Dossier Source & Audit Info Bar (Read-Only) -->
+            <div class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
+                <div class="flex items-center gap-2">
+                    <i class="bi bi-database-check text-emerald-600"></i>
+                    <span>EWS Master Database Record: <strong class="text-slate-700 font-mono">#{{ $flat->id }}</strong> (UUID: <span class="font-mono text-slate-600">{{ $flat->secure_id }}</span>)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span>Registered by: <strong class="text-slate-700">{{ $creator->name ?? ($flat->developer_name ?? 'Developer') }}</strong></span>
+                    @if($flat->created_at)
+                        <span class="text-slate-400">•</span>
+                        <span class="font-mono text-slate-600">{{ $flat->created_at->format('d M, Y h:i A') }}</span>
+                    @endif
+                </div>
+            </div>
+
+            @if($isStp)
             <!-- ========================================================================= -->
-            <!-- 3. DEDICATED HARYANA TCP (EODB) LIVE GATEWAY & RECONCILIATION SUITE -->
+            <!-- 3. DEDICATED HARYANA TCP (EODB) LIVE GATEWAY & RECONCILIATION SUITE (STP ONLY) -->
             <!-- ========================================================================= -->
             <section id="section-tcp-suite" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                 
@@ -840,9 +912,9 @@
                                         <i class="bi bi-patch-check-fill text-emerald-600"></i>
                                         <span>TCP Official API Record</span>
                                     </label>
-                                    @if($apiSector)
+                                    @if($apiSectorFull)
                                         <div class="w-full bg-emerald-50/90 border border-emerald-300 rounded-xl px-4 py-2.5 text-sm font-bold text-emerald-950 break-words whitespace-normal leading-relaxed select-all flex items-center min-h-[44px] shadow-2xs" id="cmp-api-sector">
-                                            Sector {{ $apiSector }}
+                                            {{ $apiSectorFull }}
                                         </div>
                                     @else
                                         <div class="w-full bg-rose-50/90 border border-rose-200 rounded-xl px-4 py-2.5 text-xs font-bold text-rose-600 break-words whitespace-normal leading-relaxed flex items-center gap-2 min-h-[44px] shadow-2xs" id="cmp-api-sector" title="Data not received from Town & Country Planning API">
@@ -859,8 +931,8 @@
                                 <div class="text-xs font-bold text-slate-500 flex items-center justify-center gap-1.5 py-2.5 bg-slate-50 rounded-xl border border-slate-200">
                                     <i class="bi bi-lock-fill text-slate-400"></i> Locked (Approved)
                                 </div>
-                            @elseif($apiSector && $isStp)
-                                <button type="button" onclick="adoptFieldToInput('sector', '{{ addslashes($apiSector ?? '') }}')"
+                            @elseif($apiSectorFull && $isStp)
+                                <button type="button" onclick="adoptFieldToInput('sector', '{{ addslashes($apiSectorFull) }}')"
                                     class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black uppercase flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
                                     <i class="bi bi-lightning-charge-fill text-yellow-300"></i> Adopt Official TCP Value
                                 </button>
@@ -901,9 +973,9 @@
                                         <i class="bi bi-patch-check-fill text-emerald-600"></i>
                                         <span>TCP Official API Record</span>
                                     </label>
-                                    @if($apiArea)
+                                    @if($apiAreaFull)
                                         <div class="w-full bg-emerald-50/90 border border-emerald-300 rounded-xl px-4 py-2.5 text-sm font-bold text-emerald-950 break-words whitespace-normal leading-relaxed select-all flex items-center min-h-[44px] shadow-2xs" id="cmp-api-area">
-                                            {{ $apiArea }} Acres
+                                            {{ $apiAreaFull }}
                                         </div>
                                     @else
                                         <div class="w-full bg-rose-50/90 border border-rose-200 rounded-xl px-4 py-2.5 text-xs font-bold text-rose-600 break-words whitespace-normal leading-relaxed flex items-center gap-2 min-h-[44px] shadow-2xs" id="cmp-api-area" title="Data not received from Town & Country Planning API">
@@ -920,8 +992,8 @@
                                 <div class="text-xs font-bold text-slate-500 flex items-center justify-center gap-1.5 py-2.5 bg-slate-50 rounded-xl border border-slate-200">
                                     <i class="bi bi-lock-fill text-slate-400"></i> Locked (Approved)
                                 </div>
-                            @elseif($apiArea && $isStp)
-                                <button type="button" onclick="adoptFieldToInput('area', '{{ addslashes($apiArea ?? '') }}')"
+                            @elseif($apiAreaFull && $isStp)
+                                <button type="button" onclick="adoptFieldToInput('area', '{{ addslashes($apiAreaFull) }}')"
                                     class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black uppercase flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
                                     <i class="bi bi-lightning-charge-fill text-yellow-300"></i> Adopt Official TCP Value
                                 </button>
@@ -1238,9 +1310,7 @@
                             <i class="bi bi-chat-left-quote-fill text-emerald-700"></i>
                             <span>Official Certified STP Verification Remarks</span>
                         </div>
-                        <div class="w-full bg-white border border-emerald-200 rounded-xl px-4 py-3 text-sm text-emerald-950 font-medium whitespace-pre-wrap">
-                            {{ $flat->dtp_remarks ?: 'Dossier certified and approved in accordance with Haryana Town and Country Planning (TCP) statutory norms.' }}
-                        </div>
+                        <div class="w-full bg-white border border-emerald-200 rounded-xl px-4 py-3 text-sm text-emerald-950 font-medium whitespace-pre-wrap">{{ $flat->dtp_approval_remarks ?: ($flat->dtp_remarks ?: 'No remarks recorded.') }}</div>
                     </div>
                 @endif
 
@@ -1288,6 +1358,7 @@
 
 
             </section>
+            @endif
 
             <!-- ========================================================================= -->
             <!-- 4. RECENT AUDIT TRAIL / MODIFICATION LOGS (Collapsible) -->
@@ -1341,8 +1412,8 @@
         <!-- Compact Bottom Status Footer (Height: 28px) -->
         <footer class="bg-white border-t border-slate-200 py-1.5 px-4 text-center shrink-0">
             <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider notranslate" translate="no">
-                <span class="lang-show-en">Department of Housing for All • Developed by DITECH (CRID)</span>
-                <span class="lang-show-hi">हाउसिंग फॉर ऑल विभाग • Developed by DITECH (CRID)</span>
+                <span class="lang-show-en">Department of Housing for All • Developed by DITECH</span>
+                <span class="lang-show-hi">हाउसिंग फॉर ऑल विभाग • Developed by DITECH</span>
             </p>
         </footer>
 
@@ -1459,9 +1530,9 @@
                             <div>
                                 <div class="flex items-center justify-between mb-1">
                                     <label class="font-bold text-slate-700 uppercase">Sector Number</label>
-                                    <button type="button" onclick="copyModalField('inp-mod-sector', '{{ addslashes($api['Sector'] ?? '') }}')"
-                                        class="text-xs font-bold text-sky-600 hover:text-sky-800 {{ !empty($api['Sector']) ? '' : 'hidden' }}" id="pill-mod-sector">
-                                        ⚡ Use API: <span class="font-mono">{{ $api['Sector'] ?? '' }}</span>
+                                    <button type="button" onclick="copyModalField('inp-mod-sector', $(this).find('span').text())"
+                                        class="text-xs font-bold text-sky-600 hover:text-sky-800 {{ !empty($apiSectorFull) ? '' : 'hidden' }}" id="pill-mod-sector">
+                                        ⚡ Use API: <span class="font-mono">{{ $apiSectorFull }}</span>
                                     </button>
                                 </div>
                                 <input type="text" name="sector_no" id="inp-mod-sector" value="{{ $flat->sector_no }}"
@@ -1472,9 +1543,9 @@
                             <div>
                                 <div class="flex items-center justify-between mb-1">
                                     <label class="font-bold text-slate-700 uppercase">Total Project Area (Acres)</label>
-                                    <button type="button" onclick="copyModalField('inp-mod-area', '{{ addslashes($api['AreaInAcre'] ?? '') }}')"
-                                        class="text-xs font-bold text-sky-600 hover:text-sky-800 {{ !empty($api['AreaInAcre']) ? '' : 'hidden' }}" id="pill-mod-area">
-                                        ⚡ Use API: <span class="font-mono">{{ $api['AreaInAcre'] ?? '' }}</span>
+                                    <button type="button" onclick="copyModalField('inp-mod-area', $(this).find('span').text())"
+                                        class="text-xs font-bold text-sky-600 hover:text-sky-800 {{ !empty($apiAreaFull) ? '' : 'hidden' }}" id="pill-mod-area">
+                                        ⚡ Use API: <span class="font-mono">{{ $apiAreaFull }}</span>
                                     </button>
                                 </div>
                                 <input type="text" name="area_of_project" id="inp-mod-area" value="{{ $flat->area_of_project }}"
@@ -1543,7 +1614,7 @@
                                     </button>
                                 </div>
                                 <div class="grid grid-cols-2 gap-2">
-                                    <input type="text" name="licence_validity_date" id="inp-mod-validity" value="{{ $flat->licence_validity_date }}" placeholder="Validity Date"
+                                    <input type="text" name="licence_validity_date" id="inp-mod-validity" value="{{ $cleanDevValidity }}" placeholder="Validity Date"
                                         class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-bold focus:border-sky-500 focus:ring-1 focus:ring-sky-500 outline-none text-sm">
                                     <input type="text" name="grant_status" id="inp-mod-grant-status" value="{{ $flat->grant_status }}" placeholder="Grant Status"
                                         class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-bold focus:border-sky-500 focus:ring-1 focus:ring-sky-500 outline-none uppercase text-sm">
@@ -1714,7 +1785,8 @@
         }
 
         function scrollToTcpSuite() {
-            document.getElementById('section-tcp-suite').scrollIntoView({ behavior: 'smooth' });
+            const el = document.getElementById('section-tcp-suite') || document.getElementById('section-department-dossier');
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
         }
 
         function openReconcileModal() {
@@ -1736,6 +1808,24 @@
         function loadSampleLicence(sampleNo) {
             $('#query-licence-input').val(sampleNo);
             fetchLiveTcpLicence();
+        }
+
+        function cleanDateValue(val) {
+            const s = String(val ?? '').trim();
+            if (!s) return '';
+            return s.replace(/[T\s]+\d{1,2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:\s*(?:AM|PM))?$/i, '').trim();
+        }
+
+        function formatSectorValue(val) {
+            const s = String(val ?? '').trim();
+            if (!s || s === '—' || s.toUpperCase() === 'N/A') return '';
+            return /^sec(tor)?\b/i.test(s) ? s : 'Sector ' + s;
+        }
+
+        function formatAreaValue(val) {
+            const s = String(val ?? '').trim();
+            if (!s || s === '—' || s.toUpperCase() === 'N/A') return '';
+            return /\bacres?\b/i.test(s) ? s : s + ' Acres';
         }
 
         const TCP_NO_DATA_HTML = '<i class="bi bi-exclamation-triangle-fill text-rose-500 shrink-0 text-sm"></i> <span>Data not received from Town & Country Planning API</span>';
@@ -1868,24 +1958,28 @@
                 return;
             }
 
+            const formattedSector = formatSectorValue(data.Sector);
+            const formattedArea = formatAreaValue(data.AreaInAcre);
+
             // 1. Update Official Values in the 10 Comparison Cards
             setApiComparisonField('#cmp-api-licence', data.LicenceNo, '', true);
             setApiComparisonField('#cmp-api-project', data.ColonyName, data.ColonyName);
             setApiComparisonField('#cmp-api-developer', data.Developer, data.Developer);
             setApiComparisonField('#cmp-api-district', data.District, data.District);
-            setApiComparisonField('#cmp-api-sector', data.Sector ? ('Sector ' + data.Sector) : null);
-            setApiComparisonField('#cmp-api-area', data.AreaInAcre ? (data.AreaInAcre + ' Acres') : null);
+            setApiComparisonField('#cmp-api-sector', formattedSector || null);
+            setApiComparisonField('#cmp-api-area', formattedArea || null);
 
             // 2. Action buttons for STP adoption
             @if($isStp)
                 $('#card-action-project').html(data.ColonyName ? `<button type="button" onclick="adoptFieldToInput('project', '${escapeQuotes(data.ColonyName)}')" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black uppercase flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"><i class="bi bi-lightning-charge-fill text-yellow-300"></i> Adopt Official TCP Value</button>` : '<div class="text-xs text-slate-400 font-mono text-center py-2.5">—</div>');
                 $('#card-action-developer').html(data.Developer ? `<button type="button" onclick="adoptFieldToInput('developer', '${escapeQuotes(data.Developer)}')" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black uppercase flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"><i class="bi bi-lightning-charge-fill text-yellow-300"></i> Adopt Official TCP Value</button>` : '<div class="text-xs text-slate-400 font-mono text-center py-2.5">—</div>');
                 $('#card-action-district').html(data.District ? `<button type="button" onclick="adoptFieldToInput('district', '${escapeQuotes(data.District)}')" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black uppercase flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"><i class="bi bi-lightning-charge-fill text-yellow-300"></i> Adopt Official TCP Value</button>` : '<div class="text-xs text-slate-400 font-mono text-center py-2.5">—</div>');
-                $('#card-action-sector').html(data.Sector ? `<button type="button" onclick="adoptFieldToInput('sector', '${escapeQuotes(data.Sector)}')" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black uppercase flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"><i class="bi bi-lightning-charge-fill text-yellow-300"></i> Adopt Official TCP Value</button>` : '<div class="text-xs text-slate-400 font-mono text-center py-2.5">—</div>');
-                $('#card-action-area').html(data.AreaInAcre ? `<button type="button" onclick="adoptFieldToInput('area', '${escapeQuotes(data.AreaInAcre)}')" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black uppercase flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"><i class="bi bi-lightning-charge-fill text-yellow-300"></i> Adopt Official TCP Value</button>` : '<div class="text-xs text-slate-400 font-mono text-center py-2.5">—</div>');
+                $('#card-action-sector').html(formattedSector ? `<button type="button" onclick="adoptFieldToInput('sector', '${escapeQuotes(formattedSector)}')" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black uppercase flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"><i class="bi bi-lightning-charge-fill text-yellow-300"></i> Adopt Official TCP Value</button>` : '<div class="text-xs text-slate-400 font-mono text-center py-2.5">—</div>');
+                $('#card-action-area').html(formattedArea ? `<button type="button" onclick="adoptFieldToInput('area', '${escapeQuotes(formattedArea)}')" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black uppercase flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"><i class="bi bi-lightning-charge-fill text-yellow-300"></i> Adopt Official TCP Value</button>` : '<div class="text-xs text-slate-400 font-mono text-center py-2.5">—</div>');
                 $('#card-action-devplan').html(data.DevelopmentPlan ? `<button type="button" onclick="adoptFieldToInput('devplan', '${escapeQuotes(data.DevelopmentPlan)}')" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black uppercase flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"><i class="bi bi-lightning-charge-fill text-yellow-300"></i> Adopt Official TCP Value</button>` : '<div class="text-xs text-slate-400 font-mono text-center py-2.5">—</div>');
                 $('#card-action-purpose').html(data.Purpose ? `<button type="button" onclick="adoptFieldToInput('purpose', '${escapeQuotes(data.Purpose)}')" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black uppercase flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"><i class="bi bi-lightning-charge-fill text-yellow-300"></i> Adopt Official TCP Value</button>` : '<div class="text-xs text-slate-400 font-mono text-center py-2.5">—</div>');
-                $('#card-action-validity').html((data.LicenceValidUpto || data.Status) ? `<button type="button" onclick="adoptFieldToInput('validity', '${escapeQuotes(data.LicenceValidUpto || '')}', '${escapeQuotes(data.Status || 'Granted')}')" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black uppercase flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"><i class="bi bi-lightning-charge-fill text-yellow-300"></i> Adopt Official TCP Value</button>` : '<div class="text-xs text-slate-400 font-mono text-center py-2.5">—</div>');
+                const cleanValidity = cleanDateValue(data.LicenceValidUpto);
+                $('#card-action-validity').html((cleanValidity || data.Status) ? `<button type="button" onclick="adoptFieldToInput('validity', '${escapeQuotes(cleanValidity)}', '${escapeQuotes(data.Status || 'Granted')}')" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black uppercase flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"><i class="bi bi-lightning-charge-fill text-yellow-300"></i> Adopt Official TCP Value</button>` : '<div class="text-xs text-slate-400 font-mono text-center py-2.5">—</div>');
                 $('#card-action-case').html((data.CaseNo || data.ApplicationNo) ? `<button type="button" onclick="adoptFieldToInput('case_app', '${escapeQuotes(data.CaseNo || '')}', '${escapeQuotes(data.ApplicationNo || '')}')" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black uppercase flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"><i class="bi bi-lightning-charge-fill text-yellow-300"></i> Adopt Official TCP Value</button>` : '<div class="text-xs text-slate-400 font-mono text-center py-2.5">—</div>');
             @endif
 
@@ -1895,7 +1989,7 @@
 
             let valStr = '';
             if (data.LicenceValidUpto || data.Status) {
-                let cleanVal = String(data.LicenceValidUpto || '').replace(/\s+00:00:00(\.0+)?$/i, '').replace(/\s+12:00:00\s*AM$/i, '').trim();
+                let cleanVal = cleanDateValue(data.LicenceValidUpto);
                 valStr = 'Valid: ' + (cleanVal || '—') + ' (' + (data.Status || 'Granted') + ')';
             }
             setApiComparisonField('#cmp-api-validity', valStr);
@@ -1930,10 +2024,10 @@
                 $('#pill-mod-district').removeClass('hidden').find('span').text(currentTcpData.District);
             }
             if (currentTcpData.Sector) {
-                $('#pill-mod-sector').removeClass('hidden').find('span').text(currentTcpData.Sector);
+                $('#pill-mod-sector').removeClass('hidden').find('span').text(formatSectorValue(currentTcpData.Sector));
             }
             if (currentTcpData.AreaInAcre) {
-                $('#pill-mod-area').removeClass('hidden').find('span').text(currentTcpData.AreaInAcre);
+                $('#pill-mod-area').removeClass('hidden').find('span').text(formatAreaValue(currentTcpData.AreaInAcre));
             }
             if (currentTcpData.DevelopmentPlan) {
                 $('#pill-mod-address').removeClass('hidden').find('span').text(currentTcpData.DevelopmentPlan.slice(0, 45));
@@ -1943,7 +2037,7 @@
                 $('#pill-mod-purpose').removeClass('hidden').find('span').text(currentTcpData.Purpose.slice(0, 35));
             }
             if (currentTcpData.LicenceValidUpto || currentTcpData.Status) {
-                let cleanVal = String(currentTcpData.LicenceValidUpto || '').replace(/\s+00:00:00(\.0+)?$/i, '').replace(/\s+12:00:00\s*AM$/i, '').trim();
+                let cleanVal = cleanDateValue(currentTcpData.LicenceValidUpto);
                 $('#pill-mod-validity').removeClass('hidden').find('span').text((cleanVal || '') + ' (' + (currentTcpData.Status || 'Granted') + ')');
             }
             if (currentTcpData.CaseNo || currentTcpData.ApplicationNo) {
@@ -1959,16 +2053,15 @@
             if (currentTcpData.Developer) $('#inp-mod-developer').val(currentTcpData.Developer);
             if (currentTcpData.ColonyName) $('#inp-mod-project').val(currentTcpData.ColonyName);
             if (currentTcpData.District) $('#inp-mod-district').val(currentTcpData.District);
-            if (currentTcpData.Sector) $('#inp-mod-sector').val(currentTcpData.Sector);
-            if (currentTcpData.AreaInAcre) $('#inp-mod-area').val(currentTcpData.AreaInAcre);
+            if (currentTcpData.Sector) $('#inp-mod-sector').val(formatSectorValue(currentTcpData.Sector));
+            if (currentTcpData.AreaInAcre) $('#inp-mod-area').val(formatAreaValue(currentTcpData.AreaInAcre));
             if (currentTcpData.DevelopmentPlan) {
                 $('#inp-mod-address').val(currentTcpData.DevelopmentPlan);
                 $('#inp-mod-devplan').val(currentTcpData.DevelopmentPlan);
             }
             if (currentTcpData.Purpose) $('#inp-mod-purpose').val(currentTcpData.Purpose);
             if (currentTcpData.LicenceValidUpto) {
-                let cleanVal = String(currentTcpData.LicenceValidUpto).replace(/\s+00:00:00(\.0+)?$/i, '').replace(/\s+12:00:00\s*AM$/i, '').trim();
-                $('#inp-mod-validity').val(cleanVal);
+                $('#inp-mod-validity').val(cleanDateValue(currentTcpData.LicenceValidUpto));
             }
             if (currentTcpData.Status) $('#inp-mod-grant-status').val(currentTcpData.Status);
             if (currentTcpData.CaseNo) $('#inp-mod-case-no').val(currentTcpData.CaseNo);
@@ -2065,12 +2158,16 @@
                     });
                     return;
                 }
+            } else if (key === 'sector') {
+                $('#form-inp-sector').val(formatSectorValue(val));
+            } else if (key === 'area') {
+                $('#form-inp-area').val(formatAreaValue(val));
             } else if (key === 'devplan') {
                 $('#form-inp-devplan').val(val);
             } else if (key === 'purpose') {
                 $('#form-inp-purpose').val(val);
             } else if (key === 'validity') {
-                if (val) $('#form-inp-validity').val(val);
+                if (val) $('#form-inp-validity').val(cleanDateValue(val));
                 if (extra) $('#form-inp-grant-status').val(extra);
             } else if (key === 'case_app') {
                 if (val) $('#form-inp-case-no').val(val);
@@ -2099,11 +2196,11 @@
             if (currentTcpData.ColonyName) adoptFieldToInput('project', currentTcpData.ColonyName);
             if (currentTcpData.Developer) adoptFieldToInput('developer', currentTcpData.Developer);
             if (currentTcpData.District) adoptFieldToInput('district', currentTcpData.District);
-            if (currentTcpData.Sector) adoptFieldToInput('sector', currentTcpData.Sector);
-            if (currentTcpData.AreaInAcre) adoptFieldToInput('area', currentTcpData.AreaInAcre);
+            if (currentTcpData.Sector) adoptFieldToInput('sector', formatSectorValue(currentTcpData.Sector));
+            if (currentTcpData.AreaInAcre) adoptFieldToInput('area', formatAreaValue(currentTcpData.AreaInAcre));
             if (currentTcpData.DevelopmentPlan) adoptFieldToInput('devplan', currentTcpData.DevelopmentPlan);
             if (currentTcpData.Purpose) adoptFieldToInput('purpose', currentTcpData.Purpose);
-            if (currentTcpData.LicenceValidUpto || currentTcpData.Status) adoptFieldToInput('validity', currentTcpData.LicenceValidUpto || '', currentTcpData.Status || '');
+            if (currentTcpData.LicenceValidUpto || currentTcpData.Status) adoptFieldToInput('validity', cleanDateValue(currentTcpData.LicenceValidUpto || ''), currentTcpData.Status || '');
             if (currentTcpData.CaseNo || currentTcpData.ApplicationNo) adoptFieldToInput('case_app', currentTcpData.CaseNo || '', currentTcpData.ApplicationNo || '');
 
             Swal.fire({
@@ -2189,8 +2286,9 @@
                                     icon: 'success',
                                     title: 'Dossier Approved & Certified!',
                                     text: resp.message || 'Flat dossier has been officially verified and approved.',
-                                    timer: 2500,
-                                    showConfirmButton: false
+                                    confirmButtonText: 'OK',
+                                    confirmButtonColor: '#059669',
+                                    allowOutsideClick: false
                                 }).then(() => {
                                     window.location.reload();
                                 });
@@ -2263,7 +2361,8 @@
                             icon: 'success',
                             title: 'Dossier Updated!',
                             text: resp.message,
-                            timer: 2500
+                            confirmButtonText: 'OK',
+                            confirmButtonColor: '#059669'
                         });
                     }
                 },
@@ -2292,7 +2391,7 @@
             if (flat.district_name || flat.town_name) {
                 $('#hero-district-town').html(`<i class="bi bi-geo-alt-fill text-rose-400 text-xs"></i> ${flat.town_name || ''}, ${flat.district_name || ''} (${flat.zone_name || 'Zone'})`);
             }
-            if (flat.sector_no) $('#hero-sector').text('Sector ' + flat.sector_no);
+            if (flat.sector_no) $('#hero-sector').text(formatSectorValue(flat.sector_no));
 
             // Card 1
             if (flat.flat_number) {
@@ -2323,10 +2422,10 @@
                 $('#card-district-town').text(distTownStr);
             }
             if (flat.sector_no) {
-                $('#card-sector-no').text('Sector ' + flat.sector_no);
+                $('#card-sector-no').text(formatSectorValue(flat.sector_no));
             }
             if (flat.area_of_project) {
-                $('#card-area').text(flat.area_of_project + ' Acres');
+                $('#card-area').text(formatAreaValue(flat.area_of_project));
             }
             if (flat.address_of_project) $('#card-address').text(flat.address_of_project).attr('title', flat.address_of_project);
 
@@ -2348,8 +2447,8 @@
                 const distTownStr = (flat.town_name || '') + (flat.town_name && flat.district_name ? ', ' : '') + (flat.district_name || '—');
                 $('#cmp-dev-district').text(distTownStr);
             }
-            if (flat.sector_no) $('#cmp-dev-sector').text('Sector ' + flat.sector_no);
-            if (flat.area_of_project) $('#cmp-dev-area').text(flat.area_of_project + ' Acres');
+            if (flat.sector_no) $('#cmp-dev-sector').text(formatSectorValue(flat.sector_no));
+            if (flat.area_of_project) $('#cmp-dev-area').text(formatAreaValue(flat.area_of_project));
 
             // Grant Specifications: Inputs and Comparison boxes
             if (flat.master_development_plan !== undefined) {
@@ -2363,13 +2462,14 @@
                 $('#card-purpose').text(flat.approved_purpose || '—');
             }
             if (flat.licence_validity_date !== undefined) {
-                $('#form-inp-validity').val(flat.licence_validity_date || '');
+                $('#form-inp-validity').val(cleanDateValue(flat.licence_validity_date || ''));
             }
             if (flat.grant_status !== undefined) {
                 $('#form-inp-grant-status').val(flat.grant_status || '');
             }
             if (flat.licence_validity_date !== undefined || flat.grant_status !== undefined) {
-                const valStr = (flat.licence_validity_date || '—') + (flat.grant_status ? ' (' + flat.grant_status + ')' : '');
+                const cleanFlatVal = cleanDateValue(flat.licence_validity_date || '');
+                const valStr = (cleanFlatVal || '—') + (flat.grant_status ? ' (' + flat.grant_status + ')' : '');
                 $('#card-validity').text(valStr);
             }
             if (flat.case_no !== undefined) {

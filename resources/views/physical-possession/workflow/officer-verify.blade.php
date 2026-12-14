@@ -23,7 +23,7 @@
 
     @if(in_array($application->physical_possession_status, ['Slot Selected', 'Physical Possession Submitted', 'Site Verified']))
         <!-- Perform Verification Flow (Active Submission) -->
-        <form id="verificationForm" action="{{ route('pp.officer.verify-save', $application->secure_id) }}{{ request()->input('from') ? '?from='.request()->input('from') : '' }}" method="POST" enctype="multipart/form-data">
+        <form id="verificationForm" action="{{ route('pp.officer.verify-save', $application->secure_id) }}{{ request()->input('from') ? '?from='.request()->input('from') : '' }}" method="POST" enctype="multipart/form-data" data-pp-loading>
             @csrf
             
             <!-- Default status to Verified (automatic site verification) -->
@@ -1193,6 +1193,9 @@
                         btnCitizenAbsent.disabled = true;
                         btnCitizenAbsent.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Rescheduling...';
 
+                        if (typeof ppShowLoader === 'function') {
+                            ppShowLoader('Resetting Visit Schedule', 'Marking citizen absent & returning application to schedule pool...');
+                        }
                         verifyForm.submit();
                     }
                 });

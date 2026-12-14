@@ -23,40 +23,62 @@ class StpAuthApiController extends Controller
      */
     public function sendOtp(Request $request): JsonResponse
     {
+        $rawMobile = preg_replace('/\D+/', '', (string) $request->input('mobile', ''));
+        if (strlen($rawMobile) > 10) {
+            $rawMobile = substr($rawMobile, -10);
+        }
+        $request->merge(['mobile' => $rawMobile]);
+
         $request->validate([
-            'mobile' => ['required', 'string', 'regex:/^[0-9]{10}$/'],
+            'mobile' => ['required', 'digits:10', 'regex:/^[6-9]\d{9}$/'],
         ], [
             'mobile.required' => 'Mobile number is required.',
-            'mobile.regex' => 'Please enter a valid 10-digit mobile number.',
+            'mobile.digits' => 'Please enter a valid 10-digit mobile number.',
+            'mobile.regex' => 'Please enter a valid 10-digit Indian mobile number.',
         ]);
 
-        $mobile = trim($request->input('mobile'));
+        $config = config('otp-login.contexts.ews_stp');
+        $mobile = $request->input('mobile');
         $user = User::where('mobile', $mobile)->first();
 
         if (!$user) {
             return response()->json([
                 'success' => false,
-                'message' => 'Mobile number is not registered as an EWS STP account.'
+                'message' => $config['not_registered_message'] ?? 'Mobile number is not registered as an EWS STP account.'
             ], 404);
         }
 
-        // Validate STP Role
+        if (!$user->roleType || !$user->roleType->role_id) {
+            return response()->json([
+                'success' => false,
+                'message' => $config['not_registered_message'] ?? 'Mobile number is not registered as an EWS STP account.'
+            ], 404);
+        }
+
+        if (isset($config['scheme']) && $user->scheme !== $config['scheme']) {
+            return response()->json([
+                'success' => false,
+                'message' => $config['not_registered_message'] ?? 'Mobile number is not registered as an EWS STP account.'
+            ], 403);
+        }
+
+        // Validate STP Role strictly matching Web EWS STP login
         $userRole = $user->roleSlug();
-        if (!in_array($userRole, ['ews_developer', 'ews_stp', 'stp'], true)) {
+        if (!in_array($userRole, ['ews_stp', 'stp'], true)) {
             return response()->json([
                 'success' => false,
                 'message' => 'This account does not have STP access privileges.'
             ], 403);
         }
 
-        if ($user->Is_Active === '0' || $user->Is_Active === 0) {
+        if ($user->Is_Active === '0' || $user->Is_Active === 0 || $user->Is_Deleted === '1' || $user->Is_Deleted === 1) {
             return response()->json([
                 'success' => false,
                 'message' => 'Your account is inactive. Please contact administrator.'
             ], 403);
         }
 
-        $purpose = 'ews_developer_login';
+        $purpose = $config['otp_purpose'] ?? 'ews_stp_login';
         $logLabel = 'EWS STP Mobile API';
 
         try {
@@ -107,42 +129,57 @@ class StpAuthApiController extends Controller
      */
     public function verifyOtp(Request $request): JsonResponse
     {
+        $rawMobile = preg_replace('/\D+/', '', (string) $request->input('mobile', ''));
+        if (strlen($rawMobile) > 10) {
+            $rawMobile = substr($rawMobile, -10);
+        }
+        $rawOtp = preg_replace('/\D+/', '', (string) $request->input('otp', ''));
+        $request->merge(['mobile' => $rawMobile, 'otp' => $rawOtp]);
+
         $request->validate([
-            'mobile' => ['required', 'string', 'regex:/^[0-9]{10}$/'],
-            'otp' => ['required', 'string', 'min:4', 'max:8'],
+            'mobile' => ['required', 'digits:10', 'regex:/^[6-9]\d{9}$/'],
+            'otp' => ['required', 'digits:6'],
         ], [
             'mobile.required' => 'Mobile number is required.',
             'otp.required' => 'OTP is required.',
         ]);
 
-        $mobile = trim($request->input('mobile'));
-        $otp = trim($request->input('otp'));
+        $config = config('otp-login.contexts.ews_stp');
+        $mobile = $request->input('mobile');
+        $otp = $request->input('otp');
 
         $user = User::where('mobile', $mobile)->first();
 
-        if (!$user) {
+        if (!$user || !$user->roleType || !$user->roleType->role_id) {
             return response()->json([
                 'success' => false,
-                'message' => 'Mobile number is not registered as an EWS STP account.'
+                'message' => $config['not_registered_message'] ?? 'Mobile number is not registered as an EWS STP account.'
             ], 404);
         }
 
+        if (isset($config['scheme']) && $user->scheme !== $config['scheme']) {
+            return response()->json([
+                'success' => false,
+                'message' => $config['not_registered_message'] ?? 'Mobile number is not registered as an EWS STP account.'
+            ], 403);
+        }
+
         $userRole = $user->roleSlug();
-        if (!in_array($userRole, ['ews_developer', 'ews_stp', 'stp'], true)) {
+        if (!in_array($userRole, ['ews_stp', 'stp'], true)) {
             return response()->json([
                 'success' => false,
                 'message' => 'This account does not have STP access privileges.'
             ], 403);
         }
 
-        if ($user->Is_Active === '0' || $user->Is_Active === 0) {
+        if ($user->Is_Active === '0' || $user->Is_Active === 0 || $user->Is_Deleted === '1' || $user->Is_Deleted === 1) {
             return response()->json([
                 'success' => false,
                 'message' => 'Your account is inactive. Please contact administrator.'
             ], 403);
         }
 
-        $purpose = 'ews_developer_login';
+        $purpose = $config['otp_purpose'] ?? 'ews_stp_login';
         $result = $this->otpService->verify($mobile, $purpose, $otp);
 
         if (!$result['success']) {
@@ -208,10 +245,19 @@ class StpAuthApiController extends Controller
             'password' => 'required|string',
         ]);
 
-        $mobile = trim($request->input('mobile'));
-        $user = User::where('mobile', $mobile)
-            ->orWhere('email', $mobile)
-            ->first();
+        $config = config('otp-login.contexts.ews_stp');
+        $identifier = trim((string) $request->input('mobile'));
+        if (str_contains($identifier, '@')) {
+            $user = User::where('email', $identifier)->first();
+        } else {
+            $digits = preg_replace('/\D+/', '', $identifier);
+            if (strlen($digits) > 10) {
+                $digits = substr($digits, -10);
+            }
+            $user = User::where('mobile', $digits !== '' ? $digits : $identifier)
+                ->orWhere('email', $identifier)
+                ->first();
+        }
 
         if (!$user) {
             return response()->json([
@@ -220,11 +266,32 @@ class StpAuthApiController extends Controller
             ], 404);
         }
 
+        if (!$user->roleType || !$user->roleType->role_id) {
+            return response()->json([
+                'success' => false,
+                'message' => $config['not_registered_message'] ?? 'Mobile number is not registered as an EWS STP account.'
+            ], 403);
+        }
+
+        if (isset($config['scheme']) && $user->scheme !== $config['scheme']) {
+            return response()->json([
+                'success' => false,
+                'message' => $config['not_registered_message'] ?? 'Mobile number is not registered as an EWS STP account.'
+            ], 403);
+        }
+
         $userRole = $user->roleSlug();
-        if (!in_array($userRole, ['ews_developer', 'ews_stp', 'stp'], true)) {
+        if (!in_array($userRole, ['ews_stp', 'stp'], true)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized: STP role privileges required.'
+            ], 403);
+        }
+
+        if ($user->Is_Active === '0' || $user->Is_Active === 0 || $user->Is_Deleted === '1' || $user->Is_Deleted === 1) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Your account is inactive. Please contact administrator.'
             ], 403);
         }
 
@@ -234,6 +301,11 @@ class StpAuthApiController extends Controller
                 'message' => 'Invalid password credentials.'
             ], 401);
         }
+
+        Log::info("EWS STP logged in via password API", [
+            'user_id' => $user->id,
+            'mobile' => $user->mobile,
+        ]);
 
         $token = $user->createToken('stp_mobile_token')->plainTextToken;
         $zoneData = $this->resolveStpZoneData($user);

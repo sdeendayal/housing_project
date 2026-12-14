@@ -52,6 +52,7 @@
             </div>
         </div>
         <div class="flex items-center gap-3">
+            <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
             <div class="text-right">
                 <p class="text-xs font-bold text-slate-800">{{ $user->name }}</p>
                 <p class="text-[9px] text-slate-400 font-semibold uppercase">Beneficiary</p>

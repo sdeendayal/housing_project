@@ -1047,7 +1047,7 @@ class MMGAYBdoPossessionController extends Controller
 
             return redirect()->route('mmgay.bdo.verify-form', $application->secure_id)->with('success', 'Site coordinates captured successfully. Now proceed to E-Possession step.');
 
-        } else {
+        } elseif ($currentStatus === 'Site Verified') {
             // Stage 2: Signed report upload & BDO Official Document (PDF only)
             $request->validate([
                 'site_engineer_file' => 'required|file|mimes:pdf|max:500',
@@ -1112,6 +1112,8 @@ class MMGAYBdoPossessionController extends Controller
             ]);
 
             return redirect()->route('mmgay.bdo.dashboard')->with('success', 'Application verified and approved successfully.');
+        } else {
+            return redirect()->back()->with('error', 'Stage 2 verification is only allowed after Site Coordinates are verified.');
         }
     }
 
@@ -1311,8 +1313,28 @@ class MMGAYBdoPossessionController extends Controller
         ]);
 
         $oldStatus = $application->physical_possession_status;
-        $selectedSlot = $request->input('selected_slot');
-        $dateTime = Carbon::parse($selectedSlot);
+        $selectedSlot = trim((string) $request->input('selected_slot'));
+
+        $offeredSlots = array_values(array_filter([
+            $application->visit_slot_1,
+            $application->visit_slot_2,
+            $application->visit_slot_3,
+        ]));
+        if (!empty($offeredSlots)) {
+            $normalizedSelected = preg_replace('/\s+/', ' ', $selectedSlot);
+            $matchedOffered = collect($offeredSlots)->contains(function ($slot) use ($normalizedSelected) {
+                return preg_replace('/\s+/', ' ', trim((string) $slot)) === $normalizedSelected;
+            });
+            if (!$matchedOffered) {
+                return redirect()->back()->with('error', 'Invalid slot selected. Please choose one of the scheduled visit slots.');
+            }
+        }
+
+        try {
+            $dateTime = Carbon::parse($selectedSlot);
+        } catch (\Throwable $e) {
+            return redirect()->back()->with('error', 'Invalid slot date/time format. Please select a valid scheduled slot.');
+        }
 
         $application->update([
             'meeting_slot' => $selectedSlot,

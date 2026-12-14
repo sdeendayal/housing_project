@@ -355,48 +355,6 @@
       from { opacity: 0.35; }
       to { opacity: 1; }
    }
-   .citizen-page-loader {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-   }
-   .citizen-page-loader[hidden] {
-      display: none !important;
-   }
-   .citizen-page-loader__backdrop {
-      position: absolute;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(3px);
-   }
-   .citizen-page-loader__panel {
-      position: relative;
-      z-index: 1;
-      background: #fff;
-      border-radius: 0.625rem;
-      padding: 1rem 1.25rem;
-      text-align: center;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
-      min-width: 10rem;
-   }
-   .citizen-page-loader__spinner {
-      width: 1.75rem;
-      height: 1.75rem;
-      margin: 0 auto 0.5rem;
-      border: 2px solid #e2e8f0;
-      border-top-color: #2c3c6b;
-      border-radius: 50%;
-      animation: cl-spin 0.8s linear infinite;
-   }
-   .citizen-page-loader__text {
-      margin: 0;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: #0f172a;
-   }
    @media (min-width: 576px) {
       .cl-shell {
          max-width: 24rem;
@@ -438,7 +396,7 @@
                <span class="cl-tag"><span class="material-symbols-outlined notranslate" translate="no">sms</span> OTP</span>
             </div>
 
-            <form id="sendOtpForm" action="{{ route('citizen.login.send-otp') }}" method="POST">
+            <form id="sendOtpForm" action="{{ route('citizen.login.send-otp') }}" method="POST" data-no-loader="true">
                @csrf
 
                <div class="cl-field">
@@ -500,13 +458,10 @@
    </div>
 </div>
 
-<div id="citizenPageLoader" class="citizen-page-loader" hidden aria-live="polite" aria-busy="true">
-   <div class="citizen-page-loader__backdrop"></div>
-   <div class="citizen-page-loader__panel">
-      <div class="citizen-page-loader__spinner" aria-hidden="true"></div>
-      <p class="citizen-page-loader__text">Sending OTP, please wait...</p>
-   </div>
-</div>
+@include('partials.mmsay.citizen-page-loader', [
+   'loaderTitle' => 'Sending Verification OTP',
+   'loaderSubtitle' => 'Authenticating mobile number & dispatching secure OTP...',
+])
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>

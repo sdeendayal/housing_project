@@ -368,48 +368,6 @@
    @keyframes cl-spin {
       to { transform: rotate(360deg); }
    }
-   .citizen-page-loader {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-   }
-   .citizen-page-loader[hidden] {
-      display: none !important;
-   }
-   .citizen-page-loader__backdrop {
-      position: absolute;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(3px);
-   }
-   .citizen-page-loader__panel {
-      position: relative;
-      z-index: 1;
-      background: #fff;
-      border-radius: 0.625rem;
-      padding: 1rem 1.25rem;
-      text-align: center;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
-      min-width: 10rem;
-   }
-   .citizen-page-loader__spinner {
-      width: 1.75rem;
-      height: 1.75rem;
-      margin: 0 auto 0.5rem;
-      border: 2px solid #e2e8f0;
-      border-top-color: #2c3c6b;
-      border-radius: 50%;
-      animation: cl-spin 0.8s linear infinite;
-   }
-   .citizen-page-loader__text {
-      margin: 0;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: #0f172a;
-   }
    @media (min-width: 576px) {
       .cl-shell {
          max-width: 24rem;
@@ -466,7 +424,7 @@
                </div>
             </div>
 
-            <form id="verifyOtpForm" action="{{ route('mmgav.villager.login.verify') }}" method="POST">
+            <form id="verifyOtpForm" action="{{ route('mmgav.villager.login.verify') }}" method="POST" data-no-loader="true">
                @csrf
 
                <div class="cl-field">
@@ -499,7 +457,7 @@
                </button>
             </form>
 
-            <form id="resendOtpForm" action="{{ route('mmgav.villager.login.resend-otp') }}" method="POST">
+            <form id="resendOtpForm" action="{{ route('mmgav.villager.login.resend-otp') }}" method="POST" data-no-loader="true">
                @csrf
                <button type="submit" class="cl-btn-resend" id="resendOtpBtn">
                   <span class="btn-label-default">Resend OTP</span>
@@ -518,13 +476,14 @@
    </div>
 </div>
 
-<div id="citizenPageLoader" class="citizen-page-loader" hidden aria-live="polite" aria-busy="true">
-   <div class="citizen-page-loader__backdrop"></div>
-   <div class="citizen-page-loader__panel">
-      <div class="citizen-page-loader__spinner" aria-hidden="true"></div>
-      <p class="citizen-page-loader__text" id="citizenPageLoaderText">Please wait...</p>
-   </div>
-</div>
+@include('partials.mmgay.auth-page-loader', [
+   'loaderBadge' => 'MMGAY • Applicant Portal',
+   'loaderTitle' => 'Verifying Security Code',
+   'loaderSubtitle' => 'Authenticating your 6-digit OTP & loading Applicant Portal...',
+   'step1' => '1. Verifying OTP',
+   'step2' => '2. Auth Session',
+   'step3' => '3. Loading Portal',
+])
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
@@ -533,27 +492,18 @@
    var btn = document.getElementById('verifyOtpBtn');
    var resendForm = document.getElementById('resendOtpForm');
    var resendBtn = document.getElementById('resendOtpBtn');
-   var loader = document.getElementById('citizenPageLoader');
-   var loaderText = document.getElementById('citizenPageLoaderText');
    var otpInput = document.getElementById('otpInput');
 
-   function showPageLoader(message) {
-      if (!loader) {
-         return;
+   function showPageLoader(message, subtitle) {
+      if (typeof window.mmgayShowLoader === 'function') {
+         window.mmgayShowLoader(message, subtitle);
       }
-      if (loaderText) {
-         loaderText.textContent = message;
-      }
-      loader.removeAttribute('hidden');
-      document.body.style.overflow = 'hidden';
    }
 
    function hidePageLoader() {
-      if (!loader) {
-         return;
+      if (typeof window.mmgayHideLoader === 'function') {
+         window.mmgayHideLoader();
       }
-      loader.setAttribute('hidden', '');
-      document.body.style.overflow = '';
    }
 
    function resetResendButton() {
@@ -621,7 +571,7 @@
       }
    }
 
-   if (form && btn && loader) {
+   if (form && btn) {
       form.addEventListener('submit', function (e) {
          e.preventDefault();
 
@@ -644,20 +594,21 @@
 
          btn.classList.add('is-loading');
          btn.disabled = true;
-         showPageLoader('Verifying OTP, please wait...');
+         showPageLoader('Verifying Security Code', 'Validating 6-digit OTP & signing into MMGAY Applicant Portal...');
          form.submit();
       });
    }
 
    if (resendForm && resendBtn) {
-      resendForm.addEventListener('submit', function () {
+      resendForm.addEventListener('submit', function (e) {
+         e.preventDefault();
          if (resendBtn.classList.contains('is-loading')) {
             return;
          }
 
          resendBtn.classList.add('is-loading');
          resendBtn.disabled = true;
-         showPageLoader('Sending OTP to your mobile, please wait...');
+         showPageLoader('Resending Verification OTP', 'Generating a fresh 6-digit OTP for your mobile...');
          resendForm.submit();
       });
    }

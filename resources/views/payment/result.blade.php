@@ -66,7 +66,10 @@
 
 @section('content')
 <div class="pg-result-wrap">
-    <div class="pg-result-card" id="processingCard">
+    @php
+        $showImmediately = ($payment['status'] ?? 'FAIL') !== 'SUCCESS';
+    @endphp
+    <div class="pg-result-card {{ $showImmediately ? 'hidden' : '' }}" id="processingCard">
         <div class="pg-result-top">
             <span class="material-symbols-outlined text-[28px] mb-1">account_balance</span>
             <p class="text-[12px] font-extrabold m-0">MMSAY Payment Gateway</p>
@@ -112,7 +115,7 @@
         </div>
     </div>
 
-    <div class="pg-result-card hidden mt-3" id="finalResult">
+    <div class="pg-result-card {{ $showImmediately ? '' : 'hidden mt-3' }}" id="finalResult">
         <div class="p-5 sm:p-6 text-center">
             @if ($payment['status'] === 'SUCCESS')
                 <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
@@ -194,8 +197,8 @@
                 <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center">
                     <span class="material-symbols-outlined text-[36px]">hourglass_top</span>
                 </div>
-                <h2 class="text-base font-extrabold text-slate-800 m-0 mb-1">Payment Gateway Integration Under Process</h2>
-                <p class="text-[11px] text-slate-500 m-0 mb-4">Online Payment Facility Will Be Available Soon</p>
+                <h2 class="text-base font-extrabold text-slate-800 m-0 mb-1">Payment Status Pending</h2>
+                <p class="text-[11px] text-slate-500 m-0 mb-4">{{ $payment['message'] ?? 'Transaction status is being confirmed by the bank.' }}</p>
 
                 <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-left text-[10px] space-y-2 mb-4">
                     <div class="flex justify-between gap-2">
@@ -216,17 +219,15 @@
                     </div>
                     <div class="flex justify-between gap-2">
                         <span class="text-slate-500">Status</span>
-                        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-bold text-[9px]">RECORDED — PENDING GATEWAY</span>
+                        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-bold text-[9px]">{{ $payment['status'] ?? 'PENDING' }}</span>
                     </div>
                 </div>
 
-                <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 mb-4">
-                    <p class="text-[11px] font-bold text-emerald-800 m-0">
-                        Your payment request has been recorded successfully.
+                <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 mb-4">
+                    <p class="text-[11px] font-bold text-amber-800 m-0">
+                        Please check your transaction logs in the dashboard to verify status if needed.
                     </p>
                 </div>
-
-                <p class="text-[9px] text-slate-400 m-0 mb-4">Demo transaction — no real amount deducted.</p>
             @endif
 
             <div class="flex flex-wrap justify-center gap-2">
@@ -258,6 +259,7 @@
 @endsection
 
 @push('scripts')
+@if ($payment['status'] === 'SUCCESS')
 <script>
 (function () {
     const steps = ['step1', 'step2', 'step3', 'step4'];
@@ -288,22 +290,21 @@
                 document.getElementById('processingCard').classList.add('hidden');
                 document.getElementById('finalResult').classList.remove('hidden');
 
-                @if ($payment['status'] === 'SUCCESS')
-                    setTimeout(function() {
-                        Swal.fire({
-                            title: 'Payment Successful!',
-                            text: 'Your transaction has been processed successfully and the receipt is generated. You can now review your receipt details below.',
-                            icon: 'success',
-                            confirmButtonText: 'OK',
-                            confirmButtonColor: '#4f46e5',
-                            allowOutsideClick: true,
-                            allowEscapeKey: true
-                        });
-                    }, 300);
-                @endif
-            }, 800);
+                setTimeout(function() {
+                    Swal.fire({
+                        title: 'Payment Successful!',
+                        text: 'Your transaction has been processed successfully and the receipt is generated. You can now review your receipt details below.',
+                        icon: 'success',
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#4f46e5',
+                        allowOutsideClick: true,
+                        allowEscapeKey: true
+                    });
+                }, 300);
+            }, 400);
         }
-    }, 1200);
+    }, 600);
 })();
 </script>
+@endif
 @endpush

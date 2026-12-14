@@ -63,6 +63,7 @@
 
             <!-- Header Actions -->
             <div class="flex items-center gap-2.5">
+                <div id="google_translate_element" class="notranslate shrink-0 print:hidden" translate="no"></div>
                 <div class="relative">
                     <i class="bi bi-search absolute left-2.5 top-2 text-slate-400 text-xs"></i>
                     <input type="text" id="matrix-search-input" onkeyup="filterMatrixTable()" placeholder="Quick filter matrix..."
@@ -181,7 +182,8 @@
                         <tbody class="divide-y divide-slate-150 text-slate-700">
                             @forelse($flats as $index => $f)
                                 @php
-                                    $locationText = collect([$f->town_name, $f->district_name, $f->sector_no ? 'Sec ' . $f->sector_no : null])->filter()->join(', ');
+                                    $sectorText = $f->sector_no ? (preg_match('/^sec(tor)?\b/i', trim($f->sector_no)) ? trim($f->sector_no) : 'Sec ' . $f->sector_no) : null;
+                                    $locationText = collect([$f->town_name, $f->district_name, $sectorText])->filter()->join(', ');
                                     $planApproved = strtolower($f->approved_building_plan ?? '') === 'yes';
                                     $hasOc = !empty($f->oc_status) && strtolower($f->oc_status) !== 'pending';
                                 @endphp

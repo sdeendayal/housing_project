@@ -57,8 +57,8 @@
                 <!-- Stats compact cards -->
                 <div class="grid grid-cols-3 gap-3 pt-3">
                     <div class="bg-white/5 border border-white/10 p-2.5 rounded-xl">
-                        <div class="text-[9px] text-slate-400 font-bold uppercase tracking-wider">Total Records</div>
-                        <div class="text-sm font-black text-white mt-0.5">2,731 Files</div>
+                        <div class="text-[9px] text-slate-400 font-bold uppercase tracking-wider">Portal Access</div>
+                        <div class="text-sm font-black text-white mt-0.5">24×7 Online</div>
                     </div>
                     <div class="bg-white/5 border border-white/10 p-2.5 rounded-xl">
                         <div class="text-[9px] text-slate-400 font-bold uppercase tracking-wider">Income Status</div>
@@ -75,10 +75,9 @@
             <div class="flex items-center justify-between text-[10px] text-slate-400 border-t border-white/10 pt-4">
                 <span class="notranslate" translate="no">
                     © 2026 
-                    <span class="lang-show-en">Housing For All, Haryana. Protected by NIC.</span>
-                    <span class="lang-show-hi">हाउसिंग फॉर ऑल, हरियाणा। Protected by NIC.</span>
+                    <span class="lang-show-en">Housing For All, Haryana. Powered by DITECH.</span>
+                    <span class="lang-show-hi">हाउसिंग फॉर ऑल, हरियाणा। Powered by DITECH.</span>
                 </span>
-                <span class="font-mono text-[9px] text-amber-400">v4.8.x-ews</span>
             </div>
         </div>
 
@@ -184,19 +183,19 @@
                             </button>
                         </form>
 
-                        <!-- Guidelines PDF list -->
+                        <!-- Quick Login Information -->
                         <div class="p-2.5 bg-slate-50 border border-slate-200/60 rounded-xl space-y-1.5 text-[9px] font-semibold">
                             <div class="font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                                <i class="bi bi-file-earmark-arrow-down-fill text-blue-900"></i>
-                                <span>Guidelines & Downloads</span>
+                                <i class="bi bi-shield-fill-check text-blue-900"></i>
+                                <span>Applicant Instructions</span>
                             </div>
-                            <div class="grid grid-cols-2 gap-1">
-                                <a href="#" onclick="alert('Downloading guidelines...')" class="text-slate-655 hover:text-blue-900 transition-colors truncate">
-                                    <i class="bi bi-file-pdf"></i> EWS_Guidelines.pdf
-                                </a>
-                                <a href="#" onclick="alert('Downloading rules...')" class="text-slate-655 hover:text-blue-900 transition-colors truncate">
-                                    <i class="bi bi-file-pdf"></i> Exclusion_Rules.pdf
-                                </a>
+                            <div class="grid grid-cols-2 gap-1.5 text-slate-600">
+                                <span class="truncate flex items-center gap-1">
+                                    <i class="bi bi-phone-fill text-blue-800"></i> Use Registered Mobile
+                                </span>
+                                <span class="truncate flex items-center gap-1">
+                                    <i class="bi bi-lock-fill text-emerald-700"></i> Do Not Share OTP
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -228,7 +227,7 @@
             <!-- Footer compliant text -->
             <div class="w-full flex items-center justify-between text-[8px] text-slate-500 border-t border-white/10 pt-4 tracking-wider uppercase font-semibold">
                 <span>SECURED DLT GATEWAY</span>
-                <span>NIC Haryana Compliant</span>
+                <span>Designed &amp; Developed by DITECH</span>
             </div>
         </div>
 

@@ -58,11 +58,6 @@
             <!-- Footer Details -->
             <div class="relative z-10 flex items-center gap-6 border-t border-slate-800/60 pt-6">
                 <div>
-                    <p class="text-[10px] uppercase font-bold text-slate-500">Platform Version</p>
-                    <p class="text-xs font-extrabold text-slate-300 mt-0.5">v2.4.0 (Secure)</p>
-                </div>
-                <div class="h-6 w-[1px] bg-slate-800"></div>
-                <div>
                     <p class="text-[10px] uppercase font-bold text-slate-500">Assistance</p>
                     <p class="text-xs font-extrabold text-slate-300 mt-0.5">support-housing@hry.gov.in</p>
                 </div>

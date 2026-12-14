@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use App\Models\User;
 use App\Models\PhysicalPossessionApplication;
+use App\Services\PossessionEligibilityService;
 use Illuminate\Support\Facades\DB;
 
 class InitializePossessionApplications extends Command
@@ -67,7 +68,10 @@ class InitializePossessionApplications extends Command
                 'd.DistrictName',
                 DB::raw("COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0) as total_paid")
             ])
-            ->whereRaw("COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0) >= 60000");
+            ->whereRaw(PossessionEligibilityService::eligibleSql(
+                'COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)',
+                'pad.FlatCost'
+            ));
 
         $totalMissing = $query->count();
         $this->info("Found {$totalMissing} missing physical possession applications.");

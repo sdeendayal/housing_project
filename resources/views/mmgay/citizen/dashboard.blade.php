@@ -1141,7 +1141,7 @@
                             <span class="lang-show-en">Department of Housing For All, Government of Haryana. All rights reserved.</span>
                             <span class="lang-show-hi">हाउसिंग फॉर ऑल विभाग, हरियाणा सरकार। सर्वाधिकार सुरक्षित।</span>
                         </p>
-                        <p class="text-slate-600/90 font-medium font-mono">Designed by Citizen Resources Information Department, Haryana (CRID)</p>
+                        <p class="text-slate-600/90 font-medium font-mono">Designed by DITECH, Haryana</p>
                     </div>
                 </footer>
             </div>

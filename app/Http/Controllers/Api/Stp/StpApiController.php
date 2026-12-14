@@ -52,7 +52,21 @@ class StpApiController extends Controller
      */
     public function getZoneDistricts(Request $request): JsonResponse
     {
-        $zoneId = $request->query('zone_id');
+        $user = $request->user();
+        $zoneData = $this->resolveStpZone($user);
+        $zoneId = !empty($zoneData['zone_id']) ? $zoneData['zone_id'] : $request->query('zone_id');
+
+        if (!empty($zoneData['zone_id'])) {
+            return response()->json([
+                'success' => true,
+                'zone' => [
+                    'id' => $zoneData['zone_id'],
+                    'name' => $zoneData['zone_name'],
+                ],
+                'total_districts' => count($zoneData['districts']),
+                'districts' => $zoneData['districts'],
+            ]);
+        }
 
         if ($zoneId) {
             $zone = DB::table('ews_stp_districts')->where('id', $zoneId)->first();
@@ -81,17 +95,14 @@ class StpApiController extends Controller
             ]);
         }
 
-        $user = $request->user();
-        $zoneData = $this->resolveStpZone($user);
-
         return response()->json([
             'success' => true,
             'zone' => [
-                'id' => $zoneData['zone_id'],
+                'id' => null,
                 'name' => $zoneData['zone_name'],
             ],
-            'total_districts' => count($zoneData['districts']),
-            'districts' => $zoneData['districts'],
+            'total_districts' => 0,
+            'districts' => [],
         ]);
     }
 
@@ -120,9 +131,15 @@ class StpApiController extends Controller
             }
             $query->where('district_id', $districtId);
         } else {
-            if (!empty($zoneDistrictIds)) {
-                $query->whereIn('district_id', $zoneDistrictIds);
+            if (empty($zoneDistrictIds)) {
+                return response()->json([
+                    'success' => true,
+                    'district_id' => null,
+                    'total_towns' => 0,
+                    'towns' => [],
+                ]);
             }
+            $query->whereIn('district_id', $zoneDistrictIds);
         }
 
         $towns = $query->orderBy('name', 'asc')->get(['id', 'district_id', 'name', 'type']);
@@ -253,6 +270,15 @@ class StpApiController extends Controller
         $town = $request->town_id ? EwsTown::find($request->town_id) : null;
         $cleanName = trim($request->name);
 
+        // Resolve Zone from District first (matching Web storeProjectAjax)
+        $zone = ($district && $district->zone_id)
+            ? DB::table('ews_stp_districts')->where('id', $district->zone_id)->first()
+            : null;
+        $resolvedZoneId = $zone ? $zone->id : ($district->zone_id ?? $zoneData['zone_id']);
+        $resolvedZoneName = $zone
+            ? (str_contains(strtoupper($zone->name), 'ZONE') ? strtoupper($zone->name) : strtoupper($zone->name) . ' ZONE')
+            : $zoneData['zone_name'];
+
         $exists = EwsProject::where('district_id', $request->district_id)
             ->whereRaw('LOWER(name) = ?', [strtolower($cleanName)])
             ->first();
@@ -270,8 +296,8 @@ class StpApiController extends Controller
         }
 
         $project = EwsProject::create([
-            'zone_id' => $zoneData['zone_id'],
-            'zone_name' => $zoneData['zone_name'],
+            'zone_id' => $resolvedZoneId,
+            'zone_name' => $resolvedZoneName,
             'district_id' => $district->id,
             'district_name' => $district->name,
             'town_id' => $town ? $town->id : null,
@@ -298,11 +324,12 @@ class StpApiController extends Controller
     {
         $request->validate([
             'project_id' => 'required|exists:ews_projects,id',
-            'name' => 'required|string|max:255',
+            'name' => 'required_without:block_name|nullable|string|max:255',
+            'block_name' => 'required_without:name|nullable|string|max:255',
         ]);
 
         $projectId = (int)$request->project_id;
-        $cleanName = trim($request->name);
+        $cleanName = trim((string) ($request->input('name') ?: $request->input('block_name')));
 
         $exists = EwsBlock::where('project_id', $projectId)
             ->whereRaw('LOWER(name) = ?', [strtolower($cleanName)])
@@ -411,7 +438,7 @@ class StpApiController extends Controller
         } else {
             $districtIds = collect($zoneDistricts)->pluck('id')->filter()->toArray();
             if (empty($districtIds)) {
-                $projects = EwsProject::all();
+                $projects = EwsProject::whereIn('district_id', [])->get();
             } else {
                 $projects = EwsProject::whereIn('district_id', $districtIds)->get();
             }
@@ -436,8 +463,16 @@ class StpApiController extends Controller
     {
         $user = $request->user();
         $zoneData = $this->resolveStpZone($user);
+        $zoneDistrictIds = array_map('intval', array_column($zoneData['districts'], 'id'));
         $districtId = $request->query('district_id') ?: $request->query('dist_id');
         $projectId = $request->query('project_id');
+
+        if ($districtId && !empty($zoneDistrictIds) && !in_array((int) $districtId, $zoneDistrictIds, true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized: This district does not belong to your assigned zone.',
+            ], 403);
+        }
 
         $abbrs = $this->getFilterProjectAbbrs($zoneData['districts'], $districtId, $projectId);
 
@@ -501,8 +536,16 @@ class StpApiController extends Controller
     {
         $user = $request->user();
         $zoneData = $this->resolveStpZone($user);
+        $zoneDistrictIds = array_map('intval', array_column($zoneData['districts'], 'id'));
         $districtId = $request->query('district_id') ?: $request->query('dist_id');
         $projectId = $projectId ?: $request->query('project_id');
+
+        if ($districtId && !empty($zoneDistrictIds) && !in_array((int) $districtId, $zoneDistrictIds, true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized: This district does not belong to your assigned zone.',
+            ], 403);
+        }
 
         $abbrs = $this->getFilterProjectAbbrs($zoneData['districts'], $districtId, $projectId);
 
@@ -595,7 +638,7 @@ class StpApiController extends Controller
         }
 
         // Search query (application number, name, flat number, mobile, secure_id)
-        $search = trim($request->query('search', ''));
+        $search = trim((string) ($request->query('search') ?: $request->query('search_keyword', '')));
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('application_number', 'LIKE', "%{$search}%")
@@ -615,7 +658,19 @@ class StpApiController extends Controller
             });
         if ($block) {
             $filterBlock = trim($block);
-            $baseScopeQuery->where('flat_no', 'LIKE', "%-{$filterBlock}-%");
+            $projectsWithThisBlock = DB::table('ews_flat_abbreviations')
+                ->where('block_tower', $filterBlock)
+                ->orWhere('block_abbr', $filterBlock)
+                ->pluck('project_abbr')
+                ->unique()
+                ->toArray();
+
+            $baseScopeQuery->where(function ($q) use ($filterBlock, $projectsWithThisBlock) {
+                $q->where('flat_no', 'LIKE', "%-{$filterBlock}-%");
+                foreach ($projectsWithThisBlock as $pAbbr) {
+                    $q->orWhere('flat_no', 'LIKE', "%-{$pAbbr}-%");
+                }
+            });
         }
 
         $totalAllotted = (clone $baseScopeQuery)->count();
@@ -962,14 +1017,22 @@ class StpApiController extends Controller
             $project = DB::table('ews_projects')->where('project_abbr', $projectAbbr)->first();
         }
 
+        $zoneData = $this->resolveStpZone($user);
         $projectId = $project ? $project->id : null;
         $projectName = $project ? $project->name : null;
         $distId = $beneficiary->dist_id ?: ($project ? $project->district_id : null);
         $districtName = $beneficiary->dist_name ?: ($project ? $project->district_name : null);
         $townId = $project ? $project->town_id : null;
         $townName = $project ? $project->town_name : null;
-        $zoneId = $project ? $project->zone_id : null;
-        $zoneName = $project ? $project->zone_name : null;
+        $zoneId = $project ? ($project->zone_id ?? ($zoneData['zone_id'] ?? null)) : ($zoneData['zone_id'] ?? null);
+        $zoneName = $project ? ($project->zone_name ?? ($zoneData['zone_name'] ?? null)) : ($zoneData['zone_name'] ?? null);
+
+        $oldLetterPath = ($existingPossession && $letterPath && $existingPossession->possession_letter_path !== $letterPath)
+            ? $existingPossession->possession_letter_path
+            : null;
+        $oldPhotoPath = ($existingPossession && $photoPath && $existingPossession->beneficiary_flat_photo_path !== $photoPath)
+            ? $existingPossession->beneficiary_flat_photo_path
+            : null;
 
         try {
             $possession = DB::transaction(function () use (
@@ -1036,6 +1099,8 @@ class StpApiController extends Controller
                 }
                 if ($rawStatus === 'GIVEN') {
                     $possession->possession_given_at = now();
+                } else {
+                    $possession->possession_given_at = null;
                 }
                 $possession->save();
 
@@ -1045,11 +1110,9 @@ class StpApiController extends Controller
                 $allottedUpdate = [
                     'is_possession_given' => $isGiven,
                     'possession_status' => $rawStatus,
+                    'possession_given_at' => ($rawStatus === 'GIVEN') ? now() : null,
                     'updated_at' => now(),
                 ];
-                if ($rawStatus === 'GIVEN') {
-                    $allottedUpdate['possession_given_at'] = now();
-                }
                 DB::table('ews_allotted_8')
                     ->where('id', $beneficiary->id)
                     ->update($allottedUpdate);
@@ -1085,6 +1148,13 @@ class StpApiController extends Controller
 
                 return $possession;
             });
+
+            if ($oldLetterPath && Storage::disk('public')->exists($oldLetterPath)) {
+                Storage::disk('public')->delete($oldLetterPath);
+            }
+            if ($oldPhotoPath && Storage::disk('public')->exists($oldPhotoPath)) {
+                Storage::disk('public')->delete($oldPhotoPath);
+            }
 
             return response()->json([
                 'success' => true,

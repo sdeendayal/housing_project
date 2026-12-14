@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PhysicalPossessionApplication;
 use App\Models\ApplicationStatusLog;
 use App\Models\User;
+use App\Services\PossessionEligibilityService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\Storage;
 class PhysicalPossessionWorkflowController extends Controller
 {
     /**
-     * Display a list of eligible applicants who have paid >= 40,000.
+     * Display a list of eligible applicants meeting the dynamic threshold (₹20,000 deposit + Oct 2024 to previous month * ₹2,222).
      */
     public function officerEligibilityList(Request $request)
     {
@@ -81,7 +82,7 @@ class PhysicalPossessionWorkflowController extends Controller
             'ppa.physical_possession_status',
             DB::raw("COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0) as total_paid")
         ])
-        ->whereRaw("COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0) >= 60000");
+        ->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost'));
 
         // Search filter
         $search = $request->input('search');
@@ -95,8 +96,9 @@ class PhysicalPossessionWorkflowController extends Controller
         }
 
         $purchasers = $query->paginate(25)->withQueryString();
+        $possessionEligibility = PossessionEligibilityService::summary();
 
-        return view('physical-possession.workflow.officer-eligibility', compact('purchasers', 'search', 'officer', 'phase'));
+        return view('physical-possession.workflow.officer-eligibility', compact('purchasers', 'search', 'officer', 'phase', 'possessionEligibility'));
     }
 
     /**
@@ -546,7 +548,7 @@ class PhysicalPossessionWorkflowController extends Controller
                 ->leftJoinSub($receiptsQuery, 'crd', 'pad.AssetId', '=', 'crd.asset_number')
                 ->where('pad.IsActive', 1)
                 ->where('pad.IsDeleted', 0)
-                ->whereRaw("COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0) >= 60000");
+                ->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost'));
 
             if ($status === 'Eligible for Physical Possession') {
                 $query->where(function ($q) {
@@ -754,6 +756,7 @@ class PhysicalPossessionWorkflowController extends Controller
             $application->physical_possession_status = 'Eligible for Physical Possession';
             $application->possession_date = null;
             $application->meeting_slot = null;
+            $application->citizen_visit_date = null;
             $application->visit_slot_1 = null;
             $application->visit_slot_2 = null;
             $application->visit_slot_3 = null;
@@ -841,7 +844,7 @@ class PhysicalPossessionWorkflowController extends Controller
                 return redirect()->route('pp.officer.caste-eligibility')->with('success', 'Physical Possession application has been successfully verified and approved.');
             }
             return redirect()->route('pp.officer.possession-applications')->with('success', 'Physical Possession application has been successfully verified and approved.');
-        } else {
+        } elseif (in_array($currentStatus, ['Slot Selected', 'Physical Possession Submitted'], true)) {
             // Step 1 validation
             $request->validate([
                 'remarks' => 'required|string|max:1000',
@@ -898,6 +901,8 @@ class PhysicalPossessionWorkflowController extends Controller
                 $redirectUrl .= '?from=caste';
             }
             return redirect($redirectUrl)->with('success', 'Site verification submitted successfully. Now proceed to E-Possession step.');
+        } else {
+            return redirect()->back()->with('error', 'Verification is only allowed after the citizen selects a visit slot or during E-Possession.');
         }
     }
 
@@ -1106,7 +1111,7 @@ class PhysicalPossessionWorkflowController extends Controller
         $p = DB::table('property_private_purchasers as ppp')
             ->join('property_auction_detail as pad', 'ppp.PrivatePurchaserId', '=', 'pad.PurchaserID')
             ->where('ppp.PrivatePurchaserId', $purchaserId)
-            ->select('ppp.ApplicationNo', 'pad.AssetId', 'pad.ReceivedAmount')
+            ->select('ppp.ApplicationNo', 'pad.AssetId', 'pad.ReceivedAmount', 'pad.FlatCost')
             ->first();
 
         if (!$p) {
@@ -1124,7 +1129,7 @@ class PhysicalPossessionWorkflowController extends Controller
             return false;
         }
 
-        // 3. Total Payment Check (Initial Deposit + Installments >= 60,000)
+        // 3. Dynamic Payment Check (Total Paid >= ₹20,000 + elapsed months from Oct 2024 * ₹2,222)
         $initialDeposit = (float) ($p->ReceivedAmount ?? 0);
         $installmentPaid = 0.0;
         if ($p->AssetId) {
@@ -1135,9 +1140,11 @@ class PhysicalPossessionWorkflowController extends Controller
                 ->sum('total_paid_amount');
         }
         $totalPaid = $initialDeposit + $installmentPaid;
+        $flatCost = isset($p->FlatCost) ? (float) $p->FlatCost : null;
+        $requiredAmount = PossessionEligibilityService::requiredAmountForFlatCost($flatCost);
 
-        if ($totalPaid < 60000) {
-            $errorMessage = "Payment Check Failed: The total paid amount (Initial Deposit: ₹" . number_format($initialDeposit, 2) . " + Installments: ₹" . number_format($installmentPaid, 2) . ") is ₹" . number_format($totalPaid, 2) . ", which is less than the required ₹60,000 for Physical Possession.";
+        if ($totalPaid < $requiredAmount) {
+            $errorMessage = "Payment Check Failed: The total paid amount (Initial Deposit: ₹" . number_format($initialDeposit, 2) . " + Installments: ₹" . number_format($installmentPaid, 2) . ") is ₹" . number_format($totalPaid, 2) . ", which is less than the required ₹" . number_format($requiredAmount, 2) . " for Physical Possession.";
             return false;
         }
 
@@ -1321,7 +1328,7 @@ class PhysicalPossessionWorkflowController extends Controller
             'd.DistrictName',
             DB::raw("COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0) as total_paid")
         ])
-        ->whereRaw("COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0) >= 60000");
+        ->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost'));
 
         $missing = $query->get();
 
@@ -1405,7 +1412,7 @@ class PhysicalPossessionWorkflowController extends Controller
 
         // Clone query to calculate counts for cards
         $countQuery = clone $query;
-        $countQuery->whereRaw("COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0) >= 60000");
+        $countQuery->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost'));
 
         $search = $request->input('search');
         if ($search) {
@@ -1500,7 +1507,7 @@ class PhysicalPossessionWorkflowController extends Controller
             'ppa.physical_possession_status',
             DB::raw("COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0) as total_paid")
         ])
-        ->whereRaw("COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0) >= 60000");
+        ->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost'));
 
         $purchasers = $query->paginate(25)->withQueryString();
 
@@ -1612,7 +1619,7 @@ class PhysicalPossessionWorkflowController extends Controller
             'ppa.physical_possession_status',
             DB::raw("COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0) as total_paid")
         ])
-        ->whereRaw("COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0) >= 60000");
+        ->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost'));
 
         $records = $query->get();
 

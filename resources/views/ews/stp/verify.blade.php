@@ -97,6 +97,7 @@
 
             <!-- Profile Context Details -->
             <div class="flex items-center gap-3">
+                <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
                 <div class="text-right">
                     <div class="text-[10px] text-slate-700 font-bold flex items-center gap-1 justify-end">
                         <span>{{ $user->name }}</span>
@@ -414,8 +415,8 @@
             <footer class="bg-white border border-slate-200/90 py-2 shrink-0 rounded-xl mt-4">
                 <div class="w-full px-3 text-center">
                     <p class="text-[8.5px] font-bold text-slate-400 uppercase tracking-wider notranslate" translate="no">
-                        <span class="lang-show-en">Department of Housing for All • Developed by DITECH (CRID)</span>
-                        <span class="lang-show-hi">हाउसिंग फॉर ऑल विभाग • Developed by DITECH (CRID)</span>
+                        <span class="lang-show-en">Department of Housing for All • Developed by DITECH</span>
+                        <span class="lang-show-hi">हाउसिंग फॉर ऑल विभाग • Developed by DITECH</span>
                     </p>
                 </div>
             </footer>
@@ -786,7 +787,7 @@
                                 <div class="font-extrabold text-slate-900 text-xs">${projectName}</div>
                                 <div class="text-[10px] text-slate-500 font-medium flex items-center gap-1.5 mt-0.5 flex-wrap">
                                     ${f.developer_name ? `<span><strong class="text-slate-600 font-semibold">By:</strong> ${f.developer_name}</span>` : ''}
-                                    ${f.sector_no ? `<span class="text-amber-700 font-bold">${f.developer_name ? '• ' : ''}Sector ${f.sector_no}</span>` : ''}
+                                    ${f.sector_no ? `<span class="text-amber-700 font-bold">${f.developer_name ? '• ' : ''}${/^sec(tor)?\b/i.test(String(f.sector_no).trim()) ? f.sector_no : 'Sector ' + f.sector_no}</span>` : ''}
                                 </div>
                             </td>
                             <td class="px-4 py-2.5 font-black text-violet-700 font-mono text-sm">${f.flat_number || '—'}</td>
@@ -985,7 +986,7 @@
                 </div>
                 <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200">
                     <span class="block text-[8px] font-bold text-slate-400 uppercase font-mono">Sector / Address</span>
-                    <span class="font-bold text-slate-800">Sector ${f.sector_no || 'N/A'}</span>
+                    <span class="font-bold text-slate-800">${f.sector_no ? (/^sec(tor)?\b/i.test(String(f.sector_no).trim()) ? f.sector_no : 'Sector ' + f.sector_no) : 'N/A'}</span>
                 </div>
                 <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200">
                     <span class="block text-[8px] font-bold text-slate-400 uppercase font-mono">OC Status</span>

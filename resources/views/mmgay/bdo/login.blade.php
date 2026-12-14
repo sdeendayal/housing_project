@@ -318,6 +318,32 @@
       transform: translateY(-1px);
       box-shadow: 0 6px 18px rgba(0, 88, 188, 0.35);
    }
+   .cl-btn .btn-label-default,
+   .cl-btn .btn-label-loading {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+   }
+   .cl-btn .btn-label-loading {
+      display: none;
+   }
+   .cl-btn.is-loading .btn-label-default {
+      display: none;
+   }
+   .cl-btn.is-loading .btn-label-loading {
+      display: inline-flex;
+   }
+   .cl-btn .btn-spinner {
+      width: 0.95rem;
+      height: 0.95rem;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: bdpo-spin 0.7s linear infinite;
+   }
+   @keyframes bdpo-spin {
+      to { transform: rotate(360deg); }
+   }
 </style>
 
 <div class="cl-page">
@@ -359,7 +385,7 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('mmgay.bdo.login.submit') }}">
+            <form id="bdpoLoginForm" method="POST" action="{{ route('mmgay.bdo.login.submit') }}" data-no-loader="true">
                @csrf
 
                {{-- Username/Email --}}
@@ -430,8 +456,14 @@
                </div>
 
                <button type="submit" class="cl-btn" id="loginBtn">
-                  Login
-                  <span class="material-symbols-outlined">arrow_forward</span>
+                  <span class="btn-label-default">
+                     Login
+                     <span class="material-symbols-outlined">arrow_forward</span>
+                  </span>
+                  <span class="btn-label-loading">
+                     <span class="btn-spinner" aria-hidden="true"></span>
+                     Signing In...
+                  </span>
                </button>
             </form>
 
@@ -446,6 +478,15 @@
       </div>
    </div>
 </div>
+
+@include('partials.mmgay.auth-page-loader', [
+    'loaderBadge' => 'MMGAY • BDPO Official Portal',
+    'loaderTitle' => 'Authenticating BDPO Account',
+    'loaderSubtitle' => 'Verifying official credentials & loading Block Development Portal...',
+    'step1' => '1. Credentials',
+    'step2' => '2. Auth Session',
+    'step3' => '3. BDPO Dashboard',
+])
 
 <script>
     const togglePassword = document.querySelector('#togglePassword');
@@ -470,6 +511,31 @@
                 .then(data => {
                     captchaBox.textContent = data.captcha;
                 });
+        });
+    }
+
+    const bdpoLoginForm = document.querySelector('#bdpoLoginForm');
+    const bdpoLoginBtn = document.querySelector('#loginBtn');
+
+    if (bdpoLoginForm && bdpoLoginBtn) {
+        bdpoLoginForm.addEventListener('submit', function(e) {
+            if (bdpoLoginForm.checkValidity && !bdpoLoginForm.checkValidity()) {
+                return;
+            }
+            if (bdpoLoginBtn.disabled) {
+                e.preventDefault();
+                return;
+            }
+
+            bdpoLoginBtn.classList.add('is-loading');
+            bdpoLoginBtn.disabled = true;
+
+            if (typeof window.mmgayShowLoader === 'function') {
+                window.mmgayShowLoader(
+                    'Authenticating BDPO Account',
+                    'Verifying official credentials & loading Block Development Portal...'
+                );
+            }
         });
     }
 </script>

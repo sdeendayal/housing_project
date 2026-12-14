@@ -615,7 +615,7 @@
                     </p>
 
                     <p class="text-sm text-slate-400 mt-1">
-                        Designed & Developed by Citizen Resources Information Department, Haryana (CRID)
+                        Designed & Developed by DITECH, Haryana
                     </p>
 
                 </div>

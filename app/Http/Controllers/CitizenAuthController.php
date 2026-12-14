@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PhysicalPossessionApplication;
 use App\Models\User;
+use App\Services\PossessionEligibilityService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Response;
@@ -90,14 +91,15 @@ class CitizenAuthController extends Controller
         $ppHasApplication = $latestPpApplication !== null;
         $ppHasDraftApplication = PhysicalPossessionApplication::where('user_id', $user->id)->where('status', 'draft')->exists();
 
-        $ppMinTotalPaidRequired = 60000;
+        $ppMinTotalPaidRequired = PossessionEligibilityService::requiredAmountForFlatCost($flatCost);
         $inEligibleTable = false;
         if ($applicationNo) {
             $inEligibleTable = DB::table('mmsay_eligible_beneficiaries')
                 ->where('application_number', $applicationNo)
                 ->exists();
         }
-        $isPpEligible = $totalPaid >= $ppMinTotalPaidRequired && $inEligibleTable;
+        $isPpEligible = $inEligibleTable
+            && PossessionEligibilityService::isEligible($totalPaid, $flatCost);
 
         $applicationSections = $this->buildApplicationDetailSections(
             $user,
@@ -107,7 +109,9 @@ class CitizenAuthController extends Controller
             $flatStatus,
             $purchaseDate,
             $submittedAt,
-            $flatCost
+            $flatCost,
+            $totalPaid,
+            $outstanding
         );
 
         return view('mmsayCitizenDashboard', [
@@ -194,7 +198,7 @@ class CitizenAuthController extends Controller
 
         $hasOutstanding = $auction !== null && $outstanding > 0;
         $isFullyPaid = $auction !== null && $outstanding <= 0 && $flatCost > 0;
-        $reachedLimit = ($totalPaid >= 100000.00);
+        $reachedLimit = ($totalPaid >= 100000.00) || $isFullyPaid;
         $applicationNo = $purchaser?->ApplicationNo;
         $applicationId = $applicationNo
             ? 'HR-MMSAY-'.($purchaseDate?->format('Y') ?? now()->format('Y')).'-'.$applicationNo
@@ -262,6 +266,7 @@ class CitizenAuthController extends Controller
             (float) ($auction?->BalanceAmount ?? 0),
             $paymentDetails
         );
+        $totalPaid = $paymentSummary['totalPaid'];
         $outstanding = $paymentSummary['outstanding'];
 
         $isAllotted = $auction !== null;
@@ -283,7 +288,9 @@ class CitizenAuthController extends Controller
             $flatStatus,
             $purchaseDate,
             $submittedAt,
-            $flatCost
+            $flatCost,
+            $totalPaid,
+            $outstanding
         );
 
         return view('mmsayCitizenPropertyDetails', [
@@ -350,6 +357,27 @@ class CitizenAuthController extends Controller
         $purchaser = $this->findPurchaserForUser($user);
         $receiptNumber = $this->formatReceiptNumber($receipt->receipt_number);
 
+        $onlineTx = null;
+        if ($receiptNumber !== '—') {
+            $onlineTx = DB::table('payment_transactions')
+                ->where('asset_id', $receipt->asset_number)
+                ->where('status', 'SUCCESS')
+                ->where(function ($q) use ($receiptNumber) {
+                    $q->where('payment_id', $receiptNumber)
+                        ->orWhere('gateway_txn_id', $receiptNumber)
+                        ->orWhere('merchant_txn_no', $receiptNumber);
+                    if (strlen($receiptNumber) === 50) {
+                        $q->orWhere('payment_id', 'like', $receiptNumber . '%')
+                            ->orWhere('gateway_txn_id', 'like', $receiptNumber . '%');
+                    }
+                })
+                ->first();
+        }
+
+        $paymentMode = $onlineTx
+            ? ('Online' . (! empty($onlineTx->payment_mode) ? ' (' . $onlineTx->payment_mode . ')' : ''))
+            : 'Cash Receipt';
+
         $receiptData = [
             'receipt_number' => $receiptNumber,
             'amount' => $this->formatIndianCurrency((float) $receipt->total_paid_amount),
@@ -369,7 +397,7 @@ class CitizenAuthController extends Controller
             'district' => $receipt->district_name ?? '—',
             'city' => $receipt->city_name ?? '—',
             'sector' => $receipt->sector_name ?? '—',
-            'mode' => 'Cash Receipt',
+            'mode' => $paymentMode,
         ];
 
         $pdf = Pdf::loadView('mmsay.citizen.pdf.cash-receipt', ['receipt' => $receiptData])
@@ -402,13 +430,19 @@ class CitizenAuthController extends Controller
             (int) $mobile,
         ]);
 
+        $isMysql = in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true);
+
         return DB::table('property_private_purchasers as ppp')
             ->leftJoin('districts as d', 'ppp.DistrictId', '=', 'd.DistrictId')
             ->where('ppp.IsActive', 1)
             ->where('ppp.IsDeleted', 0)
-            ->where(function ($query) use ($variants, $mobile) {
-                $query->whereIn('ppp.MobileNo', $variants)
-                    ->orWhereRaw('RIGHT(CAST(ppp.MobileNo AS CHAR), 10) = ?', [$mobile]);
+            ->where(function ($query) use ($variants, $mobile, $isMysql) {
+                $query->whereIn('ppp.MobileNo', $variants);
+                if ($isMysql) {
+                    $query->orWhereRaw('RIGHT(CAST(ppp.MobileNo AS CHAR), 10) = ?', [$mobile]);
+                } else {
+                    $query->orWhereRaw('SUBSTR(CAST(ppp.MobileNo AS TEXT), -10) = ?', [$mobile]);
+                }
             })
             ->select('ppp.*', 'd.DistrictName')
             ->orderBy('ppp.PrivatePurchaserId')
@@ -464,7 +498,9 @@ class CitizenAuthController extends Controller
         string $flatStatus,
         ?Carbon $purchaseDate,
         ?Carbon $submittedAt,
-        float $flatCost
+        float $flatCost,
+        ?float $totalPaid = null,
+        ?float $outstanding = null
     ): array {
         if (! $purchaser) {
             return ['basicDetails' => [], 'propertyDetails' => []];
@@ -521,11 +557,13 @@ class CitizenAuthController extends Controller
             ['label' => 'Property Auction ID', 'value' => $this->detailValue($auction->PropertyAuctionId ?? null)],
             ['label' => 'Purchase Date', 'value' => $purchaseDate?->format('d M Y') ?? '—'],
             ['label' => 'Total Property Cost', 'value' => $flatCost > 0 ? $this->formatIndianCurrency($flatCost) : '—'],
-            ['label' => 'Amount Received', 'value' => $auction && (float) $auction->ReceivedAmount > 0
-                ? $this->formatIndianCurrency((float) $auction->ReceivedAmount)
+            ['label' => 'Amount Received', 'value' => $auction
+                ? (($totalPaid ?? (float) $auction->ReceivedAmount) > 0
+                    ? $this->formatIndianCurrency($totalPaid ?? (float) $auction->ReceivedAmount)
+                    : '—')
                 : '—'],
             ['label' => 'Balance Amount', 'value' => $auction
-                ? $this->formatIndianCurrency((float) $auction->BalanceAmount)
+                ? $this->formatIndianCurrency($outstanding ?? (float) $auction->BalanceAmount)
                 : '—'],
         ];
 
@@ -754,7 +792,7 @@ class CitizenAuthController extends Controller
             return $allocated > 0 ? 'partial' : 'overdue';
         }
 
-        return 'upcoming';
+        return $allocated > 0.01 ? 'partial' : 'upcoming';
     }
 
     /** @return array{totalPaid: float, outstanding: float, paymentProgress: int} */
@@ -765,16 +803,15 @@ class CitizenAuthController extends Controller
         array $paymentDetails
     ): array {
         $installments = $paymentDetails['installments'];
+        $installmentPayments = (float) ($paymentDetails['installmentPaidTotal'] ?? 0);
+        $totalPaid = $fallbackPaid + $installmentPayments;
 
-        // dd($installments);
-
-        if ($installments->isEmpty()) {
-            $totalPaid = $fallbackPaid;
-            $outstanding = $fallbackOutstanding;
+        if ($flatCost > 0) {
+            $outstanding = max(0.0, round($flatCost - $totalPaid, 2));
+        } elseif ($installments->isEmpty()) {
+            $outstanding = max(0.0, round($fallbackOutstanding - $installmentPayments, 2));
         } else {
-            $installmentPayments = (float) ($paymentDetails['installmentPaidTotal'] ?? 0);
-            $totalPaid = $fallbackPaid + $installmentPayments;
-            $outstanding = $flatCost > 0 ? max(0.0, $flatCost - $totalPaid) : 0.0;
+            $outstanding = 0.0;
         }
 
         $paymentProgress = $flatCost > 0
@@ -933,21 +970,41 @@ class CitizenAuthController extends Controller
             'upcoming' => $installments->where('status', 'upcoming')->count(),
         ];
 
+        $onlineTxModes = [];
+        $successfulTxRows = DB::table('payment_transactions')
+            ->where('asset_id', $assetId)
+            ->where('status', 'SUCCESS')
+            ->get(['payment_id', 'gateway_txn_id', 'merchant_txn_no', 'payment_mode']);
+
+        foreach ($successfulTxRows as $txRow) {
+            $modeLabel = 'Online' . (! empty($txRow->payment_mode) ? ' (' . $txRow->payment_mode . ')' : '');
+            foreach ([$txRow->payment_id, $txRow->gateway_txn_id, $txRow->merchant_txn_no] as $keyCandidate) {
+                if (! empty($keyCandidate)) {
+                    $trimmedKey = trim((string) $keyCandidate);
+                    $onlineTxModes[$trimmedKey] = $modeLabel;
+                    if (strlen($trimmedKey) > 50) {
+                        $onlineTxModes[substr($trimmedKey, 0, 50)] = $modeLabel;
+                    }
+                }
+            }
+        }
+
         $receipts = DB::table('cash_receipt_details')
             ->where('asset_number', $assetId)
             ->where('IsDeleted', 0)
             ->where('IsActive', 1)
             ->orderBy('created_date')
             ->get()
-            ->map(function ($row) {
+            ->map(function ($row) use ($onlineTxModes) {
                 $date = $row->created_date ? Carbon::parse($row->created_date) : null;
+                $formattedNumber = $this->formatReceiptNumber($row->receipt_number);
 
                 return (object) [
                     'id' => (int) $row->id,
-                    'receipt_number' => $this->formatReceiptNumber($row->receipt_number),
+                    'receipt_number' => $formattedNumber,
                     'date_formatted' => $date?->format('d M Y') ?? '—',
                     'amount_formatted' => $this->formatIndianCurrency((float) $row->total_paid_amount),
-                    'mode' => 'Cash Receipt',
+                    'mode' => $onlineTxModes[$formattedNumber] ?? 'Cash Receipt',
                 ];
             });
 

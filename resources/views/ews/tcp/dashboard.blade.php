@@ -149,6 +149,7 @@
 
                 <!-- Right Side User & Session -->
                 <div class="flex items-center gap-2">
+                    <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
                     <div class="hidden sm:flex items-center gap-2 px-2 py-0.5 bg-slate-100/90 rounded-lg border border-slate-200">
                         <div class="w-5 h-5 rounded-md bg-cyan-600 text-white flex items-center justify-center text-[10px] font-bold shadow-2xs">
                             <i class="bi bi-shield-check"></i>
@@ -640,8 +641,8 @@
     <footer class="bg-white border-t border-slate-200 py-1 shrink-0">
         <div class="w-full px-3 text-center">
             <p class="text-[8.5px] font-bold text-slate-400 uppercase tracking-wider notranslate" translate="no">
-                <span class="lang-show-en">Department of Housing for All • Developed by DITECH (CRID)</span>
-                <span class="lang-show-hi">हाउसिंग फॉर ऑल विभाग • Developed by DITECH (CRID)</span>
+                <span class="lang-show-en">Department of Housing for All • Developed by DITECH</span>
+                <span class="lang-show-hi">हाउसिंग फॉर ऑल विभाग • Developed by DITECH</span>
             </p>
         </div>
     </footer>

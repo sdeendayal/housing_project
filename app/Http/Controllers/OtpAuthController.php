@@ -68,6 +68,10 @@ class OtpAuthController extends Controller
             return back()->withInput()->with('error', $config['not_registered_message']);
         }
 
+        if ($user->isAccountDisabled()) {
+            return back()->withInput()->with('error', 'Your account is inactive. Please contact administrator.');
+        }
+
          
 
         $userRole = $user->roleSlug();
@@ -191,6 +195,10 @@ class OtpAuthController extends Controller
             return redirect()->route($config['login_route'])->with('error', $config['not_registered_message']);
         }
 
+        if ($user->isAccountDisabled()) {
+            return redirect()->route($config['login_route'])->with('error', 'Your account is inactive. Please contact administrator.');
+        }
+
         $userRole = $user->roleSlug();
         if ($context === 'citizen') {
             if ($userRole !== 'citizen') {
@@ -298,6 +306,10 @@ class OtpAuthController extends Controller
             return redirect()->route($config['login_route'])->with('error', $config['not_registered_message']);
         }
 
+        if ($user->isAccountDisabled()) {
+            return redirect()->route($config['login_route'])->with('error', 'Your account is inactive. Please contact administrator.');
+        }
+
         $userRole = $user->roleSlug();
         if ($context === 'citizen') {
             if ($userRole !== 'citizen') {
@@ -310,6 +322,14 @@ class OtpAuthController extends Controller
         } elseif ($context === 'ews_citizen') {
             if ($userRole !== 'ews_user') {
                 return redirect()->route($config['login_route'])->with('error', 'Mobile number is not registered as an EWS citizen account.');
+            }
+        } elseif ($context === 'ews_developer') {
+            if (!in_array($userRole, ['ews_developer', 'developer'], true)) {
+                return redirect()->route($config['login_route'])->with('error', $config['not_registered_message']);
+            }
+        } elseif ($context === 'ews_stp') {
+            if (!in_array($userRole, ['ews_stp', 'stp'], true)) {
+                return redirect()->route($config['login_route'])->with('error', $config['not_registered_message']);
             }
         } elseif ($context === 'department') {
             if (in_array($userRole, ['citizen', 'villager', 'mmgav_bdeo'], true)) {
@@ -361,6 +381,8 @@ class OtpAuthController extends Controller
                 $loginRoute = 'ews.citizen.login';
             } elseif ($userRole === 'ews_developer') {
                 $loginRoute = 'ews.developer.login';
+            } elseif (in_array($userRole, ['ews_stp', 'stp'], true)) {
+                $loginRoute = 'ews.stp.login';
             } elseif ($userRole === 'mmgay-dtp') {
                 $loginRoute = 'pp.dtp.login';
             } elseif (!in_array($userRole, ['citizen', 'villager', 'mmgav_bdeo'], true)) {

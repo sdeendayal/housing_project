@@ -92,6 +92,24 @@
             background-size: 200% 100%;
             animation: shimmerGlow 1.5s infinite linear;
         }
+
+        /* Ultra-Premium Full Page Loader Animations */
+        @keyframes indeterminate {
+            0% { transform: translateX(-100%) scaleX(0.2); }
+            50% { transform: translateX(0%) scaleX(0.6); }
+            100% { transform: translateX(100%) scaleX(0.2); }
+        }
+        .animate-indeterminate {
+            animation: indeterminate 1.4s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
+            transform-origin: left;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.15); opacity: 0.65; }
+        }
+        .animate-pulse-glow {
+            animation: pulseGlow 2.5s ease-in-out infinite;
+        }
     </style>
 </head>
 <body class="h-full flex overflow-hidden bg-[#f4f7fa]">
@@ -102,59 +120,79 @@
     <div class="flex-1 flex flex-col overflow-hidden h-full">
         
         <!-- Header -->
-        <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shrink-0 shadow-sm z-10">
-            <div class="flex items-center gap-3">
-                <a href="{{ route('ews.developer.dashboard') }}" class="w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 flex items-center justify-center text-sky-600 hover:bg-sky-600 hover:text-white transition-all shadow-sm">
-                    <i class="bi bi-arrow-left"></i>
+        <header class="h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/90 px-5 sm:px-6 flex items-center justify-between shrink-0 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] z-10">
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="{{ route('ews.developer.dashboard') }}" title="Back to Dashboard"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-600 text-slate-700 hover:text-white border border-slate-200 hover:border-emerald-600 text-[10px] font-black uppercase tracking-wider transition-all shadow-2xs shrink-0">
+                    <i class="bi bi-arrow-left text-xs"></i>
+                    <span class="hidden sm:inline">Back</span>
                 </a>
-                <div>
-                    <h2 class="text-xs font-black tracking-wider text-slate-800 uppercase">Register EWS Flat Details</h2>
-                    <p class="text-[8px] text-slate-400 font-mono uppercase">Private Builder Flat Entry Form</p>
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 shrink-0">
+                    <i class="bi bi-building-add text-sm"></i>
+                </div>
+                <div class="min-w-0">
+                    <h2 class="text-xs sm:text-[13px] font-black tracking-wide text-slate-900 uppercase truncate">Register EWS Flat Details</h2>
                 </div>
             </div>
 
-            <div class="text-right">
-                <div class="text-[10px] text-slate-650 font-bold flex items-center gap-1 justify-end">
-                    <span>{{ $user->name }}</span>
-                    @if(!empty($displayZoneName))
-                        <span class="text-[9px] bg-sky-100 text-sky-800 font-extrabold uppercase px-1.5 py-0.5 rounded border border-sky-200">({{ $displayZoneName }})</span>
-                    @endif
+            <div class="flex items-center gap-3 shrink-0">
+                <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
+                <div class="hidden sm:block h-6 w-px bg-slate-200"></div>
+                <div class="hidden sm:flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl bg-slate-50/90 border border-slate-200/80 shadow-2xs">
+                    <div class="text-right leading-tight">
+                        <div class="text-[10.5px] text-slate-900 font-extrabold flex items-center gap-1 justify-end">
+                            <span>{{ ucfirst($user->name ?? 'Developer') }}</span>
+                        </div>
+                        <div class="text-[8.5px] text-slate-500 font-mono">
+                            Developer • {{ $user->mobile }}
+                        </div>
+                    </div>
+                    <div class="relative shrink-0">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-600 to-teal-600 text-white font-black text-[11px] flex items-center justify-center shadow-sm">
+                            {{ strtoupper(substr($user->name ?? 'DV', 0, 2)) }}
+                        </div>
+                        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white"></span>
+                    </div>
                 </div>
-                <div class="text-[8.5px] text-slate-500 font-mono">Zone: <span class="font-bold text-slate-700 uppercase">{{ $displayZoneName ?? 'N/A' }}</span> | Mobile: {{ $user->mobile }}</div>
             </div>
         </header>
 
         <!-- Form Workspace -->
-        <div class="flex-1 overflow-y-auto p-6">
+        <div class="flex-1 overflow-y-auto px-5 sm:px-6 py-4 sm:py-5 bg-[#f3f7fc]">
             
-            <div class="w-full max-w-4xl mx-auto">
+            <div class="w-full">
                 
                 <!-- Form Card -->
-                <div class="bg-white border border-slate-200 rounded-xl shadow-sm dev-shadow overflow-hidden">
-                    <div class="px-6 py-4 border-b border-slate-150 bg-slate-50/50 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
-                                    <i class="bi bi-plus-circle text-sky-500 text-sm"></i>
-                                    Flat Registry Form
-                                </h3>
-                                <span id="mode-status-badge" class="text-[8.5px] font-black uppercase px-2 py-0.5 rounded {{ old('bulk_mode') == '1' ? 'bg-indigo-100 text-indigo-800 border border-indigo-200' : 'bg-sky-100 text-sky-800 border border-sky-200' }}">
-                                    {{ old('bulk_mode') == '1' ? 'Bulk Generation Mode' : 'Single Flat Mode' }}
-                                </span>
+                <div class="bg-white border border-slate-200/90 rounded-2xl shadow-lg shadow-slate-200/60 overflow-hidden">
+                    <div class="h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-blue-600"></div>
+                    <div class="px-6 py-4 border-b border-slate-200/80 bg-gradient-to-r from-emerald-50/80 via-white to-sky-50/70 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                                <i class="bi bi-buildings-fill text-base"></i>
                             </div>
-                            <p class="text-[8px] text-slate-400 font-mono mt-0.5 uppercase" id="mode-status-desc">
-                                {{ old('bulk_mode') == '1' ? 'Allotment record builder inputs (Bulk Generation of Multiple Flats)' : 'Allotment record builder inputs (Single Flat Entry)' }}
-                            </p>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-sm font-black uppercase tracking-wide text-slate-900">
+                                        Flat Registry Form
+                                    </h3>
+                                    <span id="mode-status-badge" class="text-[8.5px] font-black uppercase px-2 py-0.5 rounded {{ old('bulk_mode') == '1' ? 'bg-indigo-100 text-indigo-800 border border-indigo-200' : 'bg-sky-100 text-sky-800 border border-sky-200' }}">
+                                        {{ old('bulk_mode') == '1' ? 'Bulk Generation Mode' : 'Single Flat Mode' }}
+                                    </span>
+                                </div>
+                                <p class="text-[9px] text-slate-500 font-semibold mt-0.5" id="mode-status-desc">
+                                    {{ old('bulk_mode') == '1' ? 'Allotment record builder inputs (Bulk Generation of Multiple Flats)' : 'Allotment record builder inputs (Single Flat Entry)' }}
+                                </p>
+                            </div>
                         </div>
                         
-                        <div class="inline-flex p-0.5 bg-slate-200/80 rounded-lg text-[9px] font-black uppercase tracking-wider">
+                        <div class="inline-flex p-1 bg-slate-200/80 rounded-xl border border-slate-200 text-[9.5px] font-black uppercase tracking-wider shadow-inner">
                             <button type="button" id="tab-single" onclick="switchMode('single')"
-                                class="px-3 py-1 {{ old('bulk_mode') == '1' ? 'text-slate-600 hover:text-slate-800' : 'bg-white text-sky-700 shadow-sm' }} rounded-md transition-all font-black cursor-pointer">
-                                <i class="bi bi-file-earmark-plus me-0.5"></i> Single Flat
+                                class="px-3.5 py-1.5 {{ old('bulk_mode') == '1' ? 'text-slate-600 hover:text-slate-800' : 'bg-white text-sky-700 shadow-sm' }} rounded-lg transition-all font-black cursor-pointer">
+                                <i class="bi bi-file-earmark-plus me-1"></i> Single Flat
                             </button>
                             <button type="button" id="tab-bulk" onclick="switchMode('bulk')"
-                                class="px-3 py-1 {{ old('bulk_mode') == '1' ? 'bg-white text-sky-700 shadow-sm' : 'text-slate-600 hover:text-slate-800' }} rounded-md transition-all font-black cursor-pointer">
-                                <i class="bi bi-grid-3x3-gap-fill me-0.5"></i> Bulk Generation
+                                class="px-3.5 py-1.5 {{ old('bulk_mode') == '1' ? 'bg-white text-sky-700 shadow-sm' : 'text-slate-600 hover:text-slate-800' }} rounded-lg transition-all font-black cursor-pointer">
+                                <i class="bi bi-grid-3x3-gap-fill me-1"></i> Bulk Generation
                             </button>
                         </div>
                     </div>
@@ -165,18 +203,19 @@
 
                         <!-- Row 1: Register Flat & Zone -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <!-- Step 1: Register Flat Input Field -->
+                            <!-- Step 1: Register Flat Dropdown -->
                             <div class="space-y-1">
                                 <label for="register_flat" class="block text-[10px] font-black uppercase text-slate-500 tracking-wider flex items-center">
                                     <span class="px-1.5 py-0.5 rounded text-[8px] font-black uppercase bg-emerald-100 text-emerald-800 me-1.5">Step 1</span>
-                                    <span>Register Flat</span> <span class="text-red-500 ms-0.5">*</span>
+                                    <span>Select Flat / Plot</span> <span class="text-red-500 ms-0.5">*</span>
                                 </label>
                                 <div class="relative">
-                                    <input type="text" id="register_flat" name="register_flat" value="{{ old('register_flat') }}" placeholder="Enter flat name / registry title" required autocomplete="off"
+                                    <select id="register_flat" name="register_flat" required
                                         class="w-full bg-white border border-slate-250 rounded-lg px-3 py-2 text-xs text-slate-800 font-bold focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:outline-none">
-                                    <span class="absolute right-3 top-2.5 text-slate-400">
-                                        <i class="bi bi-pencil-square"></i>
-                                    </span>
+                                        <option value="" disabled {{ old('register_flat') ? '' : 'selected' }}>Choose Flat or Plot...</option>
+                                        <option value="Flat" {{ strtolower(old('register_flat', '')) == 'flat' ? 'selected' : '' }}>Flat</option>
+                                        <option value="Plot" {{ strtolower(old('register_flat', '')) == 'plot' ? 'selected' : '' }}>Plot</option>
+                                    </select>
                                 </div>
                             </div>
 
@@ -188,7 +227,7 @@
                                 </label>
                                 <select id="zone_id" name="zone_id" required
                                     class="w-full bg-slate-50 border border-slate-250 rounded-lg px-3 py-2 text-xs text-slate-800 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:outline-none font-bold">
-                                    <option value="" disabled {{ old('zone_id') ? '' : 'selected' }}>{{ old('register_flat') ? 'Choose Zone...' : '🔒 Step 1: Enter Register Flat First...' }}</option>
+                                    <option value="" disabled {{ old('zone_id') ? '' : 'selected' }}>{{ old('register_flat') ? 'Choose Zone...' : '🔒 Step 1: Select Flat / Plot First...' }}</option>
                                     @if(isset($zones))
                                         @foreach($zones as $z)
                                             <option value="{{ $z->id }}" {{ old('zone_id') == $z->id ? 'selected' : '' }}>
@@ -401,7 +440,7 @@
                             <!-- Developer Plan (PDF Max 500 KB) -->
                             <div class="space-y-1">
                                 <label for="developer_plan" class="block text-[10px] font-black uppercase text-slate-600 tracking-wider flex items-center justify-between">
-                                    <span>Developer Plan (PDF)</span>
+                                    <span>Development Plan (PDF)</span>
                                     <span class="px-1.5 py-0.2 rounded text-[8px] font-extrabold bg-amber-100 text-amber-800">Max 500 KB</span>
                                 </label>
                                 <input type="file" id="developer_plan" name="developer_plan" accept=".pdf" onchange="validateDeveloperPlanPdf(this)" disabled
@@ -519,7 +558,7 @@
                                     <div>
                                         <h4 class="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
                                             <span class="px-1.5 py-0.5 rounded text-[8px] font-black uppercase bg-indigo-100 text-indigo-800">Step 10</span>
-                                            <span>Approved of Building Plan</span>
+                                            <span>Approval of Building Plan</span>
                                         </h4>
                                         <p class="text-[9px] text-slate-400 font-mono">Town & Country Planning statutory building approval</p>
                                     </div>
@@ -533,7 +572,7 @@
                                 <!-- Dropdown: Approved of Building Plan (Yes/No) -->
                                 <div class="space-y-1">
                                     <label for="approved_building_plan" class="block text-[10px] font-black uppercase text-slate-600 tracking-wider">
-                                        Approved of Building Plan <span class="text-red-500">*</span>
+                                        Approval of Building Plan <span class="text-red-500">*</span>
                                     </label>
                                     <select id="approved_building_plan" name="approved_building_plan" onchange="handleApprovedBuildingPlanChange()" disabled required
                                         class="w-full bg-slate-100 cursor-not-allowed opacity-60 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 font-bold focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
@@ -1468,7 +1507,7 @@
                 Swal.fire({
                     icon: 'error',
                     title: 'Invalid File Type',
-                    text: 'Developer Plan must be a PDF document (.pdf only).',
+                    text: 'Development Plan must be a PDF document (.pdf only).',
                     confirmButtonColor: '#ef4444'
                 });
                 initSequentialLockState();
@@ -1481,7 +1520,7 @@
                 Swal.fire({
                     icon: 'warning',
                     title: 'File Too Large (Max 500 KB)',
-                    html: `Uploaded Developer Plan size is <strong>${sizeInKb} KB</strong>.<br>Maximum allowed file size is <strong>500 KB</strong>.<br><br>Please compress the PDF and upload again.`,
+                    html: `Uploaded Development Plan size is <strong>${sizeInKb} KB</strong>.<br>Maximum allowed file size is <strong>500 KB</strong>.<br><br>Please compress the PDF and upload again.`,
                     confirmButtonColor: '#f59e0b'
                 });
                 initSequentialLockState();
@@ -1498,7 +1537,7 @@
             });
             Toast.fire({
                 icon: 'success',
-                title: `Developer Plan PDF verified (${sizeInKb} KB)`
+                title: `Development Plan PDF verified (${sizeInKb} KB)`
             });
             initSequentialLockState();
             return true;
@@ -1643,7 +1682,7 @@
                     zoneSelect.value = '';
                     $(zoneSelect).val('');
                 }
-                updateSelectLock(zoneSelect, false, "🔒 Step 1: Enter Register Flat First...");
+                updateSelectLock(zoneSelect, false, "🔒 Step 1: Select Flat / Plot First...");
             }
 
             // Step 3: District Lock State (requires Step 1 & Step 2)
@@ -1651,7 +1690,7 @@
                 updateSelectLock(districtSelect, true, "Choose a district...");
             } else {
                 let placeholder = "🔒 Step 2: Select Zone First...";
-                if (!hasRegFlat) placeholder = "🔒 Step 1: Enter Register Flat First...";
+                if (!hasRegFlat) placeholder = "🔒 Step 1: Select Flat / Plot First...";
                 updateSelectLock(districtSelect, false, placeholder);
             }
 
@@ -1660,7 +1699,7 @@
                 updateSelectLock(townSelect, true, "Choose a town...");
             } else {
                 let placeholder = "🔒 Step 3: Select District First...";
-                if (!hasRegFlat) placeholder = "🔒 Step 1: Enter Register Flat First...";
+                if (!hasRegFlat) placeholder = "🔒 Step 1: Select Flat / Plot First...";
                 else if (!hasZone) placeholder = "🔒 Step 2: Select Zone First...";
                 updateSelectLock(townSelect, false, placeholder);
             }
@@ -1670,7 +1709,7 @@
                 updateInputLock(devNameInput, true, "Enter Developer Name...");
             } else {
                 let placeholder = "🔒 Step 4: Select Town First...";
-                if (!hasRegFlat) placeholder = "🔒 Step 1: Enter Register Flat First...";
+                if (!hasRegFlat) placeholder = "🔒 Step 1: Select Flat / Plot First...";
                 else if (!hasZone) placeholder = "🔒 Step 2: Select Zone First...";
                 else if (!hasDist) placeholder = "🔒 Step 3: Select District First...";
                 updateInputLock(devNameInput, false, placeholder);
@@ -1686,7 +1725,7 @@
                 }
             } else {
                 let placeholder = "🔒 Step 5: Enter Developer Name First...";
-                if (!hasRegFlat) placeholder = "🔒 Step 1: Enter Register Flat First...";
+                if (!hasRegFlat) placeholder = "🔒 Step 1: Select Flat / Plot First...";
                 else if (!hasZone) placeholder = "🔒 Step 2: Select Zone First...";
                 else if (!hasDist) placeholder = "🔒 Step 3: Select District First...";
                 else if (!hasTown) placeholder = "🔒 Step 4: Select Town First...";
@@ -3348,7 +3387,7 @@
 
             if (!regFlatVal) {
                 e.preventDefault();
-                Swal.fire({ icon: 'warning', title: 'Step 1 Incomplete', text: 'Please enter Register Flat name or title.', confirmButtonColor: '#0284c7' });
+                Swal.fire({ icon: 'warning', title: 'Step 1 Incomplete', text: 'Please select Flat or Plot.', confirmButtonColor: '#0284c7' });
                 const el = document.getElementById('register_flat'); if (el) el.focus();
                 return;
             }
@@ -3567,6 +3606,18 @@
                 if (rfo) rfo.disabled = true;
             }
 
+            // Trigger Ultra-Premium Full Page Loader
+            const isBulkMode = document.getElementById('bulk_mode') && document.getElementById('bulk_mode').value === '1';
+            const title = isBulkMode 
+                ? 'Generating & Saving Bulk Flats...' 
+                : 'Saving & Registering Flat Details...';
+            const subtitle = isBulkMode
+                ? 'Generating allotment range, uploading documents & committing to database...'
+                : 'Securing allotment records, verifying statutory parameters & saving documents...';
+            const badge = isBulkMode ? 'Bulk Generation Active' : 'Registry Processing';
+
+            showFullPageLoader(title, subtitle, badge);
+
             const btn = this.querySelector('button[type="submit"]');
             if (btn) {
                 btn.innerHTML = '<i class="bi bi-arrow-repeat animate-spin"></i> Saving Entry...';
@@ -3679,6 +3730,103 @@
                 }
             });
         }
+
+        // Full-Page Overlay Loader Controller
+        function showFullPageLoader(title = 'Saving Flat Details...', subtitle = 'Validating statutory parameters, securing documents & updating EWS records...', badge = 'Processing Registry') {
+            const loader = document.getElementById('full-page-loader');
+            const card = document.getElementById('full-page-loader-card');
+            if (!loader) return;
+
+            const titleEl = document.getElementById('full-loader-title');
+            const subtitleEl = document.getElementById('full-loader-subtitle');
+            const badgeEl = document.getElementById('full-loader-badge');
+
+            if (titleEl) titleEl.textContent = title;
+            if (subtitleEl) subtitleEl.textContent = subtitle;
+            if (badgeEl) badgeEl.textContent = badge;
+
+            loader.classList.remove('hidden', 'pointer-events-none');
+            loader.classList.add('flex');
+            // Force reflow for CSS animation
+            void loader.offsetWidth;
+            loader.classList.remove('opacity-0');
+            loader.classList.add('opacity-100');
+            if (card) {
+                card.classList.remove('scale-95');
+                card.classList.add('scale-100');
+            }
+        }
+
+        function hideFullPageLoader() {
+            const loader = document.getElementById('full-page-loader');
+            const card = document.getElementById('full-page-loader-card');
+            if (!loader) return;
+
+            loader.classList.remove('opacity-100');
+            loader.classList.add('opacity-0');
+            if (card) {
+                card.classList.remove('scale-100');
+                card.classList.add('scale-95');
+            }
+            setTimeout(() => {
+                loader.classList.remove('flex');
+                loader.classList.add('hidden', 'pointer-events-none');
+            }, 300);
+        }
+
+        // Hide loader when navigating back via browser history / bfcache
+        window.addEventListener('pageshow', function() {
+            hideFullPageLoader();
+        });
     </script>
+
+    <!-- Full-Page Ultra-Premium Loader Overlay -->
+    <div id="full-page-loader" class="fixed inset-0 z-[999999] hidden items-center justify-center bg-slate-950/70 backdrop-blur-md transition-all duration-300 opacity-0 pointer-events-none select-none" aria-live="assertive" aria-busy="true">
+        <div class="relative bg-white/95 backdrop-blur-xl border border-sky-100 rounded-3xl p-7 sm:p-9 shadow-2xl flex flex-col items-center justify-center max-w-sm w-full mx-4 text-center transform scale-95 transition-all duration-300" id="full-page-loader-card">
+            <!-- Ambient Background Glows -->
+            <div class="absolute -top-10 -left-10 w-36 h-36 bg-sky-400/25 rounded-full blur-2xl pointer-events-none animate-pulse-glow"></div>
+            <div class="absolute -bottom-10 -right-10 w-36 h-36 bg-indigo-500/25 rounded-full blur-2xl pointer-events-none animate-pulse-glow" style="animation-delay: 1.2s;"></div>
+
+            <!-- Multi-ring Spinner with Haryana Emblem / Icon -->
+            <div class="relative w-20 h-20 flex items-center justify-center mb-4">
+                <!-- Outer gradient spinning ring -->
+                <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-sky-500 border-r-indigo-600 animate-spin" style="animation-duration: 1.1s;"></div>
+                <!-- Inner reverse spinning ring -->
+                <div class="absolute inset-2 rounded-full border-3 border-transparent border-b-emerald-500 border-l-sky-400 animate-spin" style="animation-direction: reverse; animation-duration: 0.9s;"></div>
+                <!-- Center Emblem / Building Badge -->
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-slate-900 via-sky-950 to-slate-900 text-white flex items-center justify-center shadow-lg shadow-sky-500/30 ring-2 ring-white/80 z-10">
+                    @if(file_exists(public_path('Haryana_emblem.png')))
+                        <img src="{{ asset('Haryana_emblem.png') }}" class="w-7 h-7 object-contain brightness-0 invert drop-shadow" alt="Haryana">
+                    @else
+                        <i class="bi bi-buildings-fill text-sky-400 text-lg"></i>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Status Pill Badge -->
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-[10px] font-black uppercase tracking-wider mb-2">
+                <span class="w-2 h-2 rounded-full bg-sky-500 animate-ping"></span>
+                <span id="full-loader-badge">Processing Registry</span>
+            </div>
+
+            <!-- Loading Title -->
+            <h3 class="text-sm font-black uppercase tracking-wider text-slate-800" id="full-loader-title">
+                Saving Flat Details...
+            </h3>
+            <p class="text-[10.5px] text-slate-500 font-medium mt-1 leading-relaxed px-2" id="full-loader-subtitle">
+                Validating statutory parameters, securing documents & updating EWS records...
+            </p>
+
+            <!-- Animated Gradient Progress Bar -->
+            <div class="w-full bg-slate-100 rounded-full h-1.5 mt-5 overflow-hidden border border-slate-200/60 p-[1px]">
+                <div class="h-full bg-gradient-to-r from-sky-500 via-indigo-500 to-emerald-400 rounded-full animate-indeterminate"></div>
+            </div>
+
+            <!-- Safe Guard Notice -->
+            <p class="text-[9px] text-slate-400 font-mono mt-3.5 flex items-center gap-1">
+                <i class="bi bi-shield-lock-fill text-emerald-500"></i> Please do not refresh or close this window
+            </p>
+        </div>
+    </div>
 </body>
 </html>

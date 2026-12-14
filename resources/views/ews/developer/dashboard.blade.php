@@ -129,13 +129,13 @@
     <div class="flex-1 flex flex-col overflow-hidden h-full">
         
         <!-- Header -->
-        <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shrink-0 shadow-sm z-10">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600">
-                    <i class="bi bi-shield-fill-check"></i>
+        <header class="h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/90 px-5 sm:px-6 flex items-center justify-between shrink-0 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] z-10">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-blue-600 to-sky-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
+                    <i class="bi bi-shield-fill-check text-sm"></i>
                 </div>
-                <div>
-                    <h2 class="text-xs font-black tracking-wider text-slate-800 uppercase">
+                <div class="min-w-0">
+                    <h2 class="text-xs sm:text-[13px] font-black tracking-wide text-slate-900 uppercase truncate">
                         @if($currentView === 'district')
                             {{ !empty($user->district_name) ? (str_contains(strtoupper($user->district_name), 'ZONE') ? strtoupper($user->district_name) : strtoupper($user->district_name) . ' Zone') : 'Zone' }} Master Registry
                         @elseif($currentView === 'my_flats')
@@ -144,22 +144,30 @@
                             Developer Command Dashboard
                         @endif
                     </h2>
-                    <p class="text-[8px] text-slate-455 font-mono uppercase">EWS Builder Housing Administration</p>
                 </div>
             </div>
 
             <!-- Profile context details -->
-            <div class="flex items-center gap-3">
-                <div class="text-right">
-                    <div class="text-[10px] text-slate-700 font-bold flex items-center gap-1 justify-end">
-                        <span>{{ $user->name }}</span>
-                        <i class="bi bi-person-circle text-sky-600"></i>
+            <div class="flex items-center gap-3 shrink-0">
+                <div id="google_translate_element" class="notranslate shrink-0" translate="no"></div>
+                <div class="hidden sm:block h-6 w-px bg-slate-200"></div>
+                <div class="hidden sm:flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl bg-slate-50/90 border border-slate-200/80 shadow-2xs">
+                    <div class="text-right leading-tight">
+                        <div class="text-[10.5px] text-slate-900 font-extrabold flex items-center gap-1 justify-end">
+                            <span>{{ ucfirst($user->name ?? 'Developer') }}</span>
+                        </div>
+                        <div class="text-[8.5px] text-slate-500 font-mono">
+                            Developer • {{ $user->mobile }}
+                        </div>
                     </div>
-                    <div class="text-[8.5px] text-slate-500 font-mono">
-                        Developer Portal | Mobile: {{ $user->mobile }}
+                    <div class="relative shrink-0">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-sky-500 text-white font-black text-[11px] flex items-center justify-center shadow-sm">
+                            {{ strtoupper(substr($user->name ?? 'DV', 0, 2)) }}
+                        </div>
+                        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white"></span>
                     </div>
                 </div>
-                <a href="{{ route('ews.developer.logout') }}" class="md:hidden px-3 py-1.5 bg-red-50 text-red-650 rounded-lg text-[9px] font-black uppercase border border-red-100">
+                <a href="{{ route('ews.developer.logout') }}" class="md:hidden px-3 py-1.5 bg-red-50 text-red-600 rounded-lg text-[9px] font-black uppercase border border-red-200">
                     Logout
                 </a>
             </div>
@@ -169,18 +177,31 @@
         <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5 custom-scroll">
             
             @if($currentView === 'dashboard')
-                <!-- DASHBOARD VIEW: OVERVIEW TELEMETRY & PROJECT BREAKDOWN -->
-                
-                <!-- Sleek Compact Welcome Header -->
-                <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 rounded-xl px-4 py-2.5 text-white shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 relative overflow-hidden">
-                    <div class="flex items-center gap-3 relative z-10">
-                        <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0">
-                            <i class="bi bi-speedometer2 text-sm"></i>
+                <!-- DASHBOARD VIEW: VIBRANT ROYAL SAPPHIRE BANNER -->
+                <div class="relative rounded-2xl px-5 py-3.5 text-white shadow-md shadow-blue-600/15 overflow-hidden bg-gradient-to-r from-blue-700 via-indigo-600 to-sky-600 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <!-- Subtle decorative highlights -->
+                    <div class="pointer-events-none absolute -right-10 -top-12 w-44 h-44 rounded-full bg-white/15 blur-2xl"></div>
+                    <div class="pointer-events-none absolute left-1/3 -bottom-16 w-44 h-44 rounded-full bg-sky-300/20 blur-2xl"></div>
+
+                    <div class="flex items-center gap-3.5 relative z-10 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 backdrop-blur-md flex items-center justify-center text-white shadow-sm shrink-0">
+                            <i class="bi bi-buildings-fill text-lg"></i>
                         </div>
-                        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-                            <h2 class="text-xs font-black tracking-tight text-white uppercase">Welcome, {{ $user->name }}</h2>
-                            <span class="text-[9px] text-slate-400 font-mono hidden md:inline">| EWS Developer Portal</span>
+                        <div class="min-w-0">
+                            <h2 class="text-sm sm:text-base font-black tracking-tight text-white uppercase">Welcome back, {{ $user->name }}</h2>
                         </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 relative z-10 shrink-0">
+                        <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 border border-white/20 backdrop-blur-md text-[10px] font-mono text-white">
+                            <i class="bi bi-calendar3 text-sky-100"></i>
+                            <span>{{ now()->format('d M Y') }}</span>
+                        </div>
+                        <a href="{{ route('ews.developer.flats.create') }}"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-700 text-[10px] font-black uppercase tracking-wider shadow-sm transition-all">
+                            <i class="bi bi-plus-circle-fill text-xs"></i>
+                            <span>Register New Flat</span>
+                        </a>
                     </div>
                 </div>
 
@@ -302,7 +323,6 @@
                         <div>
                             <div class="flex items-center gap-2">
                                 <h3 class="text-xs font-black uppercase tracking-wider text-slate-800">My Registered Builder Flats Matrix</h3>
-                                <span class="px-1.5 py-0.2 bg-sky-100 text-sky-800 border border-sky-200 rounded text-[8px] font-black uppercase font-mono">Developer View</span>
                             </div>
                         </div>
                     </div>

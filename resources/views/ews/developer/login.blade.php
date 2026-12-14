@@ -98,8 +98,8 @@
                         <span class="font-medium text-slate-200">Instant Mobile OTP Enrollment & Dashboard Access</span>
                     </div>
                     <div class="flex items-center gap-2.5 p-2 rounded-xl bg-white/5 border border-white/10 backdrop-blur-md">
-                        <i class="bi bi-diagram-3-fill text-indigo-400 text-sm shrink-0"></i>
-                        <span class="font-medium text-slate-200">End-to-End Unit Registry & Handover Audit Trail</span>
+                        <i class="bi bi-building-add text-indigo-400 text-sm shrink-0"></i>
+                        <span class="font-medium text-slate-200">Single &amp; Bulk EWS Flat Registration with STP Tracking</span>
                     </div>
                 </div>
             </div>
@@ -107,9 +107,9 @@
             <!-- Bottom Compliance Tag -->
             <div class="relative z-10 flex items-center justify-between text-[9px] text-slate-400 border-t border-white/10 pt-2.5 font-mono">
                 <span class="flex items-center gap-1.5 text-emerald-400 font-bold">
-                    <i class="bi bi-lock-fill"></i> 256-Bit SSL Secured
+                    <i class="bi bi-shield-check"></i> Housing For All • Haryana
                 </span>
-                <span>RERA & HSVP Compliant</span>
+                <span>Designed &amp; Developed by DITECH</span>
             </div>
         </div>
 
@@ -127,7 +127,6 @@
                         <div class="text-[8px] text-slate-500 font-mono">HOUSING FOR ALL HARYANA</div>
                     </div>
                 </div>
-                <span class="text-[8px] text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full font-bold font-mono">OFFICIAL</span>
             </div>
 
             <!-- Main Content Area -->
@@ -139,9 +138,6 @@
                         <h3 class="text-xl font-black tracking-tight text-slate-900 brand-font">
                             Developer Gateway
                         </h3>
-                        <span class="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 uppercase tracking-wider">
-                            Official
-                        </span>
                     </div>
                     <p class="text-slate-500 text-[11px]">
                         Sign in with your registered mobile or register a new development entity.
@@ -357,41 +353,10 @@
 
     </div>
 
-    <!-- ============================================================== -->
-    <!-- HIGH-TECH THEME LOADER MODAL                                   -->
-    <!-- ============================================================== -->
-    <div id="themeLoader" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex-col items-center justify-center transition-all duration-300">
-        <div class="relative flex flex-col items-center max-w-sm text-center p-7 rounded-3xl bg-slate-900/95 border border-slate-700/60 shadow-2xl">
-            <!-- Orbital Spinner Container -->
-            <div class="relative w-16 h-16 mb-5">
-                <div class="orbital-spinner w-16 h-16"></div>
-                <div class="absolute inset-0 flex items-center justify-center">
-                    <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-500 to-emerald-400 flex items-center justify-center text-white shadow-lg">
-                        <i class="bi bi-shield-lock-fill text-sm"></i>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Status Header -->
-            <h4 class="text-base font-black text-white uppercase brand-font tracking-wide mb-1" id="loaderTitle">
-                Authenticating Session
-            </h4>
-            <p class="text-[11px] text-slate-400 font-normal leading-relaxed" id="loaderSubtitle">
-                Generating 256-bit encrypted security token and verifying gateway handshake...
-            </p>
-
-            <div class="w-full bg-slate-800 h-1 rounded-full mt-5 overflow-hidden">
-                <div class="bg-gradient-to-r from-indigo-500 via-emerald-400 to-indigo-500 h-full rounded-full w-2/3 animate-[spin_2s_linear_infinite]" style="animation: shimmer 1.5s infinite;"></div>
-            </div>
-        </div>
-    </div>
-
-    <style>
-        @keyframes shimmer {
-            0% { transform: translateX(-100%); }
-            100% { transform: translateX(200%); }
-        }
-    </style>
+    @include('partials.ews.developer-auth-loader', [
+        'defaultTitle' => 'Authorizing Developer Gateway',
+        'defaultSubtitle' => 'Establishing 256-bit encrypted security token and verifying handshake...'
+    ])
 
     <!-- Interactive Scripts -->
     <script>
@@ -423,18 +388,6 @@
                 loginBtn.className = "flex-1 py-1.5 px-3 rounded-lg flex items-center justify-center gap-1.5 transition-all duration-200 shadow-sm bg-white text-indigo-700 font-extrabold cursor-pointer";
 
                 setTimeout(() => document.getElementById('login_mobile')?.focus(), 30);
-            }
-        }
-
-        function showThemeLoader(subtitleText = null) {
-            const loader = document.getElementById('themeLoader');
-            if (loader) {
-                if (subtitleText) {
-                    const sub = document.getElementById('loaderSubtitle');
-                    if (sub) sub.innerText = subtitleText;
-                }
-                loader.classList.remove('hidden');
-                loader.classList.add('flex');
             }
         }
 

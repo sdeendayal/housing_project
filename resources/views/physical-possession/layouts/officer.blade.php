@@ -125,18 +125,24 @@
                     <div class="pp-page-sub text-truncate">{{ $officer->name }}</div>
                 </div>
             </div>
-            <div class="d-flex align-items-center gap-2 shrink-0">
-            <button class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="ppToggleTheme()" title="Toggle theme">
-                <i class="bi bi-moon-stars"></i>
-            </button>
-            <a href="{{ route('pp.officer.logout') }}" class="btn btn-sm btn-outline-danger py-0 px-2 d-flex align-items-center gap-1" title="Logout">
-                <i class="bi bi-box-arrow-right"></i>
-                <span class="d-none d-sm-inline">Logout</span>
-            </a>
+            <div class="d-flex align-items-center gap-2 shrink-0 flex-wrap justify-content-end">
+                <div id="google_translate_element" class="notranslate" translate="no"></div>
+                <button class="btn btn-sm btn-outline-secondary py-1 px-2 d-inline-flex align-items-center" style="height: 28px;" onclick="ppToggleTheme()" title="Toggle theme">
+                    <i class="bi bi-moon-stars"></i>
+                </button>
+                <a href="{{ route('pp.officer.logout') }}" class="btn btn-sm btn-outline-danger py-1 px-2 d-inline-flex align-items-center gap-1" style="height: 28px;" title="Logout">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span class="d-none d-sm-inline">Logout</span>
+                </a>
             </div>
         </div>
 
         @yield('content')
+
+        <footer class="pp-footer pp-no-print">
+            <span>Housing For All Department, Haryana</span>
+            <span class="pp-footer__brand">Designed &amp; Developed by <strong>DITECH</strong></span>
+        </footer>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

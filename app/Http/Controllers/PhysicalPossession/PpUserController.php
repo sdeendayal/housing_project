@@ -5,6 +5,7 @@ namespace App\Http\Controllers\PhysicalPossession;
 use App\Http\Controllers\Controller;
 use App\Services\PhysicalPossessionAssetService;
 use App\Services\OtpVerificationService;
+use App\Services\PossessionEligibilityService;
 use App\Models\ApplicationStatusLog;
 use App\Models\AllotmentTable2;
 use App\Models\Otp;
@@ -20,8 +21,6 @@ use Illuminate\Support\Facades\Storage;
 
 class PpUserController extends Controller
 {
-    private const PP_MIN_TOTAL_PAID = 60000;
-
     public function __construct(
         private PhysicalPossessionAssetService $assetService,
         private OtpVerificationService $otpService
@@ -1115,7 +1114,7 @@ class PpUserController extends Controller
         ];
     }
 
-    /** @return array{initial_deposit: float, installment_paid: float, total_paid: float} */
+    /** @return array{initial_deposit: float, installment_paid: float, total_paid: float, flat_cost: float} */
     private function resolvePpTotalAmountPaid(User $user): array
     {
         $purchaser = $this->findPurchaserForUser($user);
@@ -1125,6 +1124,7 @@ class PpUserController extends Controller
                 'initial_deposit' => 0.0,
                 'installment_paid' => 0.0,
                 'total_paid' => 0.0,
+                'flat_cost' => 0.0,
             ];
         }
 
@@ -1136,6 +1136,7 @@ class PpUserController extends Controller
             ->first();
 
         $initialDeposit = (float) ($auction?->ReceivedAmount ?? 0);
+        $flatCost = (float) ($auction?->FlatCost ?? 0);
         $assetId = $auction?->AssetId ? (int) $auction->AssetId : null;
         $installmentPaid = 0.0;
 
@@ -1153,12 +1154,14 @@ class PpUserController extends Controller
             'initial_deposit' => $initialDeposit,
             'installment_paid' => $installmentPaid,
             'total_paid' => $initialDeposit + $installmentPaid,
+            'flat_cost' => $flatCost,
         ];
     }
 
     private function ppPaymentEligibilityRedirect(User $user): ?\Illuminate\Http\RedirectResponse
     {
         $payments = $this->resolvePpTotalAmountPaid($user);
+        $minRequired = PossessionEligibilityService::requiredAmountForFlatCost($payments['flat_cost']);
         $purchaser = $this->findPurchaserForUser($user);
         $inEligibleTable = false;
         if ($purchaser && !empty($purchaser->ApplicationNo)) {
@@ -1167,17 +1170,20 @@ class PpUserController extends Controller
                 ->exists();
         }
 
-        if ($payments['total_paid'] >= self::PP_MIN_TOTAL_PAID && $inEligibleTable) {
+        if ($inEligibleTable && PossessionEligibilityService::isEligible(
+            $payments['total_paid'],
+            $payments['flat_cost']
+        )) {
             return null;
         }
 
-        if ($payments['total_paid'] < self::PP_MIN_TOTAL_PAID) {
+        if ($payments['total_paid'] < $minRequired) {
             return redirect()->route('citizen.dashboard')
                 ->with('warning_title', 'Not Eligible')
                 ->with(
                     'warning',
                     'To apply for Physical Possession, your total payments (initial registration deposit + installments) must be at least ₹'
-                    .number_format(self::PP_MIN_TOTAL_PAID)
+                    .number_format($minRequired)
                     .'. Your total paid: ₹'.number_format($payments['total_paid'])
                     .' (registration deposit: ₹'.number_format($payments['initial_deposit'])
                     .', installments: ₹'.number_format($payments['installment_paid']).').'

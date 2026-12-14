@@ -810,8 +810,8 @@
                 <div class="left-footer">
                     <p class="notranslate" translate="no">
                         © 2026 
-                        <span class="lang-show-en">Department of Housing For All, Haryana. Designed by CRID.</span>
-                        <span class="lang-show-hi">हाउसिंग फॉर ऑल विभाग, हरियाणा। Designed by CRID.</span>
+                        <span class="lang-show-en">Department of Housing For All, Haryana. Designed by DITECH.</span>
+                        <span class="lang-show-hi">हाउसिंग फॉर ऑल विभाग, हरियाणा। Designed by DITECH.</span>
                     </p>
                 </div>
             </div>

@@ -52,12 +52,20 @@
                     <div class="pp-page-sub text-truncate">Welcome, {{ Auth::user()->name }}</div>
                 </div>
             </div>
-            <button class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="ppToggleTheme()" title="Toggle theme">
-                <i class="bi bi-moon-stars"></i>
-            </button>
+            <div class="d-flex align-items-center gap-2 shrink-0">
+                <div id="google_translate_element" class="notranslate" translate="no"></div>
+                <button class="btn btn-sm btn-outline-secondary py-1 px-2 d-inline-flex align-items-center" style="height: 28px;" onclick="ppToggleTheme()" title="Toggle theme">
+                    <i class="bi bi-moon-stars"></i>
+                </button>
+            </div>
         </div>
 
         @yield('content')
+
+        <footer class="pp-footer pp-no-print">
+            <span>Housing For All Department, Haryana</span>
+            <span class="pp-footer__brand">Designed &amp; Developed by <strong>DITECH</strong></span>
+        </footer>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
