@@ -101,6 +101,8 @@ class DatabaseSeeder extends Seeder
             MmsayOldRegistrationDataSeeder::class,
             MmsayEligibleBeneficiariesSeeder::class,
             AdcNotVerifiedSeeder::class,
+            Mmgay3918EnglishSeeder::class,
+            Mmgay3918HindiSeeder::class,
         ]);
 
         // Sync MMGAY citizen owners into users table
