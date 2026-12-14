@@ -93,9 +93,9 @@
 
                             </div>
 
-                            <h2 class="text-xl font-bold text-civic-blue">
+                            {{-- <h2 class="text-xl font-bold text-civic-blue">
                                 Housing with Dignity
-                            </h2>
+                            </h2> --}}
 
                         </div>
 
@@ -119,7 +119,7 @@
                             </div>
 
                             <h2 class="text-xl font-bold text-civic-blue">
-                                Inclusive Policies
+                             Policies
                             </h2>
 
                         </div>
@@ -243,9 +243,9 @@
 
                             </div>
 
-                            <h2 class="text-xl font-bold text-civic-blue">
+                            {{-- <h2 class="text-xl font-bold text-civic-blue">
                                 सम्मानजनक आवास
-                            </h2>
+                            </h2> --}}
 
                         </div>
 
@@ -269,7 +269,7 @@
                             </div>
 
                             <h2 class="text-xl font-bold text-civic-blue">
-                                समावेशी नीतियाँ
+                                 नीतियाँ
                             </h2>
 
                         </div>
