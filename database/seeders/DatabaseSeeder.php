@@ -95,6 +95,7 @@ class DatabaseSeeder extends Seeder
             EwsEligibleSeeder::class,
             EwsAllottedSeeder::class,
             EwsAllottedSecureIdSeeder::class,
+            EwsAllottedCastCategorySeeder::class,
             EwsWaitingListSeeder::class,
             EwsDeveloperSeeder::class,
             EwsTcpSeeder::class,
