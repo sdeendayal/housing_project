@@ -31,7 +31,7 @@ class Mmgay3918EnglishSeeder extends Seeder
     {
         ini_set('memory_limit', '-1');
 
-        $filePath = database_path('seeders/data/3918 MMGAY English Ok Ok.xlsx');
+        $filePath = database_path('seeders/data/3918 MMGAY English Ok Ok (1).xlsx');
         if (!file_exists($filePath)) {
             $this->command->error("Excel file not found at: {$filePath}");
             return;
