@@ -10,17 +10,13 @@
 
     .admin-sidebar {
         background:
-            radial-gradient(
-                circle at 15% 5%,
+            radial-gradient(circle at 15% 5%,
                 rgba(79, 70, 229, 0.055),
-                transparent 24%
-            ),
-            linear-gradient(
-                180deg,
+                transparent 24%),
+            linear-gradient(180deg,
                 #ffffff 0%,
                 #f8faff 55%,
-                #f5f7ff 100%
-            ) !important;
+                #f5f7ff 100%) !important;
 
         border-right: 1px solid #e2e8f0 !important;
 
@@ -142,11 +138,9 @@
         color: #ffffff !important;
 
         background:
-            linear-gradient(
-                135deg,
+            linear-gradient(135deg,
                 #5265f6 0%,
-                #4338ca 100%
-            ) !important;
+                #4338ca 100%) !important;
 
         box-shadow:
             0 7px 17px rgba(79, 70, 229, 0.22) !important;
@@ -167,16 +161,14 @@
         color: #ffffff !important;
 
         background:
-            linear-gradient(
-                135deg,
+            linear-gradient(135deg,
                 #4f5fe8 0%,
-                #3730a3 100%
-            ) !important;
+                #3730a3 100%) !important;
     }
 
 
     /* Active dot */
-    .sidebar-link.active > span:last-child.h-2 {
+    .sidebar-link.active>span:last-child.h-2 {
         background: #ffffff !important;
     }
 
@@ -211,31 +203,29 @@
        LOGO AREA
     ============================================================ */
 
-    .admin-sidebar > div:first-child {
+    .admin-sidebar>div:first-child {
         background: #ffffff !important;
 
         border-bottom: 1px solid #e8edf5 !important;
     }
 
 
-    .admin-sidebar > div:first-child h1 {
+    .admin-sidebar>div:first-child h1 {
         color: #172033 !important;
     }
 
 
-    .admin-sidebar > div:first-child p {
+    .admin-sidebar>div:first-child p {
         color: #6366f1 !important;
     }
 
 
     /* Keep logo gradient */
-    .admin-sidebar > div:first-child > div:first-child {
+    .admin-sidebar>div:first-child>div:first-child {
         background:
-            linear-gradient(
-                135deg,
+            linear-gradient(135deg,
                 #4f6df5 0%,
-                #4f46e5 100%
-            ) !important;
+                #4f46e5 100%) !important;
 
         color: #ffffff !important;
 
@@ -248,7 +238,7 @@
        PROFILE AREA
     ============================================================ */
 
-    .admin-sidebar > div:last-child {
+    .admin-sidebar>div:last-child {
         background:
             rgba(248, 250, 255, 0.96) !important;
 
@@ -257,7 +247,7 @@
     }
 
 
-    .admin-sidebar > div:last-child > div {
+    .admin-sidebar>div:last-child>div {
         background: #ffffff !important;
 
         border:
@@ -268,24 +258,22 @@
     }
 
 
-    .admin-sidebar > div:last-child h4 {
+    .admin-sidebar>div:last-child h4 {
         color: #172033 !important;
     }
 
 
-    .admin-sidebar > div:last-child p {
+    .admin-sidebar>div:last-child p {
         color: #64748b !important;
     }
 
 
     /* Profile SA circle */
-    .admin-sidebar > div:last-child > div > div:first-child {
+    .admin-sidebar>div:last-child>div>div:first-child {
         background:
-            linear-gradient(
-                135deg,
+            linear-gradient(135deg,
                 #586bf7 0%,
-                #3b82f6 100%
-            ) !important;
+                #3b82f6 100%) !important;
 
         color: #ffffff !important;
     }
@@ -353,29 +341,30 @@
    REMOVE OLD TOP HEADER COMPLETELY
 ========================================================= */
 
-.admin-header,
-.dashboard-header,
-header.admin-header {
-    display: none !important;
-}
+    .admin-header,
+    .dashboard-header,
+    header.admin-header {
+        display: none !important;
+    }
 
-/* Keep the premium Super Admin top header visible */
-.top-admin-header,
-header.top-admin-header {
-    display: block !important;
-    background: linear-gradient(100deg, #4338ca 0%, #3f46df 38%, #2563eb 72%, #1d4ed8 100%) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
-    box-shadow: 0 5px 18px rgba(37, 99, 235, 0.18) !important;
-}
-
-@media (max-width: 1279px) {
+    /* Keep the premium Super Admin top header visible */
     .top-admin-header,
     header.top-admin-header {
-        left: 0 !important;
-        right: auto !important;
-        width: 100% !important;
+        display: block !important;
+        background: linear-gradient(100deg, #4338ca 0%, #3f46df 38%, #2563eb 72%, #1d4ed8 100%) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 5px 18px rgba(37, 99, 235, 0.18) !important;
     }
-}
+
+    @media (max-width: 1279px) {
+
+        .top-admin-header,
+        header.top-admin-header {
+            left: 0 !important;
+            right: auto !important;
+            width: 100% !important;
+        }
+    }
 </style>
 
 
@@ -570,6 +559,28 @@ header.top-admin-header {
 
                 District Report
 
+            </span>
+
+        </a>
+
+        {{-- Allotment Certificates --}}
+
+        {{-- Allotment Certificates --}}
+
+        <a href="{{ route('superadmin.allotment.certificates') }}"
+            class="
+        sidebar-link
+        {{ request()->routeIs('superadmin.allotment.certificates') ? 'active' : '' }}
+    ">
+
+            <span class="sidebar-icon">
+                <span class="material-symbols-outlined text-[19px]">
+                    workspace_premium
+                </span>
+            </span>
+
+            <span class="flex-1 truncate">
+                Allotment Certificates
             </span>
 
         </a>

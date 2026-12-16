@@ -9,11 +9,14 @@
         "php": "^8.2",
         "barryvdh/laravel-dompdf": "^3.1",
         "barryvdh/laravel-snappy": "^1.0",
+        "iio/libmergepdf": "^4.0",
         "laravel/framework": "^12.0",
         "laravel/sanctum": "^4.3",
         "laravel/tinker": "^2.10.1",
         "maatwebsite/excel": "^3.1.69",
         "nick322/secure-spreadsheet": "^1.0",
+        "simplesoftwareio/simple-qrcode": "^4.2",
+        "spatie/browsershot": "^5.5",
         "yajra/laravel-datatables-oracle": "12.0"
     },
     "require-dev": {

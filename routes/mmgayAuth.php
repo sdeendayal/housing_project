@@ -491,6 +491,20 @@ Route::prefix('super-admin')
         Route::get('/registry-yet-done/csv', [SuperAdminController::class, 'registryYetDoneCsv'])
             ->name('superadmin.registry_yet_done.csv');
 
+        Route::get('/allotment-certificates', [
+            SuperAdminController::class,
+            'allotmentCertificates'
+        ])->name('superadmin.allotment.certificates');
+
+        Route::get('/allotment-certificates/download', [
+            SuperAdminController::class,
+            'downloadAllotmentCertificates'
+        ])->name('superadmin.allotment.certificates.download');
+
+        Route::get('/verify-certificate', [SuperAdminController::class, 'verifyCertificate'])
+            ->middleware(['signed:relative', 'throttle:30,1'])
+            ->name('certificate.verify');
+
         Route::post('/logout', [MMGAYAuthController::class, 'logout'])
             ->name('admin.logout');
     });

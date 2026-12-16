@@ -11,6 +11,11 @@ use App\Exports\DashboardExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Browsershot\Browsershot;
+
+
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 
 
 
@@ -2109,7 +2114,7 @@ class SuperAdminController extends Controller
             $cacheKey,
             now()->addMinutes(5),
             function () use ($phase, $districtId) {
-                
+
                 $villageRows = DB::table('villagemaster as v')
                     ->where('v.plots', '>', 0)
 
@@ -2140,7 +2145,7 @@ class SuperAdminController extends Controller
 
                     ->groupBy('v.DistrictId')
                     ->get();
-                
+
                 $reportDistrictIds = $villageRows
                     ->pluck('DistrictId')
                     ->filter()
@@ -2149,7 +2154,7 @@ class SuperAdminController extends Controller
                     )
                     ->unique()
                     ->values();
-                
+
                 if ($reportDistrictIds->isEmpty()) {
                     return [
                         'report' => collect(),
@@ -8762,6 +8767,193 @@ class SuperAdminController extends Controller
         return $query;
     }
 
+    public function allotmentCertificates()
+    {
+        $districts = DB::table('mmgay_3918_english')
+            ->whereNotNull('district_name')
+            ->where('district_name', '!=', '')
+            ->distinct()
+            ->orderBy('district_name')
+            ->pluck('district_name');
+
+        return view(
+            'mmgay.super-admin.allotment-certificates',
+            compact('districts')
+        );
+    }
+
+    public function downloadAllotmentCertificates(Request $request)
+    {
+        set_time_limit(0);
+        ini_set('memory_limit', '1024M');
+
+        $request->validate([
+            'district' => 'required|string|max:150',
+        ]);
+
+        $district = $request->district;
+
+        $beneficiaries = DB::table('mmgay_3918_english as e')
+            ->join('mmgay_3918_hindi as h', 'e.registration_no', '=', 'h.registration_no')
+            ->join('ownermaster as o', 'e.registration_no', '=', 'o.RegistrationNo')
+            ->join('flatmaster as fm', 'o.FlatId', '=', 'fm.FlatId')
+            ->where('e.district_name', $district)
+            ->select([
+                // English details
+                'e.sr_no',
+                'e.district_name as district_name_en',
+                'e.scheme_name',
+                'e.owner_name as owner_name_en',
+                'e.father_husband_name as father_husband_name_en',
+                'e.registration_no',
+                'e.ppp_id as ppp_id_en',
+                'e.plot_no as plot_no_en',
+
+                // Hindi details
+                'h.district_name as district_name_hi',
+                'h.owner_name as owner_name_hi',
+                'h.father_husband_name as father_husband_name_hi',
+                'h.ppp_id as ppp_id_hi',
+                'h.plot_no as plot_no_hi',
+                'h.phase',
+                'h.block_name',
+                'h.village_name',
+
+                // Ownermaster details
+                'o.OwnerId',
+                'o.OwnerName as owner_name_master',
+                'o.Relation',
+                'o.FatherHusbandName as father_husband_master',
+                'o.Gender',
+                'o.MobileNo',
+                'o.PPPId',
+
+                // Flatmaster details
+                'fm.FlatId',
+                'fm.FlatNo',
+                'fm.CreatedDate as allotment_date',
+            ])
+            ->orderBy('e.sr_no')
+            ->get();
+
+        if ($beneficiaries->isEmpty()) {
+            return back()->with(
+                'error',
+                'Selected district ke liye koi matching English/Hindi record nahi mila.'
+            );
+        }
+
+        $totalRecords = $beneficiaries->count();
+
+        // Har request ka alag temp folder
+        $tempDir = storage_path('app/allotment-pdfs/' . uniqid('job_', true));
+
+        try {
+            File::ensureDirectoryExists($tempDir);
+
+            $fileName = 'Allotment_Certificates_' .
+                preg_replace('/[^A-Za-z0-9_-]/', '_', $district) .
+                '_' . $totalRecords . '_Records.pdf';
+
+            // Fonts aur emblem ko HTML mein embed karne ke liye
+            $embed = function ($path, $mime) {
+                return 'data:' . $mime . ';base64,' . base64_encode(File::get(public_path($path)));
+            };
+
+            // Emblem ka data har batch mein sirf ek baar CSS mein jayega
+            $emblemCss = '<style>img[data-emblem]{content:url("' .
+                $embed('Haryana_emblem.png', 'image/png') . '")}</style></head>';
+
+            $assets = [
+                asset('fonts/NotoSansDevanagari-Regular.ttf') => $embed('fonts/NotoSansDevanagari-Regular.ttf', 'font/ttf'),
+                asset('fonts/NotoSansDevanagari-Bold.ttf') => $embed('fonts/NotoSansDevanagari-Bold.ttf', 'font/ttf'),
+                'src="' . asset('Haryana_emblem.png') . '"' => 'data-emblem',
+                '</head>' => $emblemCss,
+            ];
+
+            $merger = new \iio\libmergepdf\Merger();
+
+            foreach ($beneficiaries->chunk(50) as $index => $batch) {
+                $start = microtime(true);
+
+                $html = view('mmgay.super-admin.allotment-certificates-pdf', [
+                    'beneficiaries' => $batch,
+                    'district' => $district,
+                    'totalRecords' => $batch->count(),
+                ])->render();
+
+                $html = strtr($html, $assets);
+
+                $tempPath = $tempDir . DIRECTORY_SEPARATOR . 'batch_' . ($index + 1) . '.pdf';
+
+                Browsershot::html($html)
+                    ->setChromePath('C:\Users\Administrator\.cache\puppeteer\chrome\win64-160.0.8195.19\chrome-win64\chrome.exe')
+                    ->setNodeBinary('C:\Program Files\nodejs\node.exe')
+                    ->setNpmBinary('C:\Program Files\nodejs\npm.cmd')
+                    ->timeout(300)
+                    ->format('A4')
+                    ->showBackground()
+                    ->margins(0, 0, 0, 0)
+                    ->save($tempPath);
+
+                $merger->addFile($tempPath);
+
+                Log::info('Certificate batch done', [
+                    'batch' => $index + 1,
+                    'records' => $batch->count(),
+                    'seconds' => round(microtime(true) - $start, 1),
+                ]);
+            }
+
+            $finalPath = $tempDir . '.pdf';
+            File::put($finalPath, $merger->merge());
+
+            $response = response()
+                ->download($finalPath, $fileName)
+                ->deleteFileAfterSend(true);
+
+            // Loader band karne ke liye signal
+            $token = preg_replace('/\D/', '', (string) $request->download_token);
+            $response->headers->setCookie(
+                cookie('pdf_ready_' . $token, '1', 5, null, null, null, false)
+            );
+
+            return $response;
+
+        } catch (\Throwable $e) {
+            Log::error('Allotment PDF generation failed', [
+                'message' => $e->getMessage(),
+                'line' => $e->getLine(),
+                'file' => $e->getFile(),
+            ]);
+
+            return back()->with('error', 'PDF generation failed: ' . $e->getMessage());
+
+        } finally {
+            File::deleteDirectory($tempDir);
+        }
+    }
+
+    public function verifyCertificate(Request $request)
+    {
+        $record = DB::table('mmgay_3918_english as e')
+            ->join('mmgay_3918_hindi as h', 'e.registration_no', '=', 'h.registration_no')
+            ->join('ownermaster as o', 'e.registration_no', '=', 'o.RegistrationNo')
+            ->join('flatmaster as fm', 'o.FlatId', '=', 'fm.FlatId')
+            ->where('e.registration_no', $request->query('reg'))
+            ->select(
+                'e.registration_no',
+                'e.owner_name',
+                'e.father_husband_name',
+                'e.plot_no',
+                'e.district_name',
+                'h.village_name',
+                'h.block_name'
+            )
+            ->first();
+
+        return view('mmgay.super-admin.verify-certificate', compact('record'));
+    }
 
 
 }
