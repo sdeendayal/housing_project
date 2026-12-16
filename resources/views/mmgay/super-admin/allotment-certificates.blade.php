@@ -343,8 +343,8 @@
         style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,.6); align-items:center; justify-content:center;">
         <div style="background:#fff; border-radius:18px; padding:32px 40px; text-align:center; width:340px;">
             <div class="pdf-spinner"></div>
-            <h3 style="margin-top:18px; font-size:16px; font-weight:800; color:#0f172a;">PDF ban rahi hai...</h3>
-            <p style="margin-top:6px; font-size:12px; color:#64748b;">Kripya page band ya refresh na karein</p>
+            <h3 style="margin-top:18px; font-size:16px; font-weight:800; color:#0f172a;">Generating PDF...</h3>
+            <p style="margin-top:6px; font-size:12px; color:#64748b;">Please do not close or refresh this page</p>
             <p id="pdfTimer" style="margin-top:12px; font-size:13px; font-weight:700; color:#4f46e5;">0 sec</p>
         </div>
     </div>
