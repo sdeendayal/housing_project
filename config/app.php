@@ -123,4 +123,6 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    'certificate_verify_url' => env('CERTIFICATE_VERIFY_URL', env('APP_URL')),
+
 ];

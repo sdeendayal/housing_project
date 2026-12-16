@@ -37,7 +37,7 @@
             <tr>
                 <th>S.No.</th><th>Asset</th><th>Application</th><th>Applicant</th>
                 <th>Mobile</th><th>Property</th><th>Location</th>
-                <th class="right">Flat Cost</th><th class="right">Total Paid</th>
+                <th class="right">Plot Cost</th><th class="right">Total Paid</th>
                 <th class="right">Excess</th>
             </tr>
         </thead>

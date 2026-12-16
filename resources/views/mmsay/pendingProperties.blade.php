@@ -21,7 +21,7 @@
                     <div>
                         <h1 class="text-lg font-bold text-slate-900">Partial Paid Properties</h1>
                         <p class="mt-0.5 text-xs text-slate-500">
-                            Properties where total received amount is below the flat cost
+                            Properties where total received amount is below the plot cost
                         </p>
                     </div>
 
@@ -113,7 +113,7 @@
                                 <th class="px-4 py-3">Applicant</th>
                                 <th class="px-4 py-3">Property</th>
                                 <th class="px-4 py-3">Location</th>
-                                <th class="px-4 py-3 text-right">Flat Cost</th>
+                                <th class="px-4 py-3 text-right">Plot Cost</th>
                                 <th class="px-4 py-3 text-right">Total Paid</th>
                                 <th class="px-4 py-3 text-right">Pending</th>
                                 <th class="px-4 py-3 text-right">Action</th>
