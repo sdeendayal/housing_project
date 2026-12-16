@@ -220,10 +220,19 @@ class EwsDepartmentController extends Controller
         $type = $request->input('type', 'all');
         $districtId = $request->input('district_id');
         $phase = $request->input('phase');
+        $castCategory = $request->input('cast_category');
         $districts = DB::table('ews_districts')
             ->whereIn(DB::raw('LOWER(name)'), ['sonipat', 'gurugram', 'faridabad', 'panipat', 'rohtak', 'rewari', 'sonepat'])
             ->orderBy('name')
             ->get();
+        $castCategories = Schema::hasTable('ews_allotted_8') && Schema::hasColumn('ews_allotted_8', 'cast_category')
+            ? DB::table('ews_allotted_8')
+                ->whereNotNull('cast_category')
+                ->where('cast_category', '!=', '')
+                ->distinct()
+                ->orderBy('cast_category')
+                ->pluck('cast_category')
+            : collect();
 
         $totalRegistrationCount = DB::table('ppt_members')
             ->when($districtId, fn($q) => $q->where('district_id', $districtId))
@@ -352,6 +361,8 @@ class EwsDepartmentController extends Controller
             'districts',
             'districtId',
             'phase',
+            'castCategory',
+            'castCategories',
             'developerCount',
             'developerFlatsCount',
             'developerLogsCount'
@@ -363,6 +374,7 @@ class EwsDepartmentController extends Controller
         $type = $request->input('type', 'all');
         $districtId = $request->input('district_id');
         $phase = $request->input('phase');
+        $castCategory = $request->input('cast_category');
 
         if ($type === 'ppt_members') {
             $query = DB::table('ppt_members')
@@ -417,13 +429,27 @@ class EwsDepartmentController extends Controller
                 ->when($districtId, fn($q) => $q->where('dist_id', $districtId));
         } elseif ($type === 'allotted') {
             $query = DB::table('all_ews_data_544')
-                ->where('Allotment', 'alloted')
-                ->whereIn('id', function($q) {
+                ->leftJoin('ews_allotted_8', DB::raw('COALESCE(all_ews_data_544.ApplicationNo, all_ews_data_544.ApplicationNo_2)'), '=', 'ews_allotted_8.application_number')
+                ->where('all_ews_data_544.Allotment', 'alloted')
+                ->whereIn('all_ews_data_544.id', function($q) {
                     $q->select(DB::raw('MIN(id)'))
                       ->from('all_ews_data_544')
                       ->groupBy('PrivatePurchaserId');
                 })
-                ->select('secure_id', 'id', DB::raw('COALESCE(ApplicationNo, ApplicationNo_2) as application_number'), DB::raw('PrivatePurchaserName as full_name'), DB::raw('AadhaarNo as aadhar_no'), DB::raw('COALESCE(MobileNo, MobileNo_2) as mobile_number'), DB::raw('COALESCE(Flat_PlotNo, Flat_plotno_2) as flat_no'), DB::raw("'allotted' as type"), DB::raw("'Allotted' as status"), DB::raw('dist as dist_name'), 'dist_id');
+                ->select(
+                    'all_ews_data_544.secure_id',
+                    'all_ews_data_544.id',
+                    DB::raw('COALESCE(all_ews_data_544.ApplicationNo, all_ews_data_544.ApplicationNo_2) as application_number'),
+                    DB::raw('all_ews_data_544.PrivatePurchaserName as full_name'),
+                    DB::raw('all_ews_data_544.AadhaarNo as aadhar_no'),
+                    DB::raw('COALESCE(all_ews_data_544.MobileNo, all_ews_data_544.MobileNo_2) as mobile_number'),
+                    DB::raw('COALESCE(all_ews_data_544.Flat_PlotNo, all_ews_data_544.Flat_plotno_2) as flat_no'),
+                    'ews_allotted_8.cast_category',
+                    DB::raw("'allotted' as type"),
+                    DB::raw("'Allotted' as status"),
+                    DB::raw('all_ews_data_544.dist as dist_name'),
+                    'all_ews_data_544.dist_id'
+                );
         } elseif ($type === 'pending') {
             $query = DB::table('ews_waiting_list_9')
                 ->whereIn('id', function($q) {
@@ -571,15 +597,21 @@ class EwsDepartmentController extends Controller
         }
 
         if ($districtId && $type !== 'ppt_members' && $type !== 'not_in_survey') {
-            $query->where('dist_id', $districtId);
+            $query->where($type === 'allotted' ? 'all_ews_data_544.dist_id' : 'dist_id', $districtId);
         }
 
         if ($phase) {
             if ($type === 'ppt_members') {
                 $query->where('ppt_members.phase', $phase);
+            } elseif ($type === 'allotted') {
+                $query->where('all_ews_data_544.phase', $phase);
             } else {
                 $query->where('phase', $phase);
             }
+        }
+
+        if ($castCategory && $type === 'allotted') {
+            $query->where('ews_allotted_8.cast_category', $castCategory);
         }
 
         $datatables = DataTables::of($query);
@@ -654,6 +686,14 @@ class EwsDepartmentController extends Controller
             }
         });
 
+        $datatables->filterColumn('cast_category', function($q, $keyword) use ($type) {
+            if ($type === 'allotted') {
+                $q->where('ews_allotted_8.cast_category', 'like', "%{$keyword}%");
+            } else {
+                $q->whereRaw('1=0');
+            }
+        });
+
         $datatables->filterColumn('status', function($q, $keyword) use ($type) {
             $statusMap = [
                 'ppt_members' => 'Total registration',
@@ -692,6 +732,10 @@ class EwsDepartmentController extends Controller
                 ->orderColumn('full_name', 'all_ews_data_544.PrivatePurchaserName $1')
                 ->orderColumn('dist_name', 'all_ews_data_544.dist $1')
                 ->orderColumn('mobile_number', 'COALESCE(all_ews_data_544.MobileNo, all_ews_data_544.MobileNo_2) $1');
+            if ($type === 'allotted') {
+                $datatables->orderColumn('flat_no', 'COALESCE(all_ews_data_544.Flat_PlotNo, all_ews_data_544.Flat_plotno_2) $1')
+                    ->orderColumn('cast_category', 'ews_allotted_8.cast_category $1');
+            }
         }
 
         return $datatables
@@ -748,6 +792,9 @@ class EwsDepartmentController extends Controller
                 $beneficiary->mobile_number = $beneficiary->MobileNo ?? $beneficiary->MobileNo_2 ?? null;
                 $beneficiary->dist_name = $beneficiary->dist ?? null;
                 $beneficiary->flat_no = $beneficiary->Flat_PlotNo ?? $beneficiary->Flat_plotno_2 ?? null;
+                $beneficiary->cast_category = !empty($beneficiary->application_number)
+                    ? DB::table('ews_allotted_8')->where('application_number', $beneficiary->application_number)->value('cast_category')
+                    : null;
             }
         } elseif ($type === 'pending') {
             $beneficiary = $fetchBySecId('ews_waiting_list_9');
@@ -1503,6 +1550,7 @@ class EwsDepartmentController extends Controller
         $search = $request->input('search');
         $format = strtolower($request->input('format', 'csv'));
         $phase = $request->input('phase');
+        $castCategory = $request->input('cast_category');
 
         if ($type === 'ppt_members') {
             $query = DB::table('all_ews_data_1')
@@ -1517,13 +1565,25 @@ class EwsDepartmentController extends Controller
                 ->select('id', 'application_number', 'full_name', DB::raw('NULL as aadhar_no'), 'mobile_number', DB::raw("'N/A' as flat_no"), DB::raw("'Verify in survey app' as status"), 'dist_name', 'dist_id');
         } elseif ($type === 'allotted') {
             $query = DB::table('all_ews_data_544')
-                ->where('Allotment', 'alloted')
-                ->whereIn('id', function($q) {
+                ->leftJoin('ews_allotted_8', DB::raw('COALESCE(all_ews_data_544.ApplicationNo, all_ews_data_544.ApplicationNo_2)'), '=', 'ews_allotted_8.application_number')
+                ->where('all_ews_data_544.Allotment', 'alloted')
+                ->whereIn('all_ews_data_544.id', function($q) {
                     $q->select(DB::raw('MIN(id)'))
                       ->from('all_ews_data_544')
                       ->groupBy('PrivatePurchaserId');
                 })
-                ->select('id', DB::raw('COALESCE(ApplicationNo, ApplicationNo_2) as application_number'), DB::raw('PrivatePurchaserName as full_name'), DB::raw('AadhaarNo as aadhar_no'), DB::raw('COALESCE(MobileNo, MobileNo_2) as mobile_number'), DB::raw('COALESCE(Flat_PlotNo, Flat_plotno_2) as flat_no'), DB::raw("'Allotted' as status"), DB::raw('dist as dist_name'), 'dist_id');
+                ->select(
+                    'all_ews_data_544.id',
+                    DB::raw('COALESCE(all_ews_data_544.ApplicationNo, all_ews_data_544.ApplicationNo_2) as application_number'),
+                    DB::raw('all_ews_data_544.PrivatePurchaserName as full_name'),
+                    DB::raw('all_ews_data_544.AadhaarNo as aadhar_no'),
+                    DB::raw('COALESCE(all_ews_data_544.MobileNo, all_ews_data_544.MobileNo_2) as mobile_number'),
+                    DB::raw('COALESCE(all_ews_data_544.Flat_PlotNo, all_ews_data_544.Flat_plotno_2) as flat_no'),
+                    'ews_allotted_8.cast_category',
+                    DB::raw("'Allotted' as status"),
+                    DB::raw('all_ews_data_544.dist as dist_name'),
+                    'all_ews_data_544.dist_id'
+                );
         } elseif ($type === 'pending') {
             $query = DB::table('ews_waiting_list_9')
                 ->whereIn('id', function($q) {
@@ -1620,34 +1680,56 @@ class EwsDepartmentController extends Controller
         }
 
         if ($districtId) {
-            $query->where('dist_id', $districtId);
+            $query->where($type === 'allotted' ? 'all_ews_data_544.dist_id' : 'dist_id', $districtId);
         }
 
         if ($phase) {
             if ($type === 'ppt_members') {
                 $query->where('all_ews_data_1.phase', $phase);
+            } elseif ($type === 'allotted') {
+                $query->where('all_ews_data_544.phase', $phase);
             } else {
                 $query->where('phase', $phase);
             }
         }
 
+        if ($castCategory && $type === 'allotted') {
+            $query->where('ews_allotted_8.cast_category', $castCategory);
+        }
+
         if ($search) {
-            $query->where(function($q) use ($search) {
-                $q->where('application_number', 'like', "%{$search}%")
-                  ->orWhere('full_name', 'like', "%{$search}%")
-                  ->orWhere('aadhar_no', 'like', "%{$search}%")
-                  ->orWhere('mobile_number', 'like', "%{$search}%")
-                  ->orWhere('dist_name', 'like', "%{$search}%");
+            $query->where(function($q) use ($search, $type) {
+                if ($type === 'allotted') {
+                    $q->where('all_ews_data_544.ApplicationNo', 'like', "%{$search}%")
+                      ->orWhere('all_ews_data_544.ApplicationNo_2', 'like', "%{$search}%")
+                      ->orWhere('all_ews_data_544.PrivatePurchaserName', 'like', "%{$search}%")
+                      ->orWhere('all_ews_data_544.AadhaarNo', 'like', "%{$search}%")
+                      ->orWhere('all_ews_data_544.MobileNo', 'like', "%{$search}%")
+                      ->orWhere('all_ews_data_544.MobileNo_2', 'like', "%{$search}%")
+                      ->orWhere('all_ews_data_544.dist', 'like', "%{$search}%")
+                      ->orWhere('all_ews_data_544.Flat_PlotNo', 'like', "%{$search}%")
+                      ->orWhere('all_ews_data_544.Flat_plotno_2', 'like', "%{$search}%")
+                      ->orWhere('ews_allotted_8.cast_category', 'like', "%{$search}%");
+                } else {
+                    $q->where('application_number', 'like', "%{$search}%")
+                      ->orWhere('full_name', 'like', "%{$search}%")
+                      ->orWhere('aadhar_no', 'like', "%{$search}%")
+                      ->orWhere('mobile_number', 'like', "%{$search}%")
+                      ->orWhere('dist_name', 'like', "%{$search}%");
+                }
             });
         }
 
         $headers = ['S.No.', 'Application Number', 'Full Name', 'District', 'Aadhar Number', 'Mobile Number'];
         if ($type === 'allotted') {
             $headers[] = 'Flat Number';
+            $headers[] = 'Category';
         }
         if ($type === 'pending') {
             $headers[] = 'Waiting Number';
         }
+
+        $query->orderBy($type === 'allotted' ? 'all_ews_data_544.id' : 'id', 'asc');
 
         $typeTitle = $type;
         if ($type === 'ppt_members') $typeTitle = 'Total registration';
@@ -1680,7 +1762,7 @@ class EwsDepartmentController extends Controller
             fputcsv($file, $headers);
             
             $i = 0;
-            $query->orderBy('id', 'asc')->lazy(2000)->each(function($row) use ($file, &$i, $type) {
+            $query->lazy(2000)->each(function($row) use ($file, &$i, $type) {
                 $item = [
                     ++$i,
                     $row->application_number ?? 'N/A',
@@ -1691,6 +1773,7 @@ class EwsDepartmentController extends Controller
                 ];
                 if ($type === 'allotted') {
                     $item[] = $row->flat_no ?? 'N/A';
+                    $item[] = $row->cast_category ?? 'N/A';
                 }
                 if ($type === 'pending') {
                     $item[] = $row->flat_no ?? 'N/A';
@@ -2016,6 +2099,7 @@ class EwsDepartmentController extends Controller
                     ];
                     if ($type === 'allotted') {
                         $cells[] = $row->flat_no ?? 'N/A';
+                        $cells[] = $row->cast_category ?? 'N/A';
                     }
                     if ($type === 'pending') {
                         $cells[] = $row->flat_no ?? 'N/A';

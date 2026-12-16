@@ -189,6 +189,16 @@
                             <option value="1" {{ ($phase ?? '') == '1' ? 'selected' : '' }}>PHASE 1</option>
                             <option value="2" {{ ($phase ?? '') == '2' ? 'selected' : '' }}>PHASE 2</option>
                         </select>
+                        @if($type === 'allotted')
+                            <select id="category-filter" onchange="applyListFilters()" class="bg-[#f8fafc] border border-slate-200 rounded-lg px-2.5 py-1.5 text-[9.5px] font-extrabold text-slate-705 focus:outline-none focus:border-indigo-500 transition shadow-sm cursor-pointer min-w-[140px]">
+                                <option value="">ALL CATEGORIES</option>
+                                @foreach($castCategories as $cat)
+                                    <option value="{{ $cat }}" {{ ($castCategory ?? '') === $cat ? 'selected' : '' }}>
+                                        {{ strtoupper($cat) }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        @endif
                         <div class="bg-slate-100 text-slate-700 px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider">
                             Type: {{ $type }}
                         </div>
@@ -207,6 +217,7 @@
                                 <th>Mobile Number</th>
                                 @if($type === 'allotted')
                                     <th>Flat Number</th>
+                                    <th>Category</th>
                                 @endif
                                 @if($type === 'pending')
                                     <th>Waiting Number</th>
@@ -261,6 +272,27 @@
 
             if (currentType === 'allotted') {
                 columnsConfig.push({ data: 'flat_no', name: 'flat_no', class: 'text-emerald-600 font-mono font-bold' });
+                columnsConfig.push({
+                    data: 'cast_category',
+                    name: 'cast_category',
+                    render: function (data) {
+                        if (!data) {
+                            return '<span class="text-slate-400 font-semibold">N/A</span>';
+                        }
+                        let badgeClass = 'bg-slate-100 text-slate-700 border-slate-200';
+                        let lower = String(data).toLowerCase();
+                        if (lower.includes('schedule')) {
+                            badgeClass = 'bg-purple-50 text-purple-700 border-purple-200';
+                        } else if (lower.includes('widow')) {
+                            badgeClass = 'bg-rose-50 text-rose-700 border-rose-200';
+                        } else if (lower.includes('ghumantu')) {
+                            badgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
+                        } else if (lower.includes('other')) {
+                            badgeClass = 'bg-sky-50 text-sky-700 border-sky-200';
+                        }
+                        return '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wide border whitespace-nowrap ' + badgeClass + '">' + $('<div>').text(data).html() + '</span>';
+                    }
+                });
             }
 
             if (currentType === 'pending') {
@@ -326,6 +358,7 @@
                         d.type = currentType;
                         d.district_id = "{{ $districtId }}";
                         d.phase = "{{ $phase }}";
+                        d.cast_category = "{{ $castCategory ?? '' }}";
                     }
                 },
                 columns: columnsConfig,
@@ -341,6 +374,8 @@
             let url = new URL(window.location.href);
             let districtId = document.getElementById('district-filter').value;
             let phase = document.getElementById('phase-filter').value;
+            let categoryEl = document.getElementById('category-filter');
+            let castCategory = categoryEl ? categoryEl.value : '';
             
             if (districtId) {
                 url.searchParams.set('district_id', districtId);
@@ -353,6 +388,12 @@
             } else {
                 url.searchParams.delete('phase');
             }
+
+            if (castCategory) {
+                url.searchParams.set('cast_category', castCategory);
+            } else {
+                url.searchParams.delete('cast_category');
+            }
             window.location.href = url.toString();
         }
 
@@ -364,6 +405,7 @@
             url.searchParams.set('type', currentType);
             if ("{{ $districtId }}") url.searchParams.set('district_id', "{{ $districtId }}");
             if ("{{ $phase }}") url.searchParams.set('phase', "{{ $phase }}");
+            if ("{{ $castCategory ?? '' }}") url.searchParams.set('cast_category', "{{ $castCategory ?? '' }}");
             if (search) url.searchParams.set('search', search);
 
             if (format === 'pdf') {

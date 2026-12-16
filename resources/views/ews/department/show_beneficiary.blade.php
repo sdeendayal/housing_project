@@ -102,7 +102,7 @@
                 </div>
 
                 <!-- Basic Fields Grid (Compact) -->
-                <div class="grid grid-cols-2 {{ ($beneficiary->type ?? '') === 'allotted' ? 'sm:grid-cols-5' : 'sm:grid-cols-4' }} gap-x-4 gap-y-2.5 py-4 border-b border-slate-100 text-[11px] font-bold text-slate-700">
+                <div class="grid grid-cols-2 {{ ($beneficiary->type ?? '') === 'allotted' ? 'sm:grid-cols-6' : 'sm:grid-cols-4' }} gap-x-4 gap-y-2.5 py-4 border-b border-slate-100 text-[11px] font-bold text-slate-700">
                     <!-- Application Number -->
                     <div>
                         <span class="block text-[8px] font-black uppercase text-slate-400 tracking-wider">Application Number</span>
@@ -114,6 +114,11 @@
                         <div>
                             <span class="block text-[8px] font-black uppercase text-slate-400 tracking-wider">Flat Number / Description</span>
                             <span class="text-emerald-600 block uppercase">{{ $beneficiary->flat_no ?? 'No Flat Allotted' }}</span>
+                        </div>
+                        <!-- Cast Category -->
+                        <div>
+                            <span class="block text-[8px] font-black uppercase text-slate-400 tracking-wider">Cast Category</span>
+                            <span class="text-indigo-600 block uppercase">{{ $beneficiary->cast_category ?? 'N/A' }}</span>
                         </div>
                     @endif
 
