@@ -8886,10 +8886,10 @@ class SuperAdminController extends Controller
 
                 $tempPath = $tempDir . DIRECTORY_SEPARATOR . 'batch_' . ($index + 1) . '.pdf';
 
-                Browsershot::html($html)
-                    ->setChromePath('C:\Users\Administrator\.cache\puppeteer\chrome\win64-160.0.8195.19\chrome-win64\chrome.exe')
-                    ->setNodeBinary('C:\Program Files\nodejs\node.exe')
-                    ->setNpmBinary('C:\Program Files\nodejs\npm.cmd')
+                $browsershot = Browsershot::html($html);
+                $this->configureBrowsershot($browsershot);
+
+                $browsershot
                     ->timeout(300)
                     ->format('A4')
                     ->showBackground()
@@ -8955,5 +8955,59 @@ class SuperAdminController extends Controller
         return view('mmgay.super-admin.verify-certificate', compact('record'));
     }
 
+    /**
+     * Configure Browsershot binaries and sandbox options for both Windows and Linux.
+     */
+    private function configureBrowsershot(Browsershot $browsershot): void
+    {
+        $chromePath = config('services.browsershot.chrome_path');
+        $nodeBinary = config('services.browsershot.node_binary');
+        $npmBinary = config('services.browsershot.npm_binary');
+
+        if (PHP_OS_FAMILY === 'Windows') {
+            $chromePath ??= 'C:\Users\Administrator\.cache\puppeteer\chrome\win64-160.0.8195.19\chrome-win64\chrome.exe';
+            $nodeBinary ??= 'C:\Program Files\nodejs\node.exe';
+            $npmBinary ??= 'C:\Program Files\nodejs\npm.cmd';
+
+            if ($chromePath && file_exists($chromePath)) {
+                $browsershot->setChromePath($chromePath);
+            }
+            if ($nodeBinary && file_exists($nodeBinary)) {
+                $browsershot->setNodeBinary($nodeBinary);
+            }
+            if ($npmBinary && file_exists($npmBinary)) {
+                $browsershot->setNpmBinary($npmBinary);
+            }
+            return;
+        }
+
+        // Linux servers (e.g. www-data under Apache/Nginx) typically require --no-sandbox.
+        $browsershot->noSandbox();
+
+        if (!$chromePath) {
+            foreach ([
+                '/usr/bin/google-chrome',
+                '/usr/bin/google-chrome-stable',
+                '/usr/bin/chromium',
+                '/usr/bin/chromium-browser',
+                '/snap/bin/chromium',
+            ] as $candidate) {
+                if (file_exists($candidate)) {
+                    $chromePath = $candidate;
+                    break;
+                }
+            }
+        }
+
+        if ($chromePath) {
+            $browsershot->setChromePath($chromePath);
+        }
+        if ($nodeBinary) {
+            $browsershot->setNodeBinary($nodeBinary);
+        }
+        if ($npmBinary) {
+            $browsershot->setNpmBinary($npmBinary);
+        }
+    }
 
 }
