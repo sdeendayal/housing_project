@@ -565,9 +565,7 @@
 
         {{-- Allotment Certificates --}}
 
-        {{-- Allotment Certificates --}}
-
-        {{-- <a href="{{ route('superadmin.allotment.certificates') }}"
+        <a href="{{ route('superadmin.allotment.certificates') }}"
             class="
         sidebar-link
         {{ request()->routeIs('superadmin.allotment.certificates') ? 'active' : '' }}
@@ -583,7 +581,7 @@
                 Allotment Certificates
             </span>
 
-        </a> --}}
+        </a>
 
 
 
