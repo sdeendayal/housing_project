@@ -104,6 +104,7 @@ class DatabaseSeeder extends Seeder
             AdcNotVerifiedSeeder::class,
             Mmgay3918EnglishSeeder::class,
             Mmgay3918HindiSeeder::class,
+            MmgayIciciBankPaymentsSeeder::class,
         ]);
 
         // Sync MMGAY citizen owners into users table

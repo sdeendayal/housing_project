@@ -3,14 +3,14 @@
 namespace Database\Seeders;
 
 use Database\Seeders\Concerns\DisablesForeignKeyChecks;
-use Database\Seeders\Concerns\ImportsCsvFromDocuments;
+use Database\Seeders\Concerns\StreamsXlsxRows;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 class OwnerMasterSeeder extends Seeder
 {
     use DisablesForeignKeyChecks;
-    use ImportsCsvFromDocuments;
+    use StreamsXlsxRows;
 
     private const CHUNK_SIZE = 1000;
 
@@ -18,74 +18,62 @@ class OwnerMasterSeeder extends Seeder
     {
         ini_set('memory_limit', '1024M');
 
-        $csvFile = database_path('seeders/data/owners/owners.csv');
-        if (!file_exists($csvFile)) {
-            $csvFile = $this->csvPath('owners.csv');
+        $xlsxFile = database_path('seeders/data/owners/ownermaster_matched.xlsx');
+        if (! file_exists($xlsxFile)) {
+            throw new \RuntimeException("Owner master Excel file not found: {$xlsxFile}");
         }
 
-        $imported = $this->withoutForeignKeyChecks(function () use ($csvFile) {
+        $imported = $this->withoutForeignKeyChecks(function () use ($xlsxFile) {
             DB::table('ownermaster')->truncate();
-
-            $file = fopen($csvFile, 'r');
-            stream_filter_append($file, 'convert.iconv.ISO-8859-1/UTF-8');
-            
-            // Get headers and map them to indices
-            $header = fgetcsv($file);
-            if (!$header) {
-                fclose($file);
-                return 0;
-            }
-            
-            $headerMap = array_flip($header);
 
             $buffer = [];
             $importedCount = 0;
 
-            while (($row = fgetcsv($file, 0, ',')) !== false) {
-                if (empty(array_filter($row))) {
-                    continue;
-                }
+            $this->streamXlsxRows($xlsxFile, function (array $mapped) use (&$buffer, &$importedCount) {
+                $isApproved = array_key_exists('IsApproved', $mapped)
+                    ? $this->xlsxBool($this->xlsxValue($mapped, 'IsApproved'))
+                    : (rand(1, 100) <= 40);
 
-                $isApproved = isset($headerMap['IsApproved'])
-                    ? $this->parseBool($this->getValue($row, $headerMap, 'IsApproved'))
-                    : (rand(1, 100) <= 40 ? 1 : 0);
+                $isPaid = array_key_exists('IsPaid', $mapped)
+                    ? $this->xlsxBool($this->xlsxValue($mapped, 'IsPaid'))
+                    : ($isApproved && (rand(1, 100) <= 50));
 
-                $isPaid = isset($headerMap['IsPaid'])
-                    ? $this->parseBool($this->getValue($row, $headerMap, 'IsPaid'))
-                    : ($isApproved && (rand(1, 100) <= 50) ? 1 : 0);
+                $isPaymentApproved = array_key_exists('IsPaymentApproved', $mapped)
+                    ? $this->xlsxBool($this->xlsxValue($mapped, 'IsPaymentApproved'))
+                    : $isPaid;
 
                 $buffer[] = [
-                    'OwnerId' => $this->nullableInt($this->getValue($row, $headerMap, 'OwnerId')),
-                    'OwnerName' => $this->getValue($row, $headerMap, 'OwnerName', ''),
-                    'Relation' => $this->getValue($row, $headerMap, 'Relation'),
-                    'FatherHusbandName' => $this->getValue($row, $headerMap, 'FatherHusbandName'),
-                    'Gender' => $this->getValue($row, $headerMap, 'Gender'),
-                    'FlatId' => $this->nullableInt($this->getValue($row, $headerMap, 'FlatId')) ?? 0,
-                    'DistrictId' => $this->nullableInt($this->getValue($row, $headerMap, 'DistrictId')),
-                    'BlockId' => $this->nullableInt($this->getValue($row, $headerMap, 'BlockId')),
-                    'VillageId' => $this->nullableInt($this->getValue($row, $headerMap, 'VillageId')),
-                    'OwnerAddress' => $this->getValue($row, $headerMap, 'OwnerAddress'),
-                    'RegistrationNo' => $this->getValue($row, $headerMap, 'RegistrationNo'),
-                    'PPPId' => $this->getValue($row, $headerMap, 'PPPId'),
-                    'MemberId' => $this->getValue($row, $headerMap, 'MemberId'),
-                    'Caste' => $this->getValue($row, $headerMap, 'Caste'),
-                    'MobileNo' => $this->getValue($row, $headerMap, 'MobileNo'),
-                    'CompanyId' => $this->nullableInt($this->getValue($row, $headerMap, 'CompanyId')),
-                    'Phase' => $this->nullableInt($this->getValue($row, $headerMap, 'Phase')),
+                    'OwnerId' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'OwnerId')),
+                    'OwnerName' => $this->xlsxValue($mapped, 'OwnerName', ''),
+                    'Relation' => $this->xlsxValue($mapped, 'Relation'),
+                    'FatherHusbandName' => $this->xlsxValue($mapped, 'FatherHusbandName'),
+                    'Gender' => $this->xlsxValue($mapped, 'Gender'),
+                    'FlatId' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'FlatId')) ?? 0,
+                    'DistrictId' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'DistrictId')),
+                    'BlockId' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'BlockId')),
+                    'VillageId' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'VillageId')),
+                    'OwnerAddress' => $this->xlsxValue($mapped, 'OwnerAddress'),
+                    'RegistrationNo' => $this->xlsxValue($mapped, 'RegistrationNo'),
+                    'PPPId' => $this->xlsxValue($mapped, 'PPPId'),
+                    'MemberId' => $this->xlsxValue($mapped, 'MemberId'),
+                    'Caste' => $this->xlsxValue($mapped, 'Caste'),
+                    'MobileNo' => $this->xlsxValue($mapped, 'MobileNo'),
+                    'CompanyId' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'CompanyId')),
+                    'Phase' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'Phase')),
                     'IsApproved' => $isApproved,
-                    'IsRejected' => $this->parseBool($this->getValue($row, $headerMap, 'IsRejected')),
-                    'IsDcReconsidered' => $this->parseBool($this->getValue($row, $headerMap, 'IsDcReconsidered')),
-                    'DCReOpenedCount' => $this->nullableInt($this->getValue($row, $headerMap, 'DCReOpenedCount')) ?? 0,
+                    'IsRejected' => $this->xlsxBool($this->xlsxValue($mapped, 'IsRejected')),
+                    'IsDcReconsidered' => $this->xlsxBool($this->xlsxValue($mapped, 'IsDcReconsidered')),
+                    'DCReOpenedCount' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'DCReOpenedCount')) ?? 0,
                     'IsPaid' => $isPaid,
-                    'IsPaymentApproved' => $isPaid, // If paid, then payment is also approved
-                    'IsAllotmentCancelled' => $this->parseBool($this->getValue($row, $headerMap, 'IsAllotmentCancelled')),
-                    'Remarks' => $this->getValue($row, $headerMap, 'Remarks'),
-                    'DCRemarks' => $this->getValue($row, $headerMap, 'DCRemarks'),
-                    'CreatedBy' => $this->nullableInt($this->getValue($row, $headerMap, 'CreatedBy')),
-                    'CreatedDate' => $this->parseDateTime($this->getValue($row, $headerMap, 'CreatedDate')),
-                    'UpdatedBy' => $this->nullableInt($this->getValue($row, $headerMap, 'UpdatedBy')),
-                    'UpdatedDate' => $this->parseDateTime($this->getValue($row, $headerMap, 'UpdatedDate')),
-                    'property_type' => 'plot',
+                    'IsPaymentApproved' => $isPaymentApproved,
+                    'IsAllotmentCancelled' => $this->xlsxBool($this->xlsxValue($mapped, 'IsAllotmentCancelled')),
+                    'Remarks' => $this->xlsxValue($mapped, 'Remarks'),
+                    'DCRemarks' => $this->xlsxValue($mapped, 'DCRemarks'),
+                    'CreatedBy' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'CreatedBy')),
+                    'CreatedDate' => $this->xlsxDateTime($this->xlsxValue($mapped, 'CreatedDate')),
+                    'UpdatedBy' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'UpdatedBy')),
+                    'UpdatedDate' => $this->xlsxDateTime($this->xlsxValue($mapped, 'UpdatedDate')),
+                    'property_type' => $this->xlsxValue($mapped, 'property_type') ?? 'plot',
                 ];
 
                 if (count($buffer) >= self::CHUNK_SIZE) {
@@ -93,9 +81,7 @@ class OwnerMasterSeeder extends Seeder
                     $importedCount += count($buffer);
                     $buffer = [];
                 }
-            }
-
-            fclose($file);
+            });
 
             if ($buffer !== []) {
                 DB::table('ownermaster')->insert($buffer);
@@ -105,41 +91,10 @@ class OwnerMasterSeeder extends Seeder
             return $importedCount;
         });
 
-         $this->command?->info("Owners imported: {$imported}");
+        $this->command?->info("Owners imported: {$imported}");
 
         // Generate secure_id for all newly seeded records
         DB::statement("UPDATE ownermaster SET secure_id = MD5(CONCAT(OwnerId, RAND(), UUID())) WHERE secure_id IS NULL OR secure_id = ''");
         $this->command?->info("Generated secure_id for all owners.");
-    }
-
-    private function getValue(array $row, array $headerMap, string $column, ?string $default = null): ?string
-    {
-        if (!isset($headerMap[$column])) {
-            return $default;
-        }
-
-        $index = $headerMap[$column];
-        if (!isset($row[$index])) {
-            return $default;
-        }
-
-        $val = trim($row[$index]);
-        if ($val === '' || strtolower($val) === 'null') {
-            return $default;
-        }
-
-        return $val;
-    }
-
-    private function parseBool(?string $val, bool $default = false): bool
-    {
-        if ($val === null || $val === '' || strtolower($val) === 'null') {
-            return $default;
-        }
-        $trimmed = strtolower($val);
-        if ($trimmed === '1' || $trimmed === 'true' || $trimmed === 'yes') {
-            return true;
-        }
-        return false;
     }
 }
