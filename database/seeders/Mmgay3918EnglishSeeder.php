@@ -34,7 +34,10 @@ class Mmgay3918EnglishSeeder extends Seeder
         $this->streamXlsxRows($filePath, function (array $mapped) use (&$batch, &$totalInserted, $now) {
             $srNoRaw = $this->xlsxValue($mapped, 'Sr. no.');
             $schemeName = $this->xlsxValue($mapped, 'SchemeName');
+            $phaseRaw = $this->xlsxValue($mapped, 'Phase');
             $districtName = $this->xlsxValue($mapped, 'District');
+            $blockName = $this->xlsxValue($mapped, 'Block');
+            $villageName = $this->xlsxValue($mapped, 'Village');
             $ownerName = $this->xlsxValue($mapped, 'Name');
             $fatherHusbandName = $this->xlsxValue($mapped, 'fathername');
             $registrationNo = $this->xlsxValue($mapped, 'RegistrationNumber');
@@ -47,7 +50,10 @@ class Mmgay3918EnglishSeeder extends Seeder
 
             $batch[] = [
                 'sr_no' => $srNoRaw !== null && is_numeric($srNoRaw) ? (int) $srNoRaw : null,
+                'phase' => $phaseRaw !== null && is_numeric($phaseRaw) ? (int) $phaseRaw : null,
                 'district_name' => $districtName,
+                'block_name' => $blockName,
+                'village_name' => $villageName,
                 'scheme_name' => $schemeName,
                 'owner_name' => $ownerName,
                 'father_husband_name' => $fatherHusbandName,
