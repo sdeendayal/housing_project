@@ -8793,46 +8793,8 @@ class SuperAdminController extends Controller
 
         $district = $request->district;
 
-        $beneficiaries = DB::table('mmgay_3918_english as e')
-            ->join('mmgay_3918_hindi as h', 'e.registration_no', '=', 'h.registration_no')
-            ->join('ownermaster as o', 'e.registration_no', '=', 'o.RegistrationNo')
-            ->join('flatmaster as fm', 'o.FlatId', '=', 'fm.FlatId')
+        $beneficiaries = $this->allotmentBeneficiariesQuery()
             ->where('e.district_name', $district)
-            ->select([
-                // English details
-                'e.sr_no',
-                'e.district_name as district_name_en',
-                'e.scheme_name',
-                'e.owner_name as owner_name_en',
-                'e.father_husband_name as father_husband_name_en',
-                'e.registration_no',
-                'e.ppp_id as ppp_id_en',
-                'e.plot_no as plot_no_en',
-
-                // Hindi details
-                'h.district_name as district_name_hi',
-                'h.owner_name as owner_name_hi',
-                'h.father_husband_name as father_husband_name_hi',
-                'h.ppp_id as ppp_id_hi',
-                'h.plot_no as plot_no_hi',
-                'h.phase',
-                'h.block_name',
-                'h.village_name',
-
-                // Ownermaster details
-                'o.OwnerId',
-                'o.OwnerName as owner_name_master',
-                'o.Relation',
-                'o.FatherHusbandName as father_husband_master',
-                'o.Gender',
-                'o.MobileNo',
-                'o.PPPId',
-
-                // Flatmaster details
-                'fm.FlatId',
-                'fm.FlatNo',
-                'fm.CreatedDate as allotment_date',
-            ])
             ->orderBy('e.sr_no')
             ->get();
 
@@ -8855,46 +8817,17 @@ class SuperAdminController extends Controller
                 preg_replace('/[^A-Za-z0-9_-]/', '_', $district) .
                 '_' . $totalRecords . '_Records.pdf';
 
-            // Fonts aur emblem ko HTML mein embed karne ke liye
-            $embed = function ($path, $mime) {
-                return 'data:' . $mime . ';base64,' . base64_encode(File::get(public_path($path)));
-            };
-
-            // Emblem ka data har batch mein sirf ek baar CSS mein jayega
-            $emblemCss = '<style>img[data-emblem]{content:url("' .
-                $embed('Haryana_emblem.png', 'image/png') . '")}</style></head>';
-
-            $assets = [
-                asset('fonts/NotoSansDevanagari-Regular.ttf') => $embed('fonts/NotoSansDevanagari-Regular.ttf', 'font/ttf'),
-                asset('fonts/NotoSansDevanagari-Bold.ttf') => $embed('fonts/NotoSansDevanagari-Bold.ttf', 'font/ttf'),
-                'src="' . asset('Haryana_emblem.png') . '"' => 'data-emblem',
-                '</head>' => $emblemCss,
-            ];
+            $assets = $this->allotmentPdfAssets();
+            $verifyBaseUrl = $this->resolveCertificateVerifyBaseUrl($request);
 
             $merger = new \iio\libmergepdf\Merger();
 
             foreach ($beneficiaries->chunk(50) as $index => $batch) {
                 $start = microtime(true);
 
-                $html = view('mmgay.super-admin.allotment-certificates-pdf', [
-                    'beneficiaries' => $batch,
-                    'district' => $district,
-                    'totalRecords' => $batch->count(),
-                ])->render();
-
-                $html = strtr($html, $assets);
-
                 $tempPath = $tempDir . DIRECTORY_SEPARATOR . 'batch_' . ($index + 1) . '.pdf';
 
-                $browsershot = Browsershot::html($html);
-                $this->configureBrowsershot($browsershot);
-
-                $browsershot
-                    ->timeout(300)
-                    ->format('A4')
-                    ->showBackground()
-                    ->margins(0, 0, 0, 0)
-                    ->save($tempPath);
+                $this->renderAllotmentPdfFile($batch, $district, $verifyBaseUrl, $assets, $tempPath, 300);
 
                 $merger->addFile($tempPath);
 
@@ -8936,23 +8869,196 @@ class SuperAdminController extends Controller
 
     public function verifyCertificate(Request $request)
     {
-        $record = DB::table('mmgay_3918_english as e')
+        set_time_limit(120);
+
+        $regNo = trim((string) $request->query('reg', ''));
+        $record = $regNo !== ''
+            ? $this->allotmentBeneficiariesQuery()
+                ->where('e.registration_no', $regNo)
+                ->first()
+            : null;
+
+        if (!$record) {
+            return response()->view('mmgay.super-admin.verify-certificate', ['record' => null], 404);
+        }
+
+        $pdfDir = storage_path('app/allotment-pdfs');
+        $tempPath = $pdfDir . DIRECTORY_SEPARATOR . uniqid('verify_', true) . '.pdf';
+
+        try {
+            File::ensureDirectoryExists($pdfDir);
+
+            $assets = $this->allotmentPdfAssets();
+            $verifyBaseUrl = $this->resolveCertificateVerifyBaseUrl($request);
+
+            $this->renderAllotmentPdfFile(
+                collect([$record]),
+                (string) $record->district_name_en,
+                $verifyBaseUrl,
+                $assets,
+                $tempPath,
+                120
+            );
+
+            $safeReg = preg_replace('/[^A-Za-z0-9_-]/', '_', (string) $record->registration_no);
+            $fileName = 'Allotment_Certificate_' . $safeReg . '.pdf';
+
+            return response()
+                ->file($tempPath, [
+                    'Content-Type' => 'application/pdf',
+                    'Content-Disposition' => 'inline; filename="' . $fileName . '"',
+                ])
+                ->deleteFileAfterSend(true);
+
+        } catch (\Throwable $e) {
+            File::delete($tempPath);
+
+            Log::error('QR allotment certificate PDF generation failed', [
+                'reg' => $regNo,
+                'message' => $e->getMessage(),
+                'line' => $e->getLine(),
+                'file' => $e->getFile(),
+            ]);
+
+            // Fallback to verified details page if headless Chrome is unavailable
+            $fallbackRecord = (object) [
+                'registration_no' => $record->registration_no,
+                'owner_name' => $record->owner_name_en,
+                'father_husband_name' => $record->father_husband_name_en,
+                'plot_no' => $record->plot_no_en,
+                'district_name' => $record->district_name_en,
+                'village_name' => $record->village_name,
+                'block_name' => $record->block_name,
+            ];
+
+            return view('mmgay.super-admin.verify-certificate', ['record' => $fallbackRecord]);
+        }
+    }
+
+    /**
+     * Base query for allotment certificate beneficiaries (English + Hindi + Owner + Flat).
+     */
+    private function allotmentBeneficiariesQuery()
+    {
+        return DB::table('mmgay_3918_english as e')
             ->join('mmgay_3918_hindi as h', 'e.registration_no', '=', 'h.registration_no')
             ->join('ownermaster as o', 'e.registration_no', '=', 'o.RegistrationNo')
             ->join('flatmaster as fm', 'o.FlatId', '=', 'fm.FlatId')
-            ->where('e.registration_no', $request->query('reg'))
-            ->select(
+            ->select([
+                // English details
+                'e.sr_no',
+                'e.district_name as district_name_en',
+                'e.scheme_name',
+                'e.owner_name as owner_name_en',
+                'e.father_husband_name as father_husband_name_en',
                 'e.registration_no',
-                'e.owner_name',
-                'e.father_husband_name',
-                'e.plot_no',
-                'e.district_name',
-                'h.village_name',
-                'h.block_name'
-            )
-            ->first();
+                'e.ppp_id as ppp_id_en',
+                'e.plot_no as plot_no_en',
 
-        return view('mmgay.super-admin.verify-certificate', compact('record'));
+                // Hindi details
+                'h.district_name as district_name_hi',
+                'h.owner_name as owner_name_hi',
+                'h.father_husband_name as father_husband_name_hi',
+                'h.ppp_id as ppp_id_hi',
+                'h.plot_no as plot_no_hi',
+                'h.phase',
+                'h.block_name',
+                'h.village_name',
+
+                // Ownermaster details
+                'o.OwnerId',
+                'o.OwnerName as owner_name_master',
+                'o.Relation',
+                'o.FatherHusbandName as father_husband_master',
+                'o.Gender',
+                'o.MobileNo',
+                'o.PPPId',
+
+                // Flatmaster details
+                'fm.FlatId',
+                'fm.FlatNo',
+                'fm.CreatedDate as allotment_date',
+            ]);
+    }
+
+    /**
+     * Resolve the QR verification base URL dynamically for local, staging, or live environments.
+     */
+    private function resolveCertificateVerifyBaseUrl(Request $request): string
+    {
+        $configured = trim((string) config('app.certificate_verify_url', ''));
+        if ($configured !== '') {
+            return rtrim($configured, '/');
+        }
+
+        $host = $request->getHost();
+        if ($host === '127.0.0.1' || $host === 'localhost') {
+            $localIp = gethostbyname(gethostname());
+            if ($localIp && filter_var($localIp, FILTER_VALIDATE_IP) && $localIp !== '127.0.0.1') {
+                $port = $request->getPort();
+                $portSuffix = ($port && !in_array((int) $port, [80, 443], true)) ? ':' . $port : '';
+
+                return $request->getScheme() . '://' . $localIp . $portSuffix . $request->getBaseUrl();
+            }
+        }
+
+        $schemeAndHost = rtrim($request->getSchemeAndHttpHost() . $request->getBaseUrl(), '/');
+        if ($schemeAndHost !== '') {
+            return $schemeAndHost;
+        }
+
+        return rtrim((string) config('app.url'), '/');
+    }
+
+    /**
+     * Prepare embedded fonts and emblem replacements for headless PDF rendering.
+     */
+    private function allotmentPdfAssets(): array
+    {
+        $embed = function (string $path, string $mime): string {
+            return 'data:' . $mime . ';base64,' . base64_encode(File::get(public_path($path)));
+        };
+
+        $emblemCss = '<style>img[data-emblem]{content:url("' .
+            $embed('Haryana_emblem.png', 'image/png') . '")}</style></head>';
+
+        return [
+            asset('fonts/NotoSansDevanagari-Regular.ttf') => $embed('fonts/NotoSansDevanagari-Regular.ttf', 'font/ttf'),
+            asset('fonts/NotoSansDevanagari-Bold.ttf') => $embed('fonts/NotoSansDevanagari-Bold.ttf', 'font/ttf'),
+            'src="' . asset('Haryana_emblem.png') . '"' => 'data-emblem',
+            '</head>' => $emblemCss,
+        ];
+    }
+
+    /**
+     * Render a collection of allotment certificate beneficiaries to an A4 PDF file.
+     */
+    private function renderAllotmentPdfFile(
+        $beneficiaries,
+        string $district,
+        string $verifyBaseUrl,
+        array $assets,
+        string $outputPath,
+        int $timeout = 300
+    ): void {
+        $html = view('mmgay.super-admin.allotment-certificates-pdf', [
+            'beneficiaries' => $beneficiaries,
+            'district' => $district,
+            'totalRecords' => $beneficiaries->count(),
+            'verifyBaseUrl' => $verifyBaseUrl,
+        ])->render();
+
+        $html = strtr($html, $assets);
+
+        $browsershot = Browsershot::html($html);
+        $this->configureBrowsershot($browsershot);
+
+        $browsershot
+            ->timeout($timeout)
+            ->format('A4')
+            ->showBackground()
+            ->margins(0, 0, 0, 0)
+            ->save($outputPath);
     }
 
     /**

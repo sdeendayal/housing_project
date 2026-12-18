@@ -501,10 +501,11 @@ Route::prefix('super-admin')
             'downloadAllotmentCertificates'
         ])->name('superadmin.allotment.certificates.download');
 
-        Route::get('/verify-certificate', [SuperAdminController::class, 'verifyCertificate'])
-            ->middleware(['signed:relative', 'throttle:30,1'])
-            ->name('certificate.verify');
-
         Route::post('/logout', [MMGAYAuthController::class, 'logout'])
             ->name('admin.logout');
     });
+
+// Public Allotment Certificate PDF via QR scan (no auth; protected by signed URL)
+Route::get('/verify-certificate', [SuperAdminController::class, 'verifyCertificate'])
+    ->middleware(['signed:relative', 'throttle:60,1'])
+    ->name('certificate.verify');

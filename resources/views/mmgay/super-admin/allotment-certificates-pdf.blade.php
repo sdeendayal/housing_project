@@ -496,7 +496,9 @@
                                             null,
                                             false,
                                         );
-                                        $verifyUrl = rtrim(config('app.certificate_verify_url'), '/') . $signedPath;
+                                        $resolvedBaseUrl = ($verifyBaseUrl ?? config('app.certificate_verify_url'))
+                                            ?: (request()->getSchemeAndHttpHost() ?: config('app.url'));
+                                        $verifyUrl = rtrim((string) $resolvedBaseUrl, '/') . $signedPath;
                                         $qr = base64_encode(
                                             (string) \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
                                                 ->size(200)
