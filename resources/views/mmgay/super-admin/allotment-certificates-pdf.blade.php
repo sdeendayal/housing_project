@@ -441,9 +441,7 @@
                         <div class="details-list">
                             <div class="detail-item">
                                 <div class="detail-label">आवंटन तिथि / Allotment Date</div>
-                                <div class="detail-value">
-                                    {{ $b->allotment_date ? \Carbon\Carbon::parse($b->allotment_date)->format('d / m / Y') : '________' }}
-                                </div>
+                                <div class="detail-value">25/12/2026</div>
                             </div>
                             <div class="detail-item">
                                 <div class="detail-label">पंजीकरण संख्या / Registration No.</div>
@@ -451,7 +449,7 @@
                             </div>
                             <div class="detail-item">
                                 <div class="detail-label">परिवार पहचान पत्र संख्या / PPP No.</div>
-                                <div class="detail-value">{{ $b->ppp_id_en }}</div>
+                                <div class="detail-value">{{ $b->ppp_id_hi ?: ($b->ppp_id_en ?: ($b->PPPId ?: '________')) }}</div>
                             </div>
                             <div class="detail-item">
                                 <div class="detail-label">लाभार्थी का नाम / Beneficiary Name</div>
