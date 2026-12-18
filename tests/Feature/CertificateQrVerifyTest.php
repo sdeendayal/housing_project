@@ -21,6 +21,8 @@ class CertificateQrVerifyTest extends TestCase
         Schema::create('mmgay_3918_english', function (Blueprint $table) {
             $table->integer('sr_no')->nullable();
             $table->string('district_name')->nullable();
+            $table->string('block_name')->nullable();
+            $table->string('village_name')->nullable();
             $table->string('scheme_name')->nullable();
             $table->string('owner_name')->nullable();
             $table->string('father_husband_name')->nullable();
@@ -82,6 +84,8 @@ class CertificateQrVerifyTest extends TestCase
         DB::table('mmgay_3918_english')->insert([
             'sr_no' => 1,
             'district_name' => 'Ambala',
+            'block_name' => 'Ambala',
+            'village_name' => 'Kangwal',
             'scheme_name' => 'MMGAY 2.0',
             'owner_name' => 'Test Beneficiary',
             'father_husband_name' => 'Test Father',

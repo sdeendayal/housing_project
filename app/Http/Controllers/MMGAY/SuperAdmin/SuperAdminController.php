@@ -8948,6 +8948,8 @@ class SuperAdminController extends Controller
                 // English details
                 'e.sr_no',
                 'e.district_name as district_name_en',
+                'e.block_name as block_name_en',
+                'e.village_name as village_name_en',
                 'e.scheme_name',
                 'e.owner_name as owner_name_en',
                 'e.father_husband_name as father_husband_name_en',
@@ -8962,6 +8964,8 @@ class SuperAdminController extends Controller
                 'h.ppp_id as ppp_id_hi',
                 'h.plot_no as plot_no_hi',
                 'h.phase',
+                'h.block_name as block_name_hi',
+                'h.village_name as village_name_hi',
                 'h.block_name',
                 'h.village_name',
 

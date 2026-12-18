@@ -473,11 +473,11 @@
                             </div>
                             <div class="detail-item">
                                 <div class="detail-label">गाँव / Village</div>
-                                <div class="detail-value"><span class="hindi">{{ $b->village_name }}</span></div>
+                                <div class="detail-value"><span class="hindi">{{ $b->village_name_hi ?? $b->village_name }}</span>@if(!empty($b->village_name_en)) / {{ $b->village_name_en }}@endif</div>
                             </div>
                             <div class="detail-item">
                                 <div class="detail-label">ब्लॉक / Block</div>
-                                <div class="detail-value"><span class="hindi">{{ $b->block_name }}</span></div>
+                                <div class="detail-value"><span class="hindi">{{ $b->block_name_hi ?? $b->block_name }}</span>@if(!empty($b->block_name_en)) / {{ $b->block_name_en }}@endif</div>
                             </div>
                             <div class="detail-item">
                                 <div class="detail-label">जिला / District</div>
@@ -556,7 +556,7 @@
                                     <div class="term-heading">3. 10 वर्ष प्रतिबंध</div>
                                     <div class="term-body">
                                         प्लॉट का उपयोग केवल आवास निर्माण हेतु होगा। आवंटन तिथि
-                                        ({{ $allotmentDate ?? '________' }})
+                                        ({{ $allotmentDate ?? '25-12-2026' }})
                                         से 10 वर्षों तक प्लॉट को बेचा, हस्तांतरित,
                                         पट्टे पर दिया, गिरवी रखा या अन्यथा अंतरित नहीं किया जा सकेगा, सिवाय योजना /
                                         विभाग द्वारा अनुमत अपवादों के।
