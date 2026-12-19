@@ -38,7 +38,7 @@ class DepartmentUserSeeder extends Seeder
             ['role_id' => $adminRole->id]
         );
 
-        User::updateOrCreate(
+        $superAdminUser = User::updateOrCreate(
             ['email' => 'superadmin@gmail.com'],
             [
                 'name' => 'Super Admin',
@@ -48,6 +48,14 @@ class DepartmentUserSeeder extends Seeder
                 'scheme' => 'MMGAY',
             ]
         );
+
+        $superAdminRole = Role::where('slug', 'super_admin')->first();
+        if ($superAdminRole) {
+            RoleType::updateOrCreate(
+                ['user_id' => $superAdminUser->id],
+                ['role_id' => $superAdminRole->id]
+            );
+        }
 
         $dtpRole = Role::where('slug', 'mmgay-dtp')->first();
         if ($dtpRole) {
