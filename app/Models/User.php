@@ -81,6 +81,9 @@ class User extends Authenticatable
     public function dashboardRoute(): string
     {
         $roleSlug = $this->roleSlug();
+        if ($roleSlug === 'super_admin' || $this->role === 'super_admin') {
+            return route('admin.dashboard');
+        }
         if (in_array($roleSlug, ['ews_stp', 'stp']) || $this->role === 'ews_stp') {
             return route('ews.stp.dashboard');
         }
@@ -101,6 +104,7 @@ class User extends Authenticatable
         $roleSlug = $this->roleSlug();
 
         return match ($roleSlug) {
+            'super_admin' => route('admin.dashboard'),
             'villager' => route('mmgav.villager.dashboard'),
             'citizen' => ($this->scheme === 'MMGAY') ? route('mmgav.villager.dashboard') : route('citizen.dashboard'),
             'district_ceo', 'dc' => route('district.dashboard'),
