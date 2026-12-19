@@ -110,8 +110,8 @@ class MMGAYAuthController extends Controller
                 ->with('success', 'Welcome ' . $user->name);
         }
 
-        // Admin Dashboard
-        if ($roleSlug === 'super_admin') {
+        // Admin / Department Dashboard
+        if (in_array($roleSlug, ['super_admin', 'admin', 'department', 'director'], true)) {
             return redirect()
                 ->route('admin.dashboard')
                 ->with('success', 'Welcome ' . $user->name);

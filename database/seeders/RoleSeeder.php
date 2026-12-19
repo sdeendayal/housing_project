@@ -37,13 +37,13 @@ class RoleSeeder extends Seeder
             [
                 'name' => 'Admin',
                 'slug' => 'admin',
-                'dashboard_route' => 'department.dashboard',
+                'dashboard_route' => 'admin.dashboard',
                 'dashboard_path' => null,
             ],
             [
                 'name' => 'Director',
                 'slug' => 'director',
-                'dashboard_route' => 'department.dashboard',
+                'dashboard_route' => 'admin.dashboard',
                 'dashboard_path' => null,
             ],
             [

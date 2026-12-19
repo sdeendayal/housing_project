@@ -84,6 +84,9 @@ class User extends Authenticatable
         if ($roleSlug === 'super_admin' || $this->role === 'super_admin') {
             return route('admin.dashboard');
         }
+        if ($this->scheme === 'MMGAY' && in_array($roleSlug, ['admin', 'department', 'director'], true)) {
+            return route('admin.dashboard');
+        }
         if (in_array($roleSlug, ['ews_stp', 'stp']) || $this->role === 'ews_stp') {
             return route('ews.stp.dashboard');
         }
