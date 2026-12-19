@@ -19,7 +19,7 @@ class Mmgay3918HindiSeeder extends Seeder
     {
         ini_set('memory_limit', '512M');
 
-        $filePath = database_path('seeders/data/Scheme_Result_3rd_Phase_Hindi_with_PPPId (1).xlsx');
+        $filePath = database_path('seeders/data/PDF final HIndi.xlsx');
         if (! file_exists($filePath)) {
             throw new \RuntimeException("Excel file not found at: {$filePath}");
         }
@@ -34,6 +34,7 @@ class Mmgay3918HindiSeeder extends Seeder
         $this->streamXlsxRows($filePath, function (array $mapped) use (&$batch, &$totalInserted, $now) {
             $srNoRaw = $this->xlsxValue($mapped, 'क्र. सं.');
             $phaseRaw = $this->xlsxValue($mapped, 'चरण');
+            $schemeName = $this->xlsxValue($mapped, 'योजना का नाम');
             $districtName = $this->xlsxValue($mapped, 'जिला');
             $blockName = $this->xlsxValue($mapped, 'खंड');
             $villageName = $this->xlsxValue($mapped, 'गांव');
@@ -47,9 +48,11 @@ class Mmgay3918HindiSeeder extends Seeder
                 return;
             }
 
+            $phase = $this->resolvePhase($phaseRaw, $schemeName);
+
             $batch[] = [
                 'sr_no' => $srNoRaw !== null && is_numeric($srNoRaw) ? (int) $srNoRaw : null,
-                'phase' => $phaseRaw !== null && is_numeric($phaseRaw) ? (int) $phaseRaw : null,
+                'phase' => $phase,
                 'district_name' => $districtName,
                 'block_name' => $blockName,
                 'village_name' => $villageName,
@@ -67,7 +70,7 @@ class Mmgay3918HindiSeeder extends Seeder
                 $totalInserted += count($batch);
                 $batch = [];
             }
-        }, 'Sheet2');
+        }, 'Sheet1');
 
         if ($batch !== []) {
             DB::table('mmgay_3918_hindi')->insert($batch);
@@ -75,5 +78,30 @@ class Mmgay3918HindiSeeder extends Seeder
         }
 
         $this->command?->info("Successfully seeded {$totalInserted} rows into mmgay_3918_hindi.");
+    }
+
+    private function resolvePhase(?string $phaseRaw, ?string $schemeName): ?int
+    {
+        if ($phaseRaw !== null && is_numeric($phaseRaw)) {
+            return (int) $phaseRaw;
+        }
+
+        if ($schemeName !== null && preg_match('/चरण\s*([IVX0-9]+)/u', $schemeName, $matches)) {
+            $token = strtoupper($matches[1]);
+            if (is_numeric($token)) {
+                return (int) $token;
+            }
+
+            return match ($token) {
+                'I' => 1,
+                'II' => 2,
+                'III' => 3,
+                'IV' => 4,
+                'V' => 5,
+                default => null,
+            };
+        }
+
+        return null;
     }
 }
