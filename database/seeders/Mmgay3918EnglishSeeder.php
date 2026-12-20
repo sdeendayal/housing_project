@@ -17,7 +17,7 @@ class Mmgay3918EnglishSeeder extends Seeder
      */
     public function run(): void
     {
-        ini_set('memory_limit', '512M');
+        ini_set('memory_limit', '-1');
 
         $filePath = database_path('seeders/data/fPDF final English.xlsx');
         if (! file_exists($filePath)) {

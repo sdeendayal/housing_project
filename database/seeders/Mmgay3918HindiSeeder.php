@@ -17,7 +17,7 @@ class Mmgay3918HindiSeeder extends Seeder
      */
     public function run(): void
     {
-        ini_set('memory_limit', '512M');
+        ini_set('memory_limit', '-1');
 
         $filePath = database_path('seeders/data/PDF final HIndi.xlsx');
         if (! file_exists($filePath)) {

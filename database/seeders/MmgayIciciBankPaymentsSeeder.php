@@ -16,7 +16,7 @@ class MmgayIciciBankPaymentsSeeder extends Seeder
 
     public function run(): void
     {
-        ini_set('memory_limit', '512M');
+        ini_set('memory_limit', '-1');
 
         $xlsxFile = database_path('seeders/data/icici_bank_1k_payment_mmgay.xlsx');
         if (! file_exists($xlsxFile)) {
