@@ -6,6 +6,7 @@ use App\Http\Requests\SendOtpRequest;
 use App\Http\Requests\VerifyOtpRequest;
 use App\Models\User;
 use App\Services\OtpVerificationService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -37,7 +38,7 @@ class OtpAuthController extends Controller
         return view($config['login_view'], compact('captcha', 'context', 'config'));
     }
 
-    public function sendOtp(SendOtpRequest $request, string $context): RedirectResponse
+    public function sendOtp(SendOtpRequest $request, string $context): RedirectResponse|JsonResponse
     {
         
         $config = config("otp-login.contexts.{$context}");
@@ -47,7 +48,7 @@ class OtpAuthController extends Controller
         }
 
         if ($request->captcha != session('captcha')) {
-            return back()->withInput()->with('error', 'Invalid captcha. Please try again.');
+            return $this->otpErrorResponse($request, 'Invalid captcha. Please try again.', 'error', 'captcha');
         }
 
         $mobile = $request->mobile;
@@ -56,20 +57,20 @@ class OtpAuthController extends Controller
        
 
         if (! $user) {
-            return back()->withInput()->with('error', $config['not_registered_message']);
+            return $this->otpErrorResponse($request, $config['not_registered_message']);
         }
 
         if (! $user->roleType || ! $user->roleType->role_id) {
-            return back()->withInput()->with('error', 'Your account does not have a configured role mapping.');
+            return $this->otpErrorResponse($request, 'Your account does not have a configured role mapping.');
         }
        
 
         if (isset($config['scheme']) && $user->scheme !== $config['scheme']) {
-            return back()->withInput()->with('error', $config['not_registered_message']);
+            return $this->otpErrorResponse($request, $config['not_registered_message']);
         }
 
         if ($user->isAccountDisabled()) {
-            return back()->withInput()->with('error', 'Your account is inactive. Please contact administrator.');
+            return $this->otpErrorResponse($request, 'Your account is inactive. Please contact administrator.', 'warning');
         }
 
          
@@ -77,27 +78,27 @@ class OtpAuthController extends Controller
         $userRole = $user->roleSlug();
         if ($context === 'citizen') {
             if ($userRole !== 'citizen') {
-                return back()->withInput()->with('error', 'Mobile number is not registered as a citizen account.');
+                return $this->otpErrorResponse($request, 'Mobile number is not registered as a citizen account.');
             }
         } elseif ($context === 'mmgav_villager') {
             if ($userRole !== 'villager') {
-                return back()->withInput()->with('error', 'Mobile number is not registered as an MMGAV villager account.');
+                return $this->otpErrorResponse($request, 'Mobile number is not registered as an MMGAV villager account.');
             }
         } elseif ($context === 'ews_citizen') {
             if ($userRole !== 'ews_user') {
-                return back()->withInput()->with('error', 'Mobile number is not registered as an EWS citizen account.');
+                return $this->otpErrorResponse($request, 'Mobile number is not registered as an EWS citizen account.');
             }
         } elseif ($context === 'ews_developer') {
             if (!in_array($userRole, ['ews_developer'], true)) {
-                return back()->withInput()->with('error', 'Mobile number is not registered as an EWS Developer account.');
+                return $this->otpErrorResponse($request, 'Mobile number is not registered as an EWS Developer account.');
             }
         } elseif ($context === 'ews_stp') {
             if (!in_array($userRole, ['ews_stp', 'stp'], true)) {
-                return back()->withInput()->with('error', 'Mobile number is not registered as an EWS STP account.');
+                return $this->otpErrorResponse($request, 'Mobile number is not registered as an EWS STP account.');
             }
         } elseif ($context === 'department') {
             if (in_array($userRole, ['citizen', 'villager', 'mmgav_bdeo'], true)) {
-                return back()->withInput()->with('error', 'Mobile number is not registered as a department officer account.');
+                return $this->otpErrorResponse($request, 'Mobile number is not registered as a department officer account.');
             }
         }
 
@@ -106,12 +107,12 @@ class OtpAuthController extends Controller
         if ($context === 'mmgav_villager') {
             $owner = DB::table('ownermaster')->where('MobileNo', $mobile)->first();
             if (! $owner) {
-                return back()->withInput()->with('error', 'You have not been allotted a flat yet.');
+                return $this->otpErrorResponse($request, 'You have not been allotted a flat yet.');
             }
 
             $flatExists = DB::table('flatmaster')->where('FlatId', $owner->FlatId)->exists();
             if (! $flatExists) {
-                return back()->withInput()->with('error', 'You have not been allotted a flat yet.');
+                return $this->otpErrorResponse($request, 'You have not been allotted a flat yet.');
             }
         }
 
@@ -127,11 +128,19 @@ class OtpAuthController extends Controller
         } catch (\Exception $e) {
             Log::error("{$config['log_label']} OTP generation failed", ['mobile' => $mobile, 'error' => $e->getMessage()]);
 
-            return back()->withInput()->with('error', 'Unable to send OTP. Please try again.');
+            return $this->otpErrorResponse($request, 'Unable to send OTP. Please try again.');
         }
 
         if (! $result['success']) {
-            return back()->withInput()->with('error', $result['message']);
+            $isCooldown = isset($result['resend_after']);
+
+            return $this->otpErrorResponse(
+                $request,
+                $result['message'],
+                $isCooldown ? 'warning' : 'error',
+                null,
+                $isCooldown ? 429 : 422
+            );
         }
 
         session([
@@ -139,8 +148,37 @@ class OtpAuthController extends Controller
             config('otp-login.session_mobile_key') => $mobile,
         ]);
 
+        if ($request->expectsJson()) {
+            session()->flash('success', 'OTP sent successfully to your mobile number.');
+
+            return response()->json([
+                'success' => true,
+                'message' => 'OTP sent successfully to your mobile number.',
+                'redirect' => route($config['verify_page_route']),
+            ]);
+        }
+
         return redirect()->route($config['verify_page_route'])
             ->with('success', 'OTP sent successfully to your mobile number.');
+    }
+
+    private function otpErrorResponse(
+        Request $request,
+        string $message,
+        string $type = 'error',
+        ?string $field = null,
+        int $status = 422
+    ): RedirectResponse|JsonResponse {
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => false,
+                'type' => $type,
+                'field' => $field,
+                'message' => $message,
+            ], $status);
+        }
+
+        return back()->withInput()->with($type, $message);
     }
 
     public function showVerifyOtp(string $context): View|RedirectResponse

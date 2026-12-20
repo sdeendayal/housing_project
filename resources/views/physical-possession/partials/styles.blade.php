@@ -752,6 +752,10 @@ body.pp-body-auth {
     pointer-events: all;
 }
 
+.swal2-container {
+    z-index: 100001 !important;
+}
+
 /* Subtle animated blueprint architectural grid across full screen */
 .pp-loading-grid {
     position: absolute;

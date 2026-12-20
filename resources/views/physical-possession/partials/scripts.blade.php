@@ -137,8 +137,18 @@ function ppRestoreFormButtons(form) {
     });
 }
 
-// SweetAlert - sirf OK button se band hoga
+// SweetAlert - always hide loader & restore buttons, sirf OK button se band hoga
 function ppSwal(options) {
+    ppHideLoader();
+    document.querySelectorAll('form').forEach(ppRestoreFormButtons);
+
+    if (typeof Swal === 'undefined') {
+        const opts = options || {};
+        const msg = [opts.title, opts.text].filter(Boolean).join('\n');
+        window.alert(msg || 'Please check and try again.');
+        return Promise.resolve({ isConfirmed: true });
+    }
+
     return Swal.fire(Object.assign({
         confirmButtonText: 'OK',
         confirmButtonColor: '#1e40af',
@@ -218,12 +228,14 @@ window.addEventListener('pageshow', function(event) {
 
 @if(session('success'))
     ppSwal({ icon: 'success', title: 'Success', text: @json(session('success')) });
-@endif
-@if(session('warning'))
-    ppSwal({ icon: 'warning', title: 'Please Wait', text: @json(session('warning')) });
-@endif
-@if(session('error'))
+@elseif(session('warning'))
+    ppSwal({ icon: 'warning', title: 'Warning', text: @json(session('warning')) });
+@elseif(session('error'))
     ppSwal({ icon: 'error', title: 'Error', text: @json(session('error')) });
+@elseif(session('info'))
+    ppSwal({ icon: 'info', title: 'Information', text: @json(session('info')) });
+@elseif($errors->any())
+    ppSwal({ icon: 'warning', title: 'Validation Error', text: @json($errors->first()) });
 @endif
 
 document.querySelectorAll('.pp-counter').forEach(function(el) {
