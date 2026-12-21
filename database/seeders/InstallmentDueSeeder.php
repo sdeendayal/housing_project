@@ -3,107 +3,133 @@
 namespace Database\Seeders;
 
 use Database\Seeders\Concerns\DisablesForeignKeyChecks;
-use Database\Seeders\Concerns\ImportsCsvFromDocuments;
+use Database\Seeders\Concerns\StreamsXlsxRows;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 class InstallmentDueSeeder extends Seeder
 {
     use DisablesForeignKeyChecks;
-    use ImportsCsvFromDocuments;
+    use StreamsXlsxRows;
 
-    private const CHUNK_SIZE = 500;
+    private const CHUNK_SIZE = 1000;
+
+    /** @var array<string, string|null> */
+    private array $dateCache = [];
+
+    /** @var array<string, string|null> */
+    private array $dateTimeCache = [];
 
     public function run(): void
     {
         ini_set('memory_limit', '-1');
+        set_time_limit(0);
+        DB::connection()->disableQueryLog();
 
-        $hfaGz = database_path('seeders/data/payment_detail_hfa/installment_due.csv.gz');
-        $hfaZip = database_path('seeders/data/payment_detail_hfa/payment detail HFA.zip');
-        if (file_exists($hfaGz) || file_exists($hfaZip)) {
-            $this->command?->info("Using payment detail HFA data...");
-            $this->call(PaymentDetailHfaSeeder::class);
-            return;
+        $xlsxFile = database_path('seeders/data/duinstallments.xlsx');
+
+        if (! file_exists($xlsxFile)) {
+            throw new \RuntimeException('Excel file not found: '.$xlsxFile);
         }
 
-        $csvFile = $this->csvPath('Installment_Due.csv');
+        $imported = $this->withoutForeignKeyChecks(function () use ($xlsxFile) {
+            $this->command?->info('Truncating installment_due...');
+            DB::table('installment_due')->truncate();
 
-        $isSqlite = DB::connection()->getDriverName() === 'sqlite';
-        $validAuctionIds = [];
-        $validAssetIds = [];
-        if ($isSqlite) {
-            $validAuctionIds = DB::table('property_auction_detail')->pluck('PropertyAuctionId')->all();
-            $validAssetIds = DB::table('property_registration')->pluck('AssetId')->all();
-        }
+            $this->command?->info('Seeding installment_due from duinstallments.xlsx...');
 
-        $imported = $this->withoutForeignKeyChecks(function () use ($csvFile, $isSqlite, $validAuctionIds, $validAssetIds) {
-        DB::table('installment_due')->truncate();
+            $buffer = [];
+            $imported = 0;
 
-        $file = fopen($csvFile, 'r');
-        stream_filter_append($file, 'convert.iconv.ISO-8859-1/UTF-8');
-        fgetcsv($file);
-
-        $buffer = [];
-        $imported = 0;
-
-        while (($row = fgetcsv($file, 0, ',')) !== false) {
-            if (empty(array_filter($row))) {
-                continue;
-            }
-
-            $auctionId = (int) ($row[1] ?? 0);
-            $assetId = (int) ($row[2] ?? 0);
-
-            if ($isSqlite) {
-                if (!in_array($auctionId, $validAuctionIds) || !in_array($assetId, $validAssetIds)) {
-                    continue;
+            $this->streamXlsxRows($xlsxFile, function (array $mapped) use (&$buffer, &$imported) {
+                $id = $this->xlsxNullableInt($this->xlsxValue($mapped, 'DueInstallmentId'));
+                if ($id === null) {
+                    return;
                 }
-            }
 
-            $buffer[] = [
-                'DueInstallmentId' => (int) ($row[0] ?? 0),
-                'PropertyAuctionId' => $auctionId,
-                'AssetId' => $assetId,
-                'OfferOfPossessionDate' => $this->parseDate($row[3] ?? null),
-                'InstallmentNumber' => (int) ($row[4] ?? 0),
-                'DueDate' => $this->parseDate($row[5] ?? null),
-                'RunningBalance' => (int) ($row[6] ?? 0),
-                'EMIAmount' => (int) ($row[7] ?? 0),
-                'PrincipleAmount' => (int) ($row[8] ?? 0),
-                'InterestAmount' => (int) ($row[9] ?? 0),
-                'GSTAmount' => (int) ($row[10] ?? 0),
-                'InsuranceAmout' => (int) ($row[11] ?? 0),
-                'DueAmount' => (float) ($row[12] ?? 0),
-                'RunningClosingBalance' => (int) ($row[13] ?? 0),
-                'LastSettledDate' => $this->parseDate($row[14] ?? null),
-                'CompanyId' => (int) ($row[15] ?? 544),
-                'CreatedDate' => $this->parseDateTime($row[16] ?? null),
-                'CreatedBy' => $this->nullableInt($row[17] ?? null),
-                'ModifiedDate' => $this->parseDateTime($row[18] ?? null),
-                'ModifiedBy' => $this->nullableInt($row[19] ?? null),
-                'IsDeleted' => (int) ($row[20] ?? 0),
-                'IsActive' => (int) ($row[21] ?? 1),
-                'InstallmentPhase' => $this->nullableFloat($row[22] ?? null),
-                'PrincipalBalance' => $this->nullableFloat($row[23] ?? null),
-            ];
+                $buffer[] = [
+                    'DueInstallmentId' => $id,
+                    'PropertyAuctionId' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'PropertyAuctionId')) ?? 0,
+                    'AssetId' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'AssetId')) ?? 0,
+                    'OfferOfPossessionDate' => $this->cachedDate($this->xlsxValue($mapped, 'OfferOfPossessionDate')),
+                    'InstallmentNumber' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'InstallmentNumber')) ?? 0,
+                    'DueDate' => $this->cachedDate($this->xlsxValue($mapped, 'DueDate')) ?? '2000-01-01',
+                    'RunningBalance' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'RunningBalance')) ?? 0,
+                    'EMIAmount' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'EMIAmount')) ?? 0,
+                    'PrincipleAmount' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'PrincipleAmount')) ?? 0,
+                    'InterestAmount' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'InterestAmount')) ?? 0,
+                    'GSTAmount' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'GSTAmount')) ?? 0,
+                    'InsuranceAmout' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'InsuranceAmout')) ?? 0,
+                    'DueAmount' => $this->xlsxNullableFloat($this->xlsxValue($mapped, 'DueAmount')) ?? 0,
+                    'RunningClosingBalance' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'RunningClosingBalance')) ?? 0,
+                    'LastSettledDate' => $this->cachedDate($this->xlsxValue($mapped, 'LastSettledDate')),
+                    'CompanyId' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'CompanyId')) ?? 544,
+                    'CreatedDate' => $this->cachedDateTime($this->xlsxValue($mapped, 'CreatedDate')),
+                    'CreatedBy' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'CreatedBy')),
+                    'ModifiedDate' => $this->cachedDateTime($this->xlsxValue($mapped, 'ModifiedDate')),
+                    'ModifiedBy' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'ModifiedBy')),
+                    'IsDeleted' => $this->xlsxBool($this->xlsxValue($mapped, 'IsDeleted'), false) ? 1 : 0,
+                    'IsActive' => $this->xlsxBool($this->xlsxValue($mapped, 'IsActive'), true) ? 1 : 0,
+                    'InstallmentPhase' => $this->xlsxNullableFloat($this->xlsxValue($mapped, 'InstallmentPhase')),
+                    'PrincipalBalance' => $this->xlsxNullableFloat($this->xlsxValue($mapped, 'PrincipalBalance')),
+                ];
 
-            if (count($buffer) >= self::CHUNK_SIZE) {
+                if (count($buffer) >= self::CHUNK_SIZE) {
+                    DB::table('installment_due')->insert($buffer);
+                    $imported += count($buffer);
+                    $buffer = [];
+
+                    if ($imported % 50000 === 0) {
+                        $this->command?->info("  ... installment_due: {$imported} rows imported");
+                    }
+                }
+            });
+
+            if ($buffer !== []) {
                 DB::table('installment_due')->insert($buffer);
                 $imported += count($buffer);
-                $buffer = [];
             }
-        }
 
-        fclose($file);
-
-        if ($buffer !== []) {
-            DB::table('installment_due')->insert($buffer);
-            $imported += count($buffer);
-        }
-
-        return $imported;
+            return $imported;
         });
 
         $this->command?->info("Installment Due imported: {$imported}");
+    }
+
+    private function cachedDateTime(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        if (array_key_exists($value, $this->dateTimeCache)) {
+            return $this->dateTimeCache[$value];
+        }
+
+        $parsed = $this->xlsxDateTime($value);
+        if (count($this->dateTimeCache) < 10000) {
+            $this->dateTimeCache[$value] = $parsed;
+        }
+
+        return $parsed;
+    }
+
+    private function cachedDate(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        if (array_key_exists($value, $this->dateCache)) {
+            return $this->dateCache[$value];
+        }
+
+        $parsed = $this->xlsxDateTime($value);
+        $dateOnly = $parsed !== null ? substr($parsed, 0, 10) : null;
+        if (count($this->dateCache) < 10000) {
+            $this->dateCache[$value] = $dateOnly;
+        }
+
+        return $dateOnly;
     }
 }
