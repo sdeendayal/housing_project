@@ -25,7 +25,7 @@ class DatabaseSeeder extends Seeder
             PropertyPrivatePurchasersSeeder::class,
             GhumantuPurchaserSeeder::class,
             PropertyAuctionDetailSeeder::class,
-            // CashReceiptDetailsSeeder::class,
+            CashReceiptDetailsSeeder::class,
             RoleSeeder::class,
             RegistarySeeder::class,
             CitizenUserSeeder::class,

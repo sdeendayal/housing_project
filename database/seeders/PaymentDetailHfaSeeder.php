@@ -22,7 +22,7 @@ class PaymentDetailHfaSeeder extends Seeder
         $this->ensureDataReady($baseDir);
 
         $this->withoutForeignKeyChecks(function () use ($baseDir) {
-            $this->seedCashReceiptDetails($baseDir . '/cash_receipt_details.csv');
+            // cash_receipt_details is now seeded by CashReceiptDetailsSeeder
             $this->seedInstallmentDue($baseDir . '/installment_due.csv');
             $this->seedLedger($baseDir . '/ledger.csv');
         });
@@ -45,7 +45,6 @@ class PaymentDetailHfaSeeder extends Seeder
         }
 
         $gzFiles = [
-            $baseDir . '/cash_receipt_details.csv.gz',
             $baseDir . '/installment_due.csv.gz',
             $baseDir . '/ledger.csv.gz',
         ];
@@ -89,66 +88,6 @@ class PaymentDetailHfaSeeder extends Seeder
         }
 
         return null;
-    }
-
-    private function seedCashReceiptDetails(string $csvFile): void
-    {
-        $file = $this->openCsvStream($csvFile);
-        if (! $file) {
-            $this->command?->error("File not found: {$csvFile} (or .gz)");
-            return;
-        }
-
-        $this->command?->info("Truncating cash_receipt_details...");
-        DB::table('cash_receipt_details')->truncate();
-
-        $this->command?->info("Seeding cash_receipt_details...");
-        fgetcsv($file); // skip header
-
-        $buffer = [];
-        $total = 0;
-
-        while (($row = fgetcsv($file)) !== false) {
-            if (empty(array_filter($row))) {
-                continue;
-            }
-
-            $buffer[] = [
-                'id' => (int) $row[0],
-                'asset_number' => (int) ($row[1] ?? 0),
-                'total_paid_amount' => (float) ($row[2] ?? 0),
-                'receipt_number' => $this->cleanStr($row[3] ?? null),
-                'BranchId' => (int) ($row[4] ?? 0),
-                'DistrictId' => (int) ($row[5] ?? 0),
-                'CityId' => (int) ($row[6] ?? 0),
-                'SectorId' => (int) ($row[7] ?? 0),
-                'IsActive' => isset($row[8]) && $row[8] !== '' ? (int) $row[8] : 1,
-                'IsDeleted' => isset($row[9]) && $row[9] !== '' ? (int) $row[9] : 0,
-                'created_date' => $this->cleanDate($row[10] ?? null),
-                'CreatedBy' => !empty($row[11]) && $row[11] !== 'NULL' ? (int) $row[11] : null,
-                'ModifiedDate' => $this->cleanDate($row[12] ?? null),
-                'ModifiedBy' => !empty($row[13]) && $row[13] !== 'NULL' ? (int) $row[13] : null,
-                'CompanyId' => !empty($row[14]) && $row[14] !== 'NULL' ? (int) $row[14] : 544,
-            ];
-
-            if (count($buffer) >= self::CHUNK_SIZE) {
-                DB::table('cash_receipt_details')->insert($buffer);
-                $total += count($buffer);
-                $buffer = [];
-
-                if ($total % 50000 === 0) {
-                    $this->command?->info("  ... cash_receipt_details: {$total} rows imported");
-                }
-            }
-        }
-
-        if (!empty($buffer)) {
-            DB::table('cash_receipt_details')->insert($buffer);
-            $total += count($buffer);
-        }
-
-        fclose($file);
-        $this->command?->info("Successfully imported {$total} rows into cash_receipt_details.");
     }
 
     private function seedInstallmentDue(string $csvFile): void
