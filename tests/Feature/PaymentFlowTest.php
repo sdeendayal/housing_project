@@ -46,6 +46,7 @@ class PaymentFlowTest extends TestCase
             'database/migrations/2026_07_06_120000_create_payment_transactions_table.php',
             'database/migrations/2026_07_20_122421_add_secure_id_to_users_table.php',
             'database/migrations/2026_12_01_120000_add_receipt_number_index_to_cash_receipt_details_table.php',
+            'database/migrations/2026_12_22_180000_change_ledger_payment_columns_to_decimal.php',
         ];
 
         foreach ($migrations as $path) {
@@ -1055,5 +1056,90 @@ class PaymentFlowTest extends TestCase
             ->assertRedirect('https://uat.stage.phicommerce.com/pg/redirect?tranCtx=CTX_AFTER_FAIL');
 
         $this->assertDatabaseCount('payment_transactions', 2);
+    }
+
+    public function test_fractional_payment_preserves_paise_in_ledger_and_logs_critical_when_ledger_missing(): void
+    {
+        DB::table('installment_due')
+            ->where('AssetId', $this->assetId)
+            ->where('InstallmentNumber', 1)
+            ->update(['DueAmount' => 2222.22]);
+
+        $txFracId = DB::table('payment_transactions')->insertGetId([
+            'user_id' => $this->citizen->id,
+            'asset_id' => $this->assetId,
+            'merchant_txn_no' => 'MSY26122218000000001',
+            'amount' => 2222.22,
+            'status' => 'PENDING',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $fracPayload = $this->signPhiCommercePayload([
+            'merchantTxnNo' => 'MSY26122218000000001',
+            'amount' => '2222.22',
+            'status' => 'SUC',
+            'responseCode' => '0000',
+            'txnID' => 'TXN_FRAC_1',
+            'paymentID' => 'PAY_FRAC_1',
+            'paymentMode' => 'UPI',
+        ]);
+
+        $this->postJson('/api/payment/webhook', $fracPayload)
+            ->assertStatus(200)
+            ->assertJson(['status' => 'SUCCESS']);
+
+        $this->assertDatabaseHas('cash_receipt_details', [
+            'receipt_number' => 'PAY_FRAC_1',
+            'total_paid_amount' => 2222.22,
+        ]);
+
+        $ledgerRow = DB::table('ledger')->where('AssetId', $this->assetId)->first();
+        $this->assertNotNull($ledgerRow);
+        $this->assertEqualsWithDelta(2222.22, (float) $ledgerRow->Payment, 0.001);
+        $this->assertEqualsWithDelta(2222.22, (float) $ledgerRow->CalculatedAmount, 0.001);
+        $this->assertEqualsWithDelta(0.0, (float) $ledgerRow->RemainingBalance, 0.001);
+
+        // When both ledger and installment_due are missing, receipt is still saved and critical log is written
+        DB::table('ledger')->where('AssetId', $this->assetId)->delete();
+        DB::table('installment_due')->where('AssetId', $this->assetId)->delete();
+
+        \Illuminate\Support\Facades\Log::shouldReceive('info')->zeroOrMoreTimes();
+        \Illuminate\Support\Facades\Log::shouldReceive('warning')->zeroOrMoreTimes();
+        \Illuminate\Support\Facades\Log::shouldReceive('critical')
+            ->once()
+            ->withArgs(function (string $message, array $context) {
+                return str_contains($message, 'ledger was not updated')
+                    && ($context['receipt_no'] ?? null) === 'PAY_MISS_LEDGER';
+            });
+
+        DB::table('payment_transactions')->insert([
+            'user_id' => $this->citizen->id,
+            'asset_id' => $this->assetId,
+            'merchant_txn_no' => 'MSY26122218000000002',
+            'amount' => 500.00,
+            'status' => 'PENDING',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $missPayload = $this->signPhiCommercePayload([
+            'merchantTxnNo' => 'MSY26122218000000002',
+            'amount' => '500.00',
+            'status' => 'SUC',
+            'responseCode' => '0000',
+            'txnID' => 'TXN_MISS_LEDGER',
+            'paymentID' => 'PAY_MISS_LEDGER',
+            'paymentMode' => 'UPI',
+        ]);
+
+        $this->postJson('/api/payment/webhook', $missPayload)
+            ->assertStatus(200)
+            ->assertJson(['status' => 'SUCCESS']);
+
+        $this->assertDatabaseHas('cash_receipt_details', [
+            'receipt_number' => 'PAY_MISS_LEDGER',
+            'total_paid_amount' => 500.00,
+        ]);
     }
 }

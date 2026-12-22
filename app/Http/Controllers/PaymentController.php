@@ -1147,6 +1147,10 @@ class PaymentController extends Controller
             $row = DB::selectOne('SELECT GET_LOCK(?, 10) AS lock_acquired', [$lockName]);
             $acquired = (int) ($row->lock_acquired ?? 0) === 1;
 
+            if (! $acquired) {
+                throw new \RuntimeException('Unable to acquire cash receipt lock; please retry.');
+            }
+
             return $callback();
         } finally {
             if ($acquired) {
@@ -1386,7 +1390,17 @@ class PaymentController extends Controller
                                 'CompanyId' => $property->CompanyId ?? 544,
                             ]);
 
-                            \App\Services\LedgerService::recordPayment($assetId, $paidAmount);
+                            $ledgerUpdated = \App\Services\LedgerService::recordPayment($assetId, $paidAmount);
+
+                            if (! $ledgerUpdated) {
+                                Log::critical('Cash receipt created but ledger was not updated (missing ledger/installment schedule row). Manual ledger sync required.', [
+                                    'merchantTxnNo' => $merchantTxnNo,
+                                    'txId' => $txId,
+                                    'receipt_no' => $receiptNo,
+                                    'asset_id' => $assetId,
+                                    'paid_amount' => $paidAmount,
+                                ]);
+                            }
                         }
                     }
 
