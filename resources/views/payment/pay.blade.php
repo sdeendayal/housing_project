@@ -196,7 +196,14 @@
                     </div>
 
                     <div>
-                        <button type="submit" class="pg-pay-btn">
+                        <div class="mb-2.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 flex items-start gap-1.5 text-[9.5px] leading-snug text-amber-900">
+                            <span class="material-symbols-outlined text-[14px] text-amber-600 shrink-0 mt-0.5">info</span>
+                            <p class="m-0">
+                                <strong>Non-Refundable:</strong> Once paid &amp; receipt generated, payment cannot be refunded. Please do not raise a bank dispute / chargeback.
+                                <span class="block mt-0.5 text-amber-800">सफल भुगतान व रसीद बनने के बाद राशि वापस नहीं होगी — कृपया बैंक में डिस्प्यूट/रिफंड क्लेम न करें।</span>
+                            </p>
+                        </div>
+                        <button type="submit" class="pg-pay-btn !mt-0">
                             <span class="material-symbols-outlined text-[18px]">security</span>
                             Proceed to Pay ₹ <span id="btnAmount">{{ $amountToPay }}</span>
                         </button>
