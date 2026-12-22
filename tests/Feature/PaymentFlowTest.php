@@ -1142,4 +1142,73 @@ class PaymentFlowTest extends TestCase
             'total_paid_amount' => 500.00,
         ]);
     }
+
+    public function test_future_partial_installment_is_not_counted_as_overdue_and_emi_mismatch_is_avoided(): void
+    {
+        DB::table('installment_due')
+            ->where('AssetId', $this->assetId)
+            ->where('InstallmentNumber', 1)
+            ->update([
+                'DueDate' => now()->addDays(10)->toDateString(),
+                'DueAmount' => 2222.22,
+                'EMIAmount' => 2222,
+            ]);
+
+        DB::table('installment_due')
+            ->where('AssetId', $this->assetId)
+            ->where('InstallmentNumber', 2)
+            ->update([
+                'DueDate' => now()->addDays(40)->toDateString(),
+                'DueAmount' => 2222.22,
+                'EMIAmount' => 2222,
+            ]);
+
+        // Unpaid installment with DueAmount=2222.22 and EMIAmount=2222 should suggest clean 2222.00
+        $unpaidForm = $this->actingAs($this->citizen)->get('/mmsay/citizen/payment/pay');
+        $unpaidForm->assertOk();
+        $unpaidForm->assertSee('value="2222.00"', false);
+
+        // Advance of 0.22 on a future installment must stay in BALANCE (not OVERDUE)
+        DB::table('cash_receipt_details')->insert([
+            'id' => 1,
+            'asset_number' => $this->assetId,
+            'total_paid_amount' => 0.22,
+            'receipt_number' => 'RCPT-ADV-22P',
+            'BranchId' => (int) DB::table('em_offices')->value('BranchId'),
+            'DistrictId' => (int) DB::table('districts')->value('DistrictId'),
+            'CityId' => 3200,
+            'SectorId' => 700,
+            'IsActive' => 1,
+            'IsDeleted' => 0,
+            'created_date' => now()->subDay(),
+            'CreatedBy' => $this->citizen->id,
+            'CompanyId' => 544,
+        ]);
+
+        $statusRes = $this->actingAs($this->citizen)->get('/mmsay-payment-status');
+        $statusRes->assertOk();
+        $statusRes->assertViewHas('installmentStats', function (array $stats) {
+            return $stats['total'] === 2
+                && $stats['paid'] === 0
+                && $stats['overdue'] === 0
+                && $stats['upcoming'] === 2;
+        });
+
+        // Pay page should now ask exact 2221.78 (2222.00 - 0.22) so no leftover paise remain
+        $partialForm = $this->actingAs($this->citizen)->get('/mmsay/citizen/payment/pay');
+        $partialForm->assertOk();
+        $partialForm->assertSee('value="2221.78"', false);
+
+        // Past-due partial installment MUST still count as OVERDUE
+        DB::table('installment_due')
+            ->where('AssetId', $this->assetId)
+            ->where('InstallmentNumber', 1)
+            ->update(['DueDate' => now()->subDays(5)->toDateString()]);
+
+        $overdueStatusRes = $this->actingAs($this->citizen)->get('/mmsay-payment-status');
+        $overdueStatusRes->assertOk();
+        $overdueStatusRes->assertViewHas('installmentStats', function (array $stats) {
+            return $stats['overdue'] === 1 && $stats['upcoming'] === 1;
+        });
+    }
 }

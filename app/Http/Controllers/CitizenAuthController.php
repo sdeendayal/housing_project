@@ -954,6 +954,7 @@ class CitizenAuthController extends Controller
                     'balance_after_formatted' => $this->formatIndianCurrency((float) $row->RunningClosingBalance),
                     'paid_on_formatted' => $paidOn?->format('d M Y') ?? '—',
                     'status' => $status,
+                    'is_past_due' => $dueDate->lt($today),
                     'status_label' => match ($status) {
                         'paid' => 'Paid',
                         'overdue' => 'Overdue',
@@ -966,8 +967,12 @@ class CitizenAuthController extends Controller
         $installmentStats = [
             'total' => $installments->count(),
             'paid' => $installments->where('status', 'paid')->count(),
-            'overdue' => $installments->whereIn('status', ['overdue', 'partial'])->count(),
-            'upcoming' => $installments->where('status', 'upcoming')->count(),
+            'overdue' => $installments->filter(function ($inst) {
+                return $inst->status === 'overdue' || ($inst->status === 'partial' && $inst->is_past_due);
+            })->count(),
+            'upcoming' => $installments->filter(function ($inst) {
+                return $inst->status === 'upcoming' || ($inst->status === 'partial' && ! $inst->is_past_due);
+            })->count(),
         ];
 
         $onlineTxModes = [];

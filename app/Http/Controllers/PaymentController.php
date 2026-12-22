@@ -1058,7 +1058,7 @@ class PaymentController extends Controller
                         $amountToPay = 0.0;
                         $minAmountToPay = 0.0;
                     } elseif ($firstUnpaid) {
-                        $rawDue = ($firstUnpaid->status === 'partial' && isset($firstUnpaid->remaining_due) && $firstUnpaid->remaining_due > 0)
+                        $rawDue = (isset($firstUnpaid->remaining_due) && $firstUnpaid->remaining_due > 0)
                             ? (float) $firstUnpaid->remaining_due
                             : (float) $firstUnpaid->total_due;
                         $amountToPay = max($floor, round(min($rawDue, $maxAllowedAmount), 2));
@@ -1663,7 +1663,8 @@ class PaymentController extends Controller
                 ? $emiAmount
                 : (float) $row->DueAmount;
 
-            $remainingDue = max(0.0, round($dueAmount - $allocated, 2));
+            $allocationTarget = $this->installmentAllocationAmount($row, $lastInstallmentNumber, $lastInstallmentTargetEmi);
+            $remainingDue = max(0.0, round($allocationTarget - $allocated, 2));
 
             return (object) [
                 'installment_number' => (int) $row->InstallmentNumber,
