@@ -36,10 +36,11 @@ return [
     ],
 
     'phicommerce' => [
-        'mid' => env('PHICOMMERCE_MID', env('APP_ENV', 'local') === 'production' ? 'P_50143' : 'T_88882'),
-        'secret_key' => env('PHICOMMERCE_SECRET_KEY', env('APP_ENV', 'local') === 'production' ? 'eaafe6bc79aa459b90ac355125d89c06' : 'abc'),
-        'url' => env('PHICOMMERCE_URL', env('APP_ENV', 'local') === 'production' ? 'https://secure-ptg.phicommerce.com/pg/api/v2/initiateSale' : 'https://uat.stage.phicommerce.com/pg/api/v2/initiateSale'),
-        'command_url' => env('PHICOMMERCE_COMMAND_URL', env('APP_ENV', 'local') === 'production' ? 'https://secure-ptg.phicommerce.com/pg/api/command' : 'https://uat.stage.phicommerce.com/pg/api/command'),
+        // Production credentials must be provided via .env only (never hardcoded here).
+        'mid' => env('PHICOMMERCE_MID', env('APP_ENV', 'local') === 'production' ? '' : 'T_88882'),
+        'secret_key' => env('PHICOMMERCE_SECRET_KEY', env('APP_ENV', 'local') === 'production' ? '' : 'abc'),
+        'url' => env('PHICOMMERCE_URL', env('APP_ENV', 'local') === 'production' ? '' : 'https://uat.stage.phicommerce.com/pg/api/v2/initiateSale'),
+        'command_url' => env('PHICOMMERCE_COMMAND_URL', env('APP_ENV', 'local') === 'production' ? '' : 'https://uat.stage.phicommerce.com/pg/api/command'),
     ],
 
     'browsershot' => [
