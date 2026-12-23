@@ -265,4 +265,53 @@ class LedgerServiceTest extends TestCase
         $this->assertTrue(DB::table('ledger')->where('AssetId', 303)->where('InstallmentNumber', 37)->exists());
         $this->assertFalse(DB::table('ledger')->where('AssetId', 404)->where('InstallmentNumber', 37)->exists());
     }
+
+    public function test_skips_when_current_month_entry_already_exists_on_the_10th(): void
+    {
+        DB::table('property_auction_detail')->insert([
+            'PropertyAuctionId' => 5,
+            'AssetId' => 505,
+            'CompanyId' => 1,
+            'FlatCost' => 100000,
+            'ReceivedAmount' => 0,
+            'IsActive' => 1,
+            'IsDeleted' => 0,
+        ]);
+
+        // Installment 28 exists in schedule, but installment 27 is already billed on 2026-12-10
+        DB::table('installment_due')->insert([
+            'DueInstallmentId' => 28,
+            'PropertyAuctionId' => 5,
+            'AssetId' => 505,
+            'InstallmentNumber' => 28,
+            'DueDate' => '2027-01-10',
+            'EMIAmount' => 3000,
+            'PrincipleAmount' => 2800,
+            'InterestAmount' => 150,
+            'GSTAmount' => 50,
+            'InsuranceAmout' => 0,
+            'DueAmount' => 3000.00,
+            'CompanyId' => 1,
+            'IsDeleted' => 0,
+            'IsActive' => 1,
+        ]);
+
+        DB::table('ledger')->insert([
+            'Id' => 27,
+            'InstallmentNumber' => 27,
+            'DueDate' => '2026-12-10',
+            'CalculatedAmount' => 3000.00,
+            'Payment' => 0.00,
+            'RemainingBalance' => 3000.00,
+            'Payable_amount' => 3000.00,
+            'balance_amount' => 3000.00,
+            'CompanyId' => 1,
+            'AssetId' => 505,
+            'Is_Active' => 1,
+            'Is_Deleted' => 0,
+        ]);
+
+        $this->assertSame(0, LedgerService::generateDueEntries());
+        $this->assertSame(1, DB::table('ledger')->where('AssetId', 505)->count());
+    }
 }

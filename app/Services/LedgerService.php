@@ -62,7 +62,9 @@ class LedgerService
 
         $createdCount = 0;
         $skippedNoScheduleCount = 0;
-        $currentMonthStart = Carbon::now()->startOfMonth()->toDateString();
+        $now = Carbon::now();
+        $currentMonthStart = $now->copy()->startOfMonth()->toDateString();
+        $currentMonthEnd = $now->copy()->endOfMonth()->toDateString();
 
         foreach ($assets as $asset) {
             try {
@@ -89,10 +91,11 @@ class LedgerService
                     }
                 }
 
-                // 2. Daily Check: Verify if a ledger entry already exists for the current month's start
+                // 2. Daily Check: Verify if a ledger entry already exists anywhere in the current month
+                // (legacy/imported rows may use the 10th or another day instead of the 1st).
                 $exists = DB::table('ledger')
                     ->where('AssetId', $asset->AssetId)
-                    ->where('DueDate', $currentMonthStart)
+                    ->whereBetween('DueDate', [$currentMonthStart, $currentMonthEnd])
                     ->exists();
 
                 if (!$exists) {
@@ -113,13 +116,13 @@ class LedgerService
                         continue;
                     }
 
-                    $inserted = self::withLedgerLock(function () use ($asset, $currentMonthStart, $due) {
-                        return DB::transaction(function () use ($asset, $currentMonthStart, $due) {
+                    $inserted = self::withLedgerLock(function () use ($asset, $currentMonthStart, $currentMonthEnd, $due) {
+                        return DB::transaction(function () use ($asset, $currentMonthStart, $currentMonthEnd, $due) {
                             // Re-check inside lock/transaction to prevent duplicate monthly rows
                             // or stale RemainingBalance if a payment ran concurrently.
                             $alreadyExists = DB::table('ledger')
                                 ->where('AssetId', $asset->AssetId)
-                                ->where('DueDate', $currentMonthStart)
+                                ->whereBetween('DueDate', [$currentMonthStart, $currentMonthEnd])
                                 ->exists();
 
                             if ($alreadyExists) {
