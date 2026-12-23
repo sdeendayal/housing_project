@@ -9,9 +9,9 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 // \Illuminate\Support\Facades\Schedule::command('mmgay:sync-land-registrations')->daily();
-\Illuminate\Support\Facades\Schedule::command('mmgay:sync-all-registries')->dailyAt('00:00');
-\Illuminate\Support\Facades\Schedule::command('app:process-due-installments')->dailyAt('00:00');
-\Illuminate\Support\Facades\Schedule::command('app:reconcile-pending-payments')->hourly();
+\Illuminate\Support\Facades\Schedule::command('mmgay:sync-all-registries')->dailyAt('00:00')->withoutOverlapping()->runInBackground();
+\Illuminate\Support\Facades\Schedule::command('app:process-due-installments')->dailyAt('00:00')->withoutOverlapping()->runInBackground();
+\Illuminate\Support\Facades\Schedule::command('app:reconcile-pending-payments')->hourly()->withoutOverlapping()->runInBackground();
 
 
 
