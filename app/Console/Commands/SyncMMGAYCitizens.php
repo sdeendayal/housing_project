@@ -118,6 +118,7 @@ class SyncMMGAYCitizens extends Command
         $missingRoleUserIds = DB::table('users')
             ->leftJoin('role_types', 'users.id', '=', 'role_types.user_id')
             ->where('users.scheme', 'MMGAY')
+            ->where('users.role', 'villager')
             ->whereNull('users.deleted_at')
             ->whereNull('role_types.id')
             ->pluck('users.id')

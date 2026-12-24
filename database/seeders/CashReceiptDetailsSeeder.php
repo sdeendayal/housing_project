@@ -2,81 +2,76 @@
 
 namespace Database\Seeders;
 
-use Carbon\Carbon;
 use Database\Seeders\Concerns\DisablesForeignKeyChecks;
+use Database\Seeders\Concerns\StreamsXlsxRows;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 class CashReceiptDetailsSeeder extends Seeder
 {
     use DisablesForeignKeyChecks;
+    use StreamsXlsxRows;
 
-    private const CHUNK_SIZE = 500;
+    private const CHUNK_SIZE = 1000;
 
     public function run(): void
     {
         ini_set('memory_limit', '-1');
+        set_time_limit(0);
+        DB::connection()->disableQueryLog();
 
-        $hfaGz = database_path('seeders/data/payment_detail_hfa/cash_receipt_details.csv.gz');
-        $hfaZip = database_path('seeders/data/payment_detail_hfa/payment detail HFA.zip');
-        if (file_exists($hfaGz) || file_exists($hfaZip)) {
-            $this->command?->info("Using payment detail HFA data...");
-            $this->call(PaymentDetailHfaSeeder::class);
-            return;
+        $xlsxFile = database_path('seeders/data/Final_union_bank_data_21_12_2026 (1).xlsx');
+
+        if (! file_exists($xlsxFile)) {
+            throw new \RuntimeException('Excel file not found: '.$xlsxFile);
         }
 
-        $csvFile = database_path('seeders/data/9CashReceiptDetails.csv');
+        $imported = $this->withoutForeignKeyChecks(function () use ($xlsxFile) {
+            $this->command?->info('Truncating cash_receipt_details...');
+            DB::table('cash_receipt_details')->truncate();
 
-        if (! file_exists($csvFile)) {
-            throw new \Exception('CSV file not found: '.$csvFile);
-        }
-
-        $imported = $this->withoutForeignKeyChecks(function () use ($csvFile) {
-            $file = fopen($csvFile, 'r');
-            stream_filter_append($file, 'convert.iconv.ISO-8859-1/UTF-8');
-            fgetcsv($file);
+            $this->command?->info('Seeding cash_receipt_details from Final_union_bank_data_21_12_2026 (1).xlsx...');
 
             $buffer = [];
             $count = 0;
 
-            while (($row = fgetcsv($file, 0, ',')) !== false) {
-                if (empty(array_filter($row))) {
-                    continue;
+            $this->streamXlsxRows($xlsxFile, function (array $mapped) use (&$buffer, &$count) {
+                $id = $this->xlsxNullableInt($this->xlsxValue($mapped, 'id'));
+                if ($id === null) {
+                    return;
                 }
 
                 $buffer[] = [
-                    'id' => (int) ($row[0] ?? 0),
-                    'asset_number' => (int) ($row[1] ?? 0),
-                    'total_paid_amount' => (float) ($row[2] ?? 0),
-                    'receipt_number' => $row[3] ?? null,
-                    'BranchId' => (int) ($row[4] ?? 0),
-                    'DistrictId' => (int) ($row[5] ?? 0),
-                    'CityId' => (int) ($row[6] ?? 0),
-                    'SectorId' => (int) ($row[7] ?? 0),
-                    'IsActive' => (int) ($row[8] ?? 1),
-                    'IsDeleted' => (int) ($row[9] ?? 0),
-                    'created_date' => ! empty($row[10])
-                        ? Carbon::parse($row[10])->format('Y-m-d H:i:s')
-                        : null,
-                    'CreatedBy' => ! empty($row[11]) ? (int) $row[11] : null,
-                    'ModifiedDate' => ! empty($row[12])
-                        ? Carbon::parse($row[12])->format('Y-m-d H:i:s')
-                        : null,
-                    'ModifiedBy' => ! empty($row[13]) ? (int) $row[13] : null,
-                    'CompanyId' => ! empty($row[14]) ? (int) $row[14] : 544,
+                    'id' => $id,
+                    'asset_number' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'asset_number')) ?? 0,
+                    'total_paid_amount' => $this->xlsxNullableFloat($this->xlsxValue($mapped, 'total_paid_amount')) ?? 0,
+                    'receipt_number' => $this->xlsxValue($mapped, 'receipt_number'),
+                    'BranchId' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'BranchId')) ?? 0,
+                    'DistrictId' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'DistrictId')) ?? 0,
+                    'CityId' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'CityId')) ?? 0,
+                    'SectorId' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'SectorId')) ?? 0,
+                    'IsActive' => $this->xlsxBool($this->xlsxValue($mapped, 'IsActive'), true) ? 1 : 0,
+                    'IsDeleted' => $this->xlsxBool($this->xlsxValue($mapped, 'IsDeleted'), false) ? 1 : 0,
+                    'created_date' => $this->xlsxDateTime($this->xlsxValue($mapped, 'created_date')),
+                    'CreatedBy' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'CreatedBy')),
+                    'ModifiedDate' => $this->xlsxDateTime($this->xlsxValue($mapped, 'ModifiedDate')),
+                    'ModifiedBy' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'ModifiedBy')),
+                    'CompanyId' => $this->xlsxNullableInt($this->xlsxValue($mapped, 'CompanyId')) ?? 544,
                 ];
 
                 if (count($buffer) >= self::CHUNK_SIZE) {
-                    DB::table('cash_receipt_details')->upsert($buffer, ['id']);
+                    DB::table('cash_receipt_details')->insert($buffer);
                     $count += count($buffer);
                     $buffer = [];
-                }
-            }
 
-            fclose($file);
+                    if ($count % 50000 === 0) {
+                        $this->command?->info("  ... cash_receipt_details: {$count} rows imported");
+                    }
+                }
+            });
 
             if ($buffer !== []) {
-                DB::table('cash_receipt_details')->upsert($buffer, ['id']);
+                DB::table('cash_receipt_details')->insert($buffer);
                 $count += count($buffer);
             }
 
