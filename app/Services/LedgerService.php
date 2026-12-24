@@ -26,6 +26,10 @@ class LedgerService
             $row = DB::selectOne('SELECT GET_LOCK(?, 10) AS lock_acquired', [$lockName]);
             $acquired = (int) ($row->lock_acquired ?? 0) === 1;
 
+            if (! $acquired) {
+                throw new \RuntimeException('Unable to acquire ledger lock; please retry.');
+            }
+
             return $callback();
         } finally {
             if ($acquired) {
@@ -57,7 +61,10 @@ class LedgerService
             ->get();
 
         $createdCount = 0;
-        $currentMonthStart = Carbon::now()->startOfMonth()->toDateString();
+        $skippedNoScheduleCount = 0;
+        $now = Carbon::now();
+        $currentMonthStart = $now->copy()->startOfMonth()->toDateString();
+        $currentMonthEnd = $now->copy()->endOfMonth()->toDateString();
 
         foreach ($assets as $asset) {
             try {
@@ -74,7 +81,7 @@ class LedgerService
                     $ledgerPayments = (float) DB::table('ledger')
                         ->where('AssetId', $asset->AssetId)
                         ->sum('Payment');
-                    
+
                     $totalPaid = (float) $asset->ReceivedAmount + $ledgerPayments;
                     $targetCost = (float) $asset->FlatCost;
 
@@ -84,14 +91,17 @@ class LedgerService
                     }
                 }
 
-                // 2. Daily Check: Verify if a ledger entry already exists for the current month's start
+                // 2. Daily Check: Verify if a ledger entry already exists anywhere in the current month
+                // (legacy/imported rows may use the 10th or another day instead of the 1st).
                 $exists = DB::table('ledger')
                     ->where('AssetId', $asset->AssetId)
-                    ->where('DueDate', $currentMonthStart)
+                    ->whereBetween('DueDate', [$currentMonthStart, $currentMonthEnd])
                     ->exists();
 
                 if (!$exists) {
-                    // Fetch this installment's details from installment_due schedule
+                    // Fetch this installment's details from installment_due schedule.
+                    // Do NOT clone/repeat the last installment row once the defined schedule ends,
+                    // otherwise unpaid balances past month 36 get double-billed with full EMI every month.
                     $due = DB::table('installment_due')
                         ->where('AssetId', $asset->AssetId)
                         ->where('InstallmentNumber', $nextInstallment)
@@ -99,56 +109,72 @@ class LedgerService
                         ->where('IsDeleted', 0)
                         ->first();
 
-                    // Fallback: If we are beyond the defined schedule (e.g. Installment 37+) and no specific schedule row exists,
-                    // fetch the last defined installment details for this asset to use as a template.
-                    if (!$due && $nextInstallment > 36) {
-                        $due = DB::table('installment_due')
-                            ->where('AssetId', $asset->AssetId)
-                            ->where('IsActive', 1)
-                            ->where('IsDeleted', 0)
-                            ->orderBy('InstallmentNumber', 'desc')
-                            ->first();
+                    if (!$due) {
+                        if ($nextInstallment > 36) {
+                            $skippedNoScheduleCount++;
+                        }
+                        continue;
                     }
 
-                    if ($due) {
-                        // Fetch the previous ledger entry to carry forward the cumulative running balance
-                        $previousLedger = DB::table('ledger')
-                            ->where('AssetId', $asset->AssetId)
-                            ->orderBy('InstallmentNumber', 'desc')
-                            ->first();
+                    $inserted = self::withLedgerLock(function () use ($asset, $currentMonthStart, $currentMonthEnd, $due) {
+                        return DB::transaction(function () use ($asset, $currentMonthStart, $currentMonthEnd, $due) {
+                            // Re-check inside lock/transaction to prevent duplicate monthly rows
+                            // or stale RemainingBalance if a payment ran concurrently.
+                            $alreadyExists = DB::table('ledger')
+                                ->where('AssetId', $asset->AssetId)
+                                ->whereBetween('DueDate', [$currentMonthStart, $currentMonthEnd])
+                                ->exists();
 
-                        $previousRemaining = $previousLedger ? (int) $previousLedger->RemainingBalance : 0;
-                        $newRemaining = $previousRemaining + (int) $due->DueAmount;
+                            if ($alreadyExists) {
+                                return false;
+                            }
 
-                        self::withLedgerLock(function () use ($asset, $nextInstallment, $currentMonthStart, $due, $newRemaining) {
-                            DB::transaction(function () use ($asset, $nextInstallment, $currentMonthStart, $due, $newRemaining) {
-                                $maxId = DB::table('ledger')->lockForUpdate()->max('Id') ?? 0;
-                                $newId = $maxId + 1;
+                            $previousLedger = DB::table('ledger')
+                                ->where('AssetId', $asset->AssetId)
+                                ->orderBy('InstallmentNumber', 'desc')
+                                ->lockForUpdate()
+                                ->first();
 
-                                DB::table('ledger')->insert([
-                                    'Id' => $newId,
-                                    'InstallmentNumber' => $nextInstallment,
-                                    'DueDate' => $currentMonthStart,
-                                    'PrincipalAmount' => (int) $due->PrincipleAmount,
-                                    'InterestAmount' => (int) $due->InterestAmount,
-                                    'GSTAmount' => (int) $due->GSTAmount,
-                                    'InsuranceAmount' => (int) $due->InsuranceAmout, // Note spelling in installment_due table
-                                    'EMIAmount' => (int) $due->EMIAmount,
-                                    'CalculatedAmount' => (int) $due->DueAmount,
-                                    'RemainingBalance' => $newRemaining,
-                                    'Payable_amount' => $newRemaining,
-                                    'balance_amount' => $newRemaining, // Keep balance fields in sync
-                                    'Payment' => 0,
-                                    'AssetId' => $asset->AssetId,
-                                    'CompanyId' => $asset->CompanyId,
-                                    'Is_Active' => 1,
-                                    'Is_Deleted' => 0,
-                                    'CreatedBy' => 1, // Default to 1 to match existing rows
-                                    'CreateDate' => Carbon::now(),
-                                ]);
-                            });
+                            $nextInstallmentLocked = ($previousLedger ? (int) $previousLedger->InstallmentNumber : 0) + 1;
+
+                            if ($nextInstallmentLocked !== (int) $due->InstallmentNumber) {
+                                return false;
+                            }
+
+                            $previousRemaining = $previousLedger ? round((float) $previousLedger->RemainingBalance, 2) : 0.0;
+                            $dueAmount = round((float) $due->DueAmount, 2);
+                            $newRemaining = round($previousRemaining + $dueAmount, 2);
+
+                            $maxId = DB::table('ledger')->lockForUpdate()->max('Id') ?? 0;
+                            $newId = $maxId + 1;
+
+                            DB::table('ledger')->insert([
+                                'Id' => $newId,
+                                'InstallmentNumber' => $nextInstallmentLocked,
+                                'DueDate' => $currentMonthStart,
+                                'PrincipalAmount' => (int) $due->PrincipleAmount,
+                                'InterestAmount' => (int) $due->InterestAmount,
+                                'GSTAmount' => (int) $due->GSTAmount,
+                                'InsuranceAmount' => (int) $due->InsuranceAmout, // Note spelling in installment_due table
+                                'EMIAmount' => (int) $due->EMIAmount,
+                                'CalculatedAmount' => $dueAmount,
+                                'RemainingBalance' => $newRemaining,
+                                'Payable_amount' => $newRemaining,
+                                'balance_amount' => $newRemaining, // Keep balance fields in sync
+                                'Payment' => 0,
+                                'AssetId' => $asset->AssetId,
+                                'CompanyId' => $asset->CompanyId,
+                                'Is_Active' => 1,
+                                'Is_Deleted' => 0,
+                                'CreatedBy' => 1, // Default to 1 to match existing rows
+                                'CreateDate' => Carbon::now(),
+                            ]);
+
+                            return true;
                         });
+                    });
 
+                    if ($inserted) {
                         $createdCount++;
                     }
                 }
@@ -160,7 +186,10 @@ class LedgerService
             }
         }
 
-        Log::info('Finished Daily Ledger entries generation check', ['created_count' => $createdCount]);
+        Log::info('Finished Daily Ledger entries generation check', [
+            'created_count' => $createdCount,
+            'skipped_no_schedule_count' => $skippedNoScheduleCount,
+        ]);
         return $createdCount;
     }
 
@@ -204,6 +233,8 @@ class LedgerService
                         $newId = $maxId + 1;
                         $currentMonthStart = Carbon::now()->startOfMonth()->toDateString();
 
+                        $dueAmount = round((float) $earliestDue->DueAmount, 2);
+
                         DB::table('ledger')->insert([
                             'Id' => $newId,
                             'InstallmentNumber' => 1,
@@ -213,10 +244,10 @@ class LedgerService
                             'GSTAmount' => (int) $earliestDue->GSTAmount,
                             'InsuranceAmount' => (int) $earliestDue->InsuranceAmout,
                             'EMIAmount' => (int) $earliestDue->EMIAmount,
-                            'CalculatedAmount' => (int) $earliestDue->DueAmount,
-                            'RemainingBalance' => (int) $earliestDue->DueAmount,
-                            'Payable_amount' => (int) $earliestDue->DueAmount,
-                            'balance_amount' => (int) $earliestDue->DueAmount,
+                            'CalculatedAmount' => $dueAmount,
+                            'RemainingBalance' => $dueAmount,
+                            'Payable_amount' => $dueAmount,
+                            'balance_amount' => $dueAmount,
                             'Payment' => 0,
                             'AssetId' => $earliestDue->AssetId,
                             'CompanyId' => $earliestDue->CompanyId,
@@ -238,11 +269,11 @@ class LedgerService
                         ->orderBy('InstallmentNumber', 'desc')
                         ->first();
 
-                    $previousRemaining = $previousLedger ? (int) $previousLedger->RemainingBalance : 0;
+                    $previousRemaining = $previousLedger ? round((float) $previousLedger->RemainingBalance, 2) : 0.0;
 
-                    $newPayment = (int) round((float) $ledgerRow->Payment + $paymentAmount);
+                    $newPayment = round((float) $ledgerRow->Payment + $paymentAmount, 2);
                     // Remaining balance = (Previous Cumulative Balance) + (Current Due Amount) - (Current Accumulated Payment)
-                    $newRemaining = $previousRemaining + (int) $ledgerRow->CalculatedAmount - $newPayment;
+                    $newRemaining = round($previousRemaining + (float) $ledgerRow->CalculatedAmount - $newPayment, 2);
 
                     DB::table('ledger')
                         ->where('Id', $ledgerRow->Id)

@@ -1058,7 +1058,7 @@ class PaymentController extends Controller
                         $amountToPay = 0.0;
                         $minAmountToPay = 0.0;
                     } elseif ($firstUnpaid) {
-                        $rawDue = ($firstUnpaid->status === 'partial' && isset($firstUnpaid->remaining_due) && $firstUnpaid->remaining_due > 0)
+                        $rawDue = (isset($firstUnpaid->remaining_due) && $firstUnpaid->remaining_due > 0)
                             ? (float) $firstUnpaid->remaining_due
                             : (float) $firstUnpaid->total_due;
                         $amountToPay = max($floor, round(min($rawDue, $maxAllowedAmount), 2));
@@ -1146,6 +1146,10 @@ class PaymentController extends Controller
         try {
             $row = DB::selectOne('SELECT GET_LOCK(?, 10) AS lock_acquired', [$lockName]);
             $acquired = (int) ($row->lock_acquired ?? 0) === 1;
+
+            if (! $acquired) {
+                throw new \RuntimeException('Unable to acquire cash receipt lock; please retry.');
+            }
 
             return $callback();
         } finally {
@@ -1386,7 +1390,17 @@ class PaymentController extends Controller
                                 'CompanyId' => $property->CompanyId ?? 544,
                             ]);
 
-                            \App\Services\LedgerService::recordPayment($assetId, $paidAmount);
+                            $ledgerUpdated = \App\Services\LedgerService::recordPayment($assetId, $paidAmount);
+
+                            if (! $ledgerUpdated) {
+                                Log::critical('Cash receipt created but ledger was not updated (missing ledger/installment schedule row). Manual ledger sync required.', [
+                                    'merchantTxnNo' => $merchantTxnNo,
+                                    'txId' => $txId,
+                                    'receipt_no' => $receiptNo,
+                                    'asset_id' => $assetId,
+                                    'paid_amount' => $paidAmount,
+                                ]);
+                            }
                         }
                     }
 
@@ -1649,7 +1663,8 @@ class PaymentController extends Controller
                 ? $emiAmount
                 : (float) $row->DueAmount;
 
-            $remainingDue = max(0.0, round($dueAmount - $allocated, 2));
+            $allocationTarget = $this->installmentAllocationAmount($row, $lastInstallmentNumber, $lastInstallmentTargetEmi);
+            $remainingDue = max(0.0, round($allocationTarget - $allocated, 2));
 
             return (object) [
                 'installment_number' => (int) $row->InstallmentNumber,
