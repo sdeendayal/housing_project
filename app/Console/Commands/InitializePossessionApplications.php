@@ -70,7 +70,9 @@ class InitializePossessionApplications extends Command
             ])
             ->whereRaw(PossessionEligibilityService::eligibleSql(
                 'COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)',
-                'pad.FlatCost'
+                'pad.FlatCost',
+                null,
+                'ppp.phase'
             ));
 
         $totalMissing = $query->count();

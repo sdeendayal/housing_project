@@ -347,6 +347,7 @@ class PropertyManagementController extends Controller
         pad.AssetId,
         pad.FlatCost,
         pad.ReceivedAmount,
+        ppp.phase,
         (
             COALESCE(pad.ReceivedAmount, 0)
             + COALESCE(MAX(verified_cr_sum.total_receipts), 0)
@@ -362,7 +363,8 @@ class PropertyManagementController extends Controller
             'pad.PropertyAuctionId',
             'pad.AssetId',
             'pad.FlatCost',
-            'pad.ReceivedAmount'
+            'pad.ReceivedAmount',
+            'ppp.phase'
         );
 
         /*
@@ -374,11 +376,15 @@ class PropertyManagementController extends Controller
         $possessionEligibility = PossessionEligibilityService::summary();
         $possessionEligibleSql = PossessionEligibilityService::eligibleSql(
             'verified_payments.total_received',
-            'verified_payments.FlatCost'
+            'verified_payments.FlatCost',
+            null,
+            'verified_payments.phase'
         );
         $possessionNotEligibleSql = PossessionEligibilityService::notEligibleSql(
             'verified_payments.total_received',
-            'verified_payments.FlatCost'
+            'verified_payments.FlatCost',
+            null,
+            'verified_payments.phase'
         );
 
         $verifiedPaymentStats = DB::query()
@@ -3447,7 +3453,7 @@ class PropertyManagementController extends Controller
                 $join->on('latest_ppa.asset_id', '=', 'payments.AssetId');
             })
             ->leftJoin('physical_possession_applications as ppa', 'ppa.id', '=', 'latest_ppa.application_id')
-            ->whereRaw(PossessionEligibilityService::eligibleSql('payments.total_received', 'payments.FlatCost'))
+            ->whereRaw(PossessionEligibilityService::eligibleSql('payments.total_received', 'payments.FlatCost', null, 'ppp.phase'))
             ->when($filters['search'], function ($q) use ($filters) {
                 $rawSearch = $filters['search'];
                 $search = '%' . addcslashes($rawSearch, '%_\\') . '%';
@@ -3791,14 +3797,18 @@ class PropertyManagementController extends Controller
 
     private function notEligiblePossessionQuery(Request $request)
     {
-        $baseRequiredAmount = (int) PossessionEligibilityService::baseRequiredAmount();
+        $baseRequiredAmount = (int) PossessionEligibilityService::maxBaseRequiredAmount();
         $notEligibleHavingSql = PossessionEligibilityService::notEligibleSql(
             'COALESCE(pad.ReceivedAmount, 0) + COALESCE(SUM(cr.total_paid_amount), 0)',
-            'pad.FlatCost'
+            'pad.FlatCost',
+            null,
+            'ppp.phase'
         );
         $shortfallSql = PossessionEligibilityService::shortfallSql(
             'COALESCE(pad.ReceivedAmount, 0) + COALESCE(SUM(cr.total_paid_amount), 0)',
-            'pad.FlatCost'
+            'pad.FlatCost',
+            null,
+            'ppp.phase'
         );
 
         /*
@@ -3935,6 +3945,7 @@ class PropertyManagementController extends Controller
                 'ppp.DistrictId',
                 'ppp.CityId',
                 'ppp.SectorId',
+                'ppp.phase',
                 'd.DistrictName',
                 'c.CityName',
                 's.SectorName'

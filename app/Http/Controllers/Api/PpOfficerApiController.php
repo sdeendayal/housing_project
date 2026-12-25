@@ -71,7 +71,7 @@ class PpOfficerApiController extends Controller
             $baseEligibleQuery->where('ppp.phase', $phase);
         }
 
-        $baseEligibleQuery->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost'));
+        $baseEligibleQuery->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost', null, 'ppp.phase'));
 
         // Clone baseEligibleQuery and add status filters for schedule pending
         $tempEligibleQuery = (clone $baseEligibleQuery)
@@ -317,13 +317,14 @@ class PpOfficerApiController extends Controller
             'ppa.secure_id as application_secure_id',
             DB::raw("COALESCE(ppa.secure_id, ppp.PrivatePurchaserId) as secure_id"),
             DB::raw("COALESCE(ppa.physical_possession_status, 'Eligible for Physical Possession') as physical_possession_status"),
+            'ppp.phase as phase',
             DB::raw("COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0) as total_paid")
         ]);
 
         // 5. Wrap query in a subquery structure (SQLite compatibility logic)
         $purchaserQuery = DB::table(DB::raw("({$tempQuery->toSql()}) as temp"))
             ->mergeBindings($tempQuery)
-            ->whereRaw(PossessionEligibilityService::eligibleSql('temp.total_paid', 'temp.FlatCost'));
+            ->whereRaw(PossessionEligibilityService::eligibleSql('temp.total_paid', 'temp.FlatCost', null, 'temp.phase'));
 
         // Apply status/type filter if provided
         $status = $request->input('status') ?? $request->input('type');
@@ -914,7 +915,7 @@ class PpOfficerApiController extends Controller
                 ->leftJoinSub($receiptsQuery, 'crd', 'pad.AssetId', '=', 'crd.asset_number')
                 ->where('pad.IsActive', 1)
                 ->where('pad.IsDeleted', 0)
-                ->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost'));
+                ->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost', null, 'ppp.phase'));
 
             if ($mappedStatus === 'Eligible for Physical Possession') {
                 $query->where(function ($q) {
@@ -1546,7 +1547,7 @@ class PpOfficerApiController extends Controller
 
         // Clone query to calculate counts for API response
         $countQuery = clone $tempQuery;
-        $countQuery->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost'));
+        $countQuery->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost', null, 'ppp.phase'));
 
         $categoryCounts = $countQuery->selectRaw("
             SUM(CASE WHEN ppp.is_ghumantu = 1 THEN 1 ELSE 0 END) as count_gj,
@@ -1630,12 +1631,13 @@ class PpOfficerApiController extends Controller
             'ppa.secure_id as application_secure_id',
             DB::raw("COALESCE(ppa.secure_id, ppp.PrivatePurchaserId) as secure_id"),
             DB::raw("COALESCE(ppa.physical_possession_status, 'Eligible for Physical Possession') as physical_possession_status"),
+            'ppp.phase as phase',
             DB::raw("COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0) as total_paid")
         ]);
 
         $purchaserQuery = DB::table(DB::raw("({$tempQuery->toSql()}) as temp"))
             ->mergeBindings($tempQuery)
-            ->whereRaw(PossessionEligibilityService::eligibleSql('temp.total_paid', 'temp.FlatCost'));
+            ->whereRaw(PossessionEligibilityService::eligibleSql('temp.total_paid', 'temp.FlatCost', null, 'temp.phase'));
 
         $search = $request->input('search');
         if ($search) {
@@ -1702,7 +1704,7 @@ class PpOfficerApiController extends Controller
         $p = DB::table('property_private_purchasers as ppp')
             ->join('property_auction_detail as pad', 'ppp.PrivatePurchaserId', '=', 'pad.PurchaserID')
             ->where('ppp.PrivatePurchaserId', $purchaserId)
-            ->select('ppp.ApplicationNo', 'pad.AssetId', 'pad.ReceivedAmount', 'pad.FlatCost')
+            ->select('ppp.ApplicationNo', 'ppp.phase', 'pad.AssetId', 'pad.ReceivedAmount', 'pad.FlatCost')
             ->first();
 
         if (!$p) {
@@ -1732,7 +1734,7 @@ class PpOfficerApiController extends Controller
         }
         $totalPaid = $initialDeposit + $installmentPaid;
         $flatCost = isset($p->FlatCost) ? (float) $p->FlatCost : null;
-        $requiredAmount = PossessionEligibilityService::requiredAmountForFlatCost($flatCost);
+        $requiredAmount = PossessionEligibilityService::requiredAmountForFlatCost($flatCost, null, $p->phase ?? 1);
 
         if ($totalPaid < $requiredAmount) {
             $errorMessage = "Payment Check Failed: The total paid amount (Initial Deposit: ₹" . number_format($initialDeposit, 2) . " + Installments: ₹" . number_format($installmentPaid, 2) . ") is ₹" . number_format($totalPaid, 2) . ", which is less than the required ₹" . number_format($requiredAmount, 2) . " for Physical Possession.";

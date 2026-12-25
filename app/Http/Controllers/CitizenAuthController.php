@@ -91,7 +91,8 @@ class CitizenAuthController extends Controller
         $ppHasApplication = $latestPpApplication !== null;
         $ppHasDraftApplication = PhysicalPossessionApplication::where('user_id', $user->id)->where('status', 'draft')->exists();
 
-        $ppMinTotalPaidRequired = PossessionEligibilityService::requiredAmountForFlatCost($flatCost);
+        $ppPhase = $purchaser?->phase ?? 1;
+        $ppMinTotalPaidRequired = PossessionEligibilityService::requiredAmountForFlatCost($flatCost, null, $ppPhase);
         $inEligibleTable = false;
         if ($applicationNo) {
             $inEligibleTable = DB::table('mmsay_eligible_beneficiaries')
@@ -99,7 +100,7 @@ class CitizenAuthController extends Controller
                 ->exists();
         }
         $isPpEligible = $inEligibleTable
-            && PossessionEligibilityService::isEligible($totalPaid, $flatCost);
+            && PossessionEligibilityService::isEligible($totalPaid, $flatCost, null, $ppPhase);
 
         $applicationSections = $this->buildApplicationDetailSections(
             $user,

@@ -62,7 +62,7 @@ class PpOfficerController extends Controller
                 $q->whereNull('ppa.id')
                   ->orWhere('ppa.physical_possession_status', 'Eligible for Physical Possession');
             })
-            ->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost'));
+            ->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost', null, 'ppp.phase'));
 
         if ($officer->district_id) {
             $eligibleQuery->where('ppp.DistrictId', $officer->district_id);
@@ -168,7 +168,7 @@ class PpOfficerController extends Controller
             'ppa.physical_possession_status',
             DB::raw("COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0) as total_paid")
         ])
-        ->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost'));
+        ->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost', null, 'ppp.phase'));
 
         // Calculate total eligible count directly from the database table (with district/phase checks)
         $stats['total'] = (clone $purchasersQuery)->count();
@@ -856,7 +856,7 @@ class PpOfficerController extends Controller
             'd.DistrictName',
             DB::raw("COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0) as total_paid")
         ])
-        ->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost'));
+        ->whereRaw(PossessionEligibilityService::eligibleSql('COALESCE(pad.ReceivedAmount, 0) + COALESCE(crd.receipt_total, 0)', 'pad.FlatCost', null, 'ppp.phase'));
 
         $missing = $query->limit(15)->get();
 

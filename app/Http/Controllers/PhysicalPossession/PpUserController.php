@@ -1161,8 +1161,9 @@ class PpUserController extends Controller
     private function ppPaymentEligibilityRedirect(User $user): ?\Illuminate\Http\RedirectResponse
     {
         $payments = $this->resolvePpTotalAmountPaid($user);
-        $minRequired = PossessionEligibilityService::requiredAmountForFlatCost($payments['flat_cost']);
         $purchaser = $this->findPurchaserForUser($user);
+        $ppPhase = $purchaser?->phase ?? 1;
+        $minRequired = PossessionEligibilityService::requiredAmountForFlatCost($payments['flat_cost'], null, $ppPhase);
         $inEligibleTable = false;
         if ($purchaser && !empty($purchaser->ApplicationNo)) {
             $inEligibleTable = DB::table('mmsay_eligible_beneficiaries')
@@ -1172,7 +1173,9 @@ class PpUserController extends Controller
 
         if ($inEligibleTable && PossessionEligibilityService::isEligible(
             $payments['total_paid'],
-            $payments['flat_cost']
+            $payments['flat_cost'],
+            null,
+            $ppPhase
         )) {
             return null;
         }
