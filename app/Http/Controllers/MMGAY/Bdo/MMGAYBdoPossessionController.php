@@ -1009,11 +1009,12 @@ class MMGAYBdoPossessionController extends Controller
 
             if ($request->hasFile('plot_image')) {
                 $plotImage = $request->file('plot_image');
-                $plotImageName = 'plot_' . $application->id . '_' . time() . '.' . $plotImage->getClientOriginalExtension();
+                $extension = strtolower($plotImage->getClientOriginalExtension() ?: $plotImage->extension() ?: 'bin');
+                $plotImageName = 'plot_' . $application->id . '_' . now()->format('YmdHis') . '_' . \Illuminate\Support\Str::uuid() . '.' . $extension;
                 $owner = DB::table('ownermaster')->where('OwnerId', $application->owner_id)->first();
                 $memberId = $owner ? trim($owner->MemberId) : '';
                 $memberFolder = $memberId ? preg_replace('/[^A-Za-z0-9_-]/', '', $memberId) : 'member_' . $application->id;
-                $plotImagePath = $plotImage->storeAs($memberFolder . '/plot_images', $plotImageName, 'public');
+                $plotImagePath = $plotImage->storeAs('mmgay-possession/' . $memberFolder . '/plot_images', $plotImageName, 'public');
                 $application->plot_image = $plotImagePath;
             }
 
@@ -1063,21 +1064,23 @@ class MMGAYBdoPossessionController extends Controller
 
             if ($request->hasFile('site_engineer_file')) {
                 $siteFile = $request->file('site_engineer_file');
-                $siteFileName = 'bdo_verify_' . $application->id . '_' . time() . '.' . $siteFile->getClientOriginalExtension();
+                $extension = strtolower($siteFile->getClientOriginalExtension() ?: $siteFile->extension() ?: 'bin');
+                $siteFileName = 'bdo_verify_' . $application->id . '_' . now()->format('YmdHis') . '_' . \Illuminate\Support\Str::uuid() . '.' . $extension;
                 $owner = DB::table('ownermaster')->where('OwnerId', $application->owner_id)->first();
                 $memberId = $owner ? trim($owner->MemberId) : '';
                 $memberFolder = $memberId ? preg_replace('/[^A-Za-z0-9_-]/', '', $memberId) : 'member_' . $application->id;
-                $siteFilePath = $siteFile->storeAs($memberFolder . '/bdo_verify', $siteFileName, 'public');
+                $siteFilePath = $siteFile->storeAs('mmgay-possession/' . $memberFolder . '/bdo_verify', $siteFileName, 'public');
                 $application->site_engineer_file = $siteFilePath;
             }
 
             if ($request->hasFile('possession_certificate')) {
                 $certFile = $request->file('possession_certificate');
-                $certFileName = 'bdo_cert_' . $application->id . '_' . time() . '.' . $certFile->getClientOriginalExtension();
+                $extension = strtolower($certFile->getClientOriginalExtension() ?: $certFile->extension() ?: 'bin');
+                $certFileName = 'bdo_cert_' . $application->id . '_' . now()->format('YmdHis') . '_' . \Illuminate\Support\Str::uuid() . '.' . $extension;
                 $owner = DB::table('ownermaster')->where('OwnerId', $application->owner_id)->first();
                 $memberId = $owner ? trim($owner->MemberId) : '';
                 $memberFolder = $memberId ? preg_replace('/[^A-Za-z0-9_-]/', '', $memberId) : 'member_' . $application->id;
-                $certFilePath = $certFile->storeAs($memberFolder . '/bdo_certs', $certFileName, 'public');
+                $certFilePath = $certFile->storeAs('mmgay-possession/' . $memberFolder . '/bdo_certs', $certFileName, 'public');
                 $application->possession_certificate = $certFilePath;
             }
 
@@ -1765,11 +1768,18 @@ class MMGAYBdoPossessionController extends Controller
             if ($request->hasFile($field)) {
                 $file = $request->file($field);
                 if ($file->isValid()) {
+                    $districtSegment = $districtId ? 'district_' . $districtId : 'district_0';
+                    $blockSegment = $blockMasterId ? 'block_' . $blockMasterId : 'block_0';
                     $sluggedVillageName = \Illuminate\Support\Str::slug($selectedVillageName);
-                    $fileName = 'site_' . $field . '_' . $villageId . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-                    
-                    // Saves to: storage/app/public/site_developments/{village-name}/{filename}
-                    $storedPath = $file->storeAs('site_developments/' . $sluggedVillageName, $fileName, 'public');
+                    $villageFolder = ($sluggedVillageName !== '' ? $sluggedVillageName : 'village') . '_' . $villageId;
+                    $phaseSegment = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $phase) ?: '0';
+                    $folderPath = "site_developments/{$districtSegment}/{$blockSegment}/{$villageFolder}/phase_{$phaseSegment}";
+
+                    $extension = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'bin');
+                    $fileName = 'site_' . $field . '_v' . $villageId . '_p' . $phaseSegment . '_' . now()->format('YmdHis') . '_' . \Illuminate\Support\Str::uuid() . '.' . $extension;
+
+                    // Saves to: storage/app/public/site_developments/district_{id}/block_{id}/{village-slug}_{villageId}/phase_{phase}/{filename}
+                    $storedPath = $file->storeAs($folderPath, $fileName, 'public');
                     $updateData[$field] = $storedPath;
                 }
             }
