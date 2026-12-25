@@ -800,7 +800,7 @@ class PhysicalPossessionWorkflowController extends Controller
                 $certificateName = 'cert_' . $application->id . '_' . time() . '.' . $certificate->getClientOriginalExtension();
                 $memberId = trim($application->member_id);
                 $memberFolder = $memberId ? preg_replace('/[^A-Za-z0-9_-]/', '', $memberId) : 'member_' . $application->id;
-                $certificatePath = $certificate->storeAs($memberFolder . '/possession_certificates', $certificateName, 'public');
+                $certificatePath = $certificate->storeAs('physical-possession/' . $memberFolder . '/possession_certificates', $certificateName, 'public');
                 $application->possession_certificate = $certificatePath;
             }
 
@@ -809,7 +809,7 @@ class PhysicalPossessionWorkflowController extends Controller
                 $siteFileName = 'site_engg_' . $application->id . '_' . time() . '.' . $siteFile->getClientOriginalExtension();
                 $memberId = trim($application->member_id);
                 $memberFolder = $memberId ? preg_replace('/[^A-Za-z0-9_-]/', '', $memberId) : 'member_' . $application->id;
-                $siteFilePath = $siteFile->storeAs($memberFolder . '/site_engineer_files', $siteFileName, 'public');
+                $siteFilePath = $siteFile->storeAs('physical-possession/' . $memberFolder . '/site_engineer_files', $siteFileName, 'public');
                 $application->site_engineer_file = $siteFilePath;
             }
 
@@ -864,7 +864,7 @@ class PhysicalPossessionWorkflowController extends Controller
                 $plotImageName = 'plot_' . $application->id . '_' . time() . '.' . $plotImage->getClientOriginalExtension();
                 $memberId = trim($application->member_id);
                 $memberFolder = $memberId ? preg_replace('/[^A-Za-z0-9_-]/', '', $memberId) : 'member_' . $application->id;
-                $plotImagePath = $plotImage->storeAs($memberFolder . '/plot_images', $plotImageName, 'public');
+                $plotImagePath = $plotImage->storeAs('physical-possession/' . $memberFolder . '/plot_images', $plotImageName, 'public');
                 $application->plot_image = $plotImagePath;
             }
 

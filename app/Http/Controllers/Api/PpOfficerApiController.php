@@ -1206,7 +1206,7 @@ class PpOfficerApiController extends Controller
                 $certificateName = 'cert_' . $application->id . '_' . time() . '.' . $certificate->getClientOriginalExtension();
                 $memberId = trim($application->member_id);
                 $memberFolder = $memberId ? preg_replace('/[^A-Za-z0-9_-]/', '', $memberId) : 'member_' . $application->id;
-                $certificatePath = $certificate->storeAs($memberFolder . '/possession_certificates', $certificateName, 'public');
+                $certificatePath = $certificate->storeAs('physical-possession/' . $memberFolder . '/possession_certificates', $certificateName, 'public');
                 $application->possession_certificate = $certificatePath;
             }
 
@@ -1215,7 +1215,7 @@ class PpOfficerApiController extends Controller
                 $seFileName = 'site_engg_' . $application->id . '_' . time() . '.' . $seFile->getClientOriginalExtension();
                 $memberId = trim($application->member_id);
                 $memberFolder = $memberId ? preg_replace('/[^A-Za-z0-9_-]/', '', $memberId) : 'member_' . $application->id;
-                $seFilePath = $seFile->storeAs($memberFolder . '/site_engineer_files', $seFileName, 'public');
+                $seFilePath = $seFile->storeAs('physical-possession/' . $memberFolder . '/site_engineer_files', $seFileName, 'public');
                 $application->site_engineer_file = $seFilePath;
             }
 
@@ -1267,7 +1267,7 @@ class PpOfficerApiController extends Controller
                 $plotImageName = 'plot_' . $application->id . '_' . time() . '.' . $plotImage->getClientOriginalExtension();
                 $memberId = trim($application->member_id);
                 $memberFolder = $memberId ? preg_replace('/[^A-Za-z0-9_-]/', '', $memberId) : 'member_' . $application->id;
-                $plotImagePath = $plotImage->storeAs($memberFolder . '/plot_images', $plotImageName, 'public');
+                $plotImagePath = $plotImage->storeAs('physical-possession/' . $memberFolder . '/plot_images', $plotImageName, 'public');
                 $application->plot_image = $plotImagePath;
             }
 
