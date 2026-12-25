@@ -26,7 +26,7 @@
                     @php
                         $ppSummary = $possessionEligibility ?? \App\Services\PossessionEligibilityService::summary();
                     @endphp
-                    <p class="text-muted small mb-0">Applicants whose total payments are at least {{ $ppSummary['formatted_amount'] }} (₹{{ number_format($ppSummary['initial_deposit']) }} + {{ $ppSummary['months'] }} months × ₹{{ number_format($ppSummary['monthly_amount']) }}, Oct 2024 – {{ $ppSummary['cutoff_label'] }}).</p>
+                    {{-- <p class="text-muted small mb-0">Applicants whose total payments are at least {{ $ppSummary['formatted_amount'] }} (₹{{ number_format($ppSummary['initial_deposit']) }} + {{ $ppSummary['months'] }} months × ₹{{ number_format($ppSummary['monthly_amount']) }}, Oct 2024 – {{ $ppSummary['cutoff_label'] }}).</p> --}}
                 </div>
                 <form action="{{ route('pp.officer.eligibility-list') }}" method="GET" class="d-flex gap-2 align-items-center">
                     <select name="phase" onchange="this.form.submit()" class="form-select form-select-sm border rounded px-3 fw-semibold text-muted" style="font-size: 0.75rem; max-width: 130px; height: 38px;">
