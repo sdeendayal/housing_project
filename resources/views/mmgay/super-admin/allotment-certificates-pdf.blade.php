@@ -415,6 +415,8 @@
 
     <div class="pages-wrapper">
         @foreach ($beneficiaries as $b)
+
+        
             <!-- PAGE 1 -->
             <section class="a4-page">
                 <div class="outer-frame">
@@ -463,7 +465,7 @@
                             </div>
                             <div class="detail-item">
                                 <div class="detail-label">प्लॉट संख्या / Plot No.</div>
-                                <div class="detail-value">{{ $b->plot_no_en }}</div>
+                                <div class="detail-value">{{ $b->plot_no_hi }}</div>
                             </div>
                             <div class="detail-item">
                                 <div class="detail-label">फेज / Phase</div>
@@ -554,7 +556,7 @@
                                     <div class="term-heading">3. 10 वर्ष प्रतिबंध</div>
                                     <div class="term-body">
                                         प्लॉट का उपयोग केवल आवास निर्माण हेतु होगा। आवंटन तिथि
-                                        ({{ $allotmentDate ?? '25-12-2026' }})
+                                        (25/12/2026)
                                         से 10 वर्षों तक प्लॉट को बेचा, हस्तांतरित,
                                         पट्टे पर दिया, गिरवी रखा या अन्यथा अंतरित नहीं किया जा सकेगा, सिवाय योजना /
                                         विभाग द्वारा अनुमत अपवादों के।
