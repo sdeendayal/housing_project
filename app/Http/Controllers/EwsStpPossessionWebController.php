@@ -587,23 +587,6 @@ class EwsStpPossessionWebController extends Controller
 
         $user = Auth::user();
 
-        // Handle file uploads
-        $letterPath = null;
-        $letterOriginalName = null;
-        if ($request->hasFile('possession_letter')) {
-            $letterFile = $request->file('possession_letter');
-            $letterOriginalName = $letterFile->getClientOriginalName();
-            $letterFileName = 'possession_letter_' . $beneficiary->id . '_' . time() . '.' . $letterFile->getClientOriginalExtension();
-            $letterPath = $letterFile->storeAs('ews_possession/' . $beneficiary->id, $letterFileName, 'public');
-        }
-
-        $photoPath = null;
-        if ($request->hasFile('beneficiary_flat_photo')) {
-            $photoFile = $request->file('beneficiary_flat_photo');
-            $photoFileName = 'flat_photo_' . $beneficiary->id . '_' . time() . '.' . $photoFile->getClientOriginalExtension();
-            $photoPath = $photoFile->storeAs('ews_possession/' . $beneficiary->id, $photoFileName, 'public');
-        }
-
         // Resolve Project & Administrative Hierarchy from Flat No Abbreviation
         $flatParts = explode('-', $beneficiary->flat_no ?? '');
         $projectAbbr = $flatParts[1] ?? null;
@@ -621,6 +604,29 @@ class EwsStpPossessionWebController extends Controller
         $townName = $project ? $project->town_name : null;
         $zoneId = $project ? $project->zone_id : ($zoneData['zone_id'] ?? null);
         $zoneName = $project ? $project->zone_name : ($zoneData['zone_name'] ?? null);
+
+        $uploadBase = 'ews_possession/district_' . ($distId ?: 0)
+            . '/project_' . ($projectId ?: 0)
+            . '/beneficiary_' . $beneficiary->id;
+
+        // Handle file uploads
+        $letterPath = null;
+        $letterOriginalName = null;
+        if ($request->hasFile('possession_letter')) {
+            $letterFile = $request->file('possession_letter');
+            $letterOriginalName = $letterFile->getClientOriginalName();
+            $letterExt = strtolower($letterFile->getClientOriginalExtension() ?: $letterFile->extension() ?: 'pdf');
+            $letterFileName = 'possession_letter_' . $beneficiary->id . '_' . now()->format('YmdHis') . '_' . \Illuminate\Support\Str::uuid() . '.' . $letterExt;
+            $letterPath = $letterFile->storeAs($uploadBase . '/letters', $letterFileName, 'public');
+        }
+
+        $photoPath = null;
+        if ($request->hasFile('beneficiary_flat_photo')) {
+            $photoFile = $request->file('beneficiary_flat_photo');
+            $photoExt = strtolower($photoFile->getClientOriginalExtension() ?: $photoFile->extension() ?: 'jpg');
+            $photoFileName = 'flat_photo_' . $beneficiary->id . '_' . now()->format('YmdHis') . '_' . \Illuminate\Support\Str::uuid() . '.' . $photoExt;
+            $photoPath = $photoFile->storeAs($uploadBase . '/photos', $photoFileName, 'public');
+        }
 
         $oldLetterPath = ($existingPossession && $letterPath && $existingPossession->possession_letter_path !== $letterPath)
             ? $existingPossession->possession_letter_path
