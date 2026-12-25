@@ -1366,25 +1366,30 @@ class EwsStpDashboardController extends Controller
         }
 
         // Handle File Uploads (Optional in edit)
+        $ewsUploadBase = 'ews-flats/district_' . ($district->id ?? 0) . '/dev_' . ($flat->created_by ?? Auth::id() ?? 0);
+
         $developerPlanPath = null;
         if ($request->hasFile('developer_plan') && $request->file('developer_plan')->isValid()) {
             $file = $request->file('developer_plan');
-            $filename = 'dev_plan_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
-            $developerPlanPath = $file->storeAs('developer_plans', $filename, 'public');
+            $ext = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'pdf');
+            $filename = 'dev_plan_' . now()->format('YmdHis') . '_' . Str::uuid() . '.' . $ext;
+            $developerPlanPath = $file->storeAs($ewsUploadBase . '/developer_plans', $filename, 'public');
         }
 
         $buildingPlanCopyPath = null;
         if ($request->hasFile('building_plan_copy') && $request->file('building_plan_copy')->isValid()) {
             $file = $request->file('building_plan_copy');
-            $filename = 'bldg_plan_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
-            $buildingPlanCopyPath = $file->storeAs('building_plans', $filename, 'public');
+            $ext = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'pdf');
+            $filename = 'bldg_plan_' . now()->format('YmdHis') . '_' . Str::uuid() . '.' . $ext;
+            $buildingPlanCopyPath = $file->storeAs($ewsUploadBase . '/building_plans', $filename, 'public');
         }
 
         $ocFilePath = null;
         if ($request->hasFile('oc_copy') && $request->file('oc_copy')->isValid()) {
             $file = $request->file('oc_copy');
-            $filename = 'oc_copy_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
-            $ocFilePath = $file->storeAs('oc_documents', $filename, 'public');
+            $ext = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'pdf');
+            $filename = 'oc_copy_' . now()->format('YmdHis') . '_' . Str::uuid() . '.' . $ext;
+            $ocFilePath = $file->storeAs($ewsUploadBase . '/oc_documents', $filename, 'public');
         }
 
         // Track Old Values for Audit Diff
