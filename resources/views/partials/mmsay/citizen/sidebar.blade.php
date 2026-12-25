@@ -61,7 +61,7 @@
         </a>
 
         {{-- 4. Allotment Letter --}}
-        <a class="nav-v2 {{ $activeNav === 'allotment-letter' ? 'active' : '' }}" href="{{ route('citizen.allotment-letter') }}">
+        <a class="nav-v2 d-none hidden {{ $activeNav === 'allotment-letter' ? 'active' : '' }}" style="display: none !important;" href="{{ route('citizen.allotment-letter') }}">
             <span class="nav-v2-icon"><span class="material-symbols-outlined text-[15px]" @if($activeNav === 'allotment-letter') style="font-variation-settings:'FILL' 1" @endif>mail</span></span>
             <span class="nav-text">Allotment Letter</span>
         </a>
