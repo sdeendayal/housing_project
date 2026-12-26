@@ -385,7 +385,7 @@
                 </div>
             @endif
 
-            <form id="bdpoLoginForm" method="POST" action="{{ route('mmgay.bdo.login.submit') }}" data-no-loader="true">
+            <form id="bdpoLoginForm" method="POST" action="{{ route('mmgay.bdo.login.submit') }}" autocomplete="off" data-no-loader="true">
                @csrf
 
                {{-- Username/Email --}}
@@ -398,8 +398,9 @@
                         class="cl-input__field"
                         id="emailInput"
                         name="email"
-                        placeholder="bdpobhiwani@gmail.com"
-                        value="{{ old('email', 'bdpobhiwani@gmail.com') }}"
+                        placeholder="Enter email address"
+                        value="{{ old('email') }}"
+                        autocomplete="off"
                         required>
                   </div>
                   @error('email')
@@ -417,7 +418,7 @@
                         class="cl-input__field"
                         id="password"
                         name="password"
-                        value="123456"
+                        autocomplete="new-password"
                         placeholder="••••••••"
                         required>
                      <button type="button" id="togglePassword" class="text-slate-400 hover:text-slate-600 mr-2 flex items-center">
