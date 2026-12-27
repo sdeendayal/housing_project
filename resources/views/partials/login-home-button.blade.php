@@ -48,9 +48,10 @@
     .hfa-auth-topbar__lang #google_translate_element select,
     .hfa-auth-topbar__lang #google_translate_element .goog-te-combo {
         height: 30px !important;
-        min-width: 108px !important;
-        max-width: 150px !important;
-        padding: 0 24px 0 10px !important;
+        width: auto !important;
+        min-width: 152px !important;
+        max-width: none !important;
+        padding: 0 30px 0 12px !important;
         border-radius: 9999px !important;
         border: 1px solid rgba(11, 60, 116, 0.16) !important;
         background-color: #f1f5f9 !important;
@@ -177,10 +178,11 @@
         .hfa-auth-topbar__lang #google_translate_element select,
         .hfa-auth-topbar__lang #google_translate_element .goog-te-combo {
             height: 27px !important;
-            min-width: 86px !important;
-            max-width: 116px !important;
+            width: auto !important;
+            min-width: 124px !important;
+            max-width: 185px !important;
             font-size: 11px !important;
-            padding: 0 20px 0 8px !important;
+            padding: 0 24px 0 9px !important;
         }
     }
 </style>

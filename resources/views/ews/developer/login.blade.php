@@ -47,7 +47,7 @@
         }
     </style>
 </head>
-<body class="h-screen max-h-screen w-screen overflow-hidden flex items-center justify-center p-2 sm:p-4 relative bg-[#090d16] select-none">
+<body class="min-h-screen w-screen overflow-x-hidden overflow-y-auto flex items-center justify-center pt-[68px] pb-4 px-3 sm:pt-[72px] sm:pb-6 sm:px-4 relative bg-[#090d16] select-none">
     @include('partials.login-home-button')
     
     <!-- Background Accents -->
@@ -57,7 +57,7 @@
     <div class="fixed bottom-8 right-8 w-80 h-80 bg-emerald-600/15 rounded-full blur-[120px] pointer-events-none"></div>
 
     <!-- Main Window Container (Strictly Fitted to Viewport) -->
-    <div class="w-full max-w-5xl h-full max-h-[92vh] rounded-[24px] overflow-hidden flex flex-col lg:flex-row luxury-shadow border border-slate-700/60 z-10 relative">
+    <div class="w-full max-w-5xl lg:h-[calc(100vh-96px)] lg:max-h-[700px] rounded-[24px] overflow-hidden flex flex-col lg:flex-row luxury-shadow border border-slate-700/60 z-10 relative">
         
         <!-- LEFT: Architectural Visual Showcase (5/12) -->
         <div class="hidden lg:flex lg:w-5/12 h-full flex-col justify-between p-6 xl:p-7 text-white relative overflow-hidden bg-slate-950">

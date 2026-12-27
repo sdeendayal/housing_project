@@ -66,7 +66,7 @@
         </div>
 
         <!-- Right Side: Login Form -->
-        <div class="w-full lg:w-[45%] flex items-center justify-center p-8 bg-[#1e293b] relative">
+        <div class="w-full lg:w-[45%] flex items-center justify-center px-6 sm:px-8 pt-20 pb-8 lg:pt-20 bg-[#1e293b] relative">
             
             <!-- Ambient Glow Spotlights -->
             <div class="absolute right-10 top-10 w-72 h-72 bg-emerald-600/10 rounded-full blur-3xl pointer-events-none"></div>

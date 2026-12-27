@@ -33,14 +33,14 @@
         }
     </style>
 </head>
-<body class="h-full flex items-center justify-center p-2 sm:p-4 overflow-hidden relative stp-govt-bg">
+<body class="h-full flex items-center justify-center pt-[68px] pb-4 px-3 sm:pt-[72px] sm:pb-6 sm:px-4 overflow-y-auto overflow-x-hidden relative stp-govt-bg">
     @include('partials.login-home-button')
     
     <!-- Subtle vignette overlay for institutional contrast -->
     <div class="absolute inset-0 bg-slate-950/20 backdrop-blur-[1.5px] pointer-events-none"></div>
 
     <!-- Main Container -->
-    <div class="w-full max-w-5xl h-full max-h-[85vh] bg-white/95 backdrop-blur-md border border-white/30 rounded-2xl overflow-hidden flex flex-col md:flex-row shadow-2xl dev-shadow z-10">
+    <div class="w-full max-w-5xl md:h-[calc(100vh-96px)] md:max-h-[680px] bg-white/95 backdrop-blur-md border border-white/30 rounded-2xl overflow-hidden flex flex-col md:flex-row shadow-2xl dev-shadow z-10">
         
         <!-- Left Side: Generated Developer Banner (5/12 width) -->
         <div class="hidden md:flex md:w-5/12 h-full flex-col justify-between p-7 text-slate-300 relative overflow-hidden">

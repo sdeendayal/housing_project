@@ -23,11 +23,11 @@
         }
     </style>
 </head>
-<body class="h-full flex items-center justify-center login-bg p-4 md:p-8 overflow-hidden">
+<body class="h-full flex items-center justify-center login-bg pt-[68px] pb-4 px-4 sm:pt-[72px] sm:pb-6 md:px-8 overflow-y-auto overflow-x-hidden">
     @include('partials.login-home-button')
 
     <!-- Split Glass Container -->
-    <div class="w-full max-w-5xl h-full md:h-[85vh] bg-white/5 backdrop-blur-lg border border-white/10 rounded-3xl overflow-hidden flex flex-col md:flex-row shadow-2xl">
+    <div class="w-full max-w-5xl md:h-[calc(100vh-96px)] md:max-h-[680px] bg-white/5 backdrop-blur-lg border border-white/10 rounded-3xl overflow-hidden flex flex-col md:flex-row shadow-2xl">
         
         <!-- Left Side: Content & Metrics (7/12 width) -->
         <div class="hidden md:flex md:w-7/12 h-full flex-col justify-between p-8 text-white border-r border-white/10 relative">
