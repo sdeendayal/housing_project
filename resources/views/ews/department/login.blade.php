@@ -286,12 +286,38 @@
                             if (spinner) spinner.classList.remove('hidden');
                             if (btnText) btnText.innerText = 'Signing In...';
                         }
+                        if (typeof window.stpShowLoader === 'function') {
+                            window.stpShowLoader(
+                                @json(request()->routeIs('ews.tcp.*') ? 'Authenticating TCP Account' : 'Authenticating Department Account'),
+                                @json(request()->routeIs('ews.tcp.*') ? 'Verifying official credentials & loading EWS TCP Portal...' : 'Verifying official credentials & loading EWS Department Portal...')
+                            );
+                        }
                     }
+
+                    window.addEventListener('pageshow', function (event) {
+                        if (event.persisted) {
+                            const icon = document.getElementById('btnIcon');
+                            const spinner = document.getElementById('btnSpinner');
+                            const btnText = document.getElementById('btnText');
+                            if (icon) icon.classList.remove('hidden');
+                            if (spinner) spinner.classList.add('hidden');
+                            if (btnText) btnText.innerText = 'Sign In';
+                        }
+                    });
                 </script>
             </div>
         </div>
 
     </div>
+
+    @include('partials.ews.stp-auth-loader', [
+        'loaderBadge' => request()->routeIs('ews.tcp.*') ? 'EWS • TCP Official Portal' : 'EWS • Department Official Portal',
+        'loaderTitle' => request()->routeIs('ews.tcp.*') ? 'Authenticating TCP Account' : 'Authenticating Department Account',
+        'loaderSubtitle' => request()->routeIs('ews.tcp.*') ? 'Verifying official credentials & loading EWS TCP Portal...' : 'Verifying official credentials & loading EWS Department Portal...',
+        'step1' => '1. Credentials',
+        'step2' => '2. Auth Session',
+        'step3' => '3. Loading Portal',
+    ])
 
     @include('partials.global-toast')
 </body>
