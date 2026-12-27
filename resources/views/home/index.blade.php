@@ -5,15 +5,16 @@
 @section('content')
     {{-- Left Sidebar --}}
     {{-- Main Content --}}
-    <main class="lg:col-span-2">
-        <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <main class="w-full">
+        <section class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-6 lg:pt-6 lg:pb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
             <!-- LEFT SIDEBAR -->
-            <aside class="space-y-6 lg:col-span-1">
-                <!-- Panel: Statutory Docs -->
-                <div class="bg-white rounded-lg shadow-md border border-slate-200 overflow-hidden">
+            <aside class="md:col-span-1 lg:col-span-3 order-2 lg:order-1 flex flex-col">
+                <!-- Panel: Latest News -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden flex-1 flex flex-col">
 
                     <!-- Header -->
-                    <div class="bg-sky-500 text-white px-4 py-2 font-semibold text-sm flex items-center justify-between">
+                    <div class="bg-gradient-to-r from-sky-600 to-sky-500 text-white px-4 py-2.5 font-semibold text-sm flex items-center justify-between shrink-0">
 
                         <div class="flex items-center gap-2">
                             <span class="material-symbols-outlined notranslate text-[20px]" translate="no">
@@ -23,17 +24,17 @@
                             <span class="lang-show-hi notranslate" translate="no">नवीनतम समाचार</span>
                         </div>
 
-                        <span class="animate-pulse text-xs bg-white/20 px-2 py-1 rounded-full notranslate" translate="no">
+                        <span class="animate-pulse text-[11px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full notranslate" translate="no">
                             LIVE
                         </span>
 
                     </div>
 
                     <!-- Scroll Area -->
-                    <div class="h-[360px] overflow-hidden relative">
+                    <div class="relative flex-1 min-h-[300px] lg:min-h-0 overflow-hidden">
 
                         <ul id="newsScroller"
-                            class="divide-y divide-slate-100 text-sm absolute w-full animate-news-scroll hover:[animation-play-state:paused]">
+                            class="divide-y divide-slate-100 text-sm absolute inset-x-0 top-0 animate-news-scroll hover:[animation-play-state:paused]">
 
                             <li class="p-3 hover:bg-slate-50">
                                 <a class="flex items-start space-x-2" href="{{ route('citizen.login') }}">
@@ -194,23 +195,23 @@
 
             </aside>
             <!-- CENTER AREA -->
-            <section class="lg:col-span-2 space-y-6">
+            <section class="md:col-span-2 lg:col-span-6 order-1 lg:order-2 flex flex-col gap-5">
                 <!-- Scheme Compact Cards -->
-                <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+                <div class="relative z-30 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
 
                     <!-- MMSAY -->
                     @if(Auth::check() && !in_array(Auth::user()->role, ['ews_department', 'ews_user', 'ews_developer']) && Auth::user()->scheme !== 'MMGAY')
-                        <div class="relative">
+                        <div class="relative h-full">
                             <a href="{{ Auth::user()->dashboardRoute() }}"
-                                class="relative bg-blue-50/50 border border-blue-200 rounded-lg p-4 flex items-center gap-3 hover:shadow-xl hover:-translate-y-1 hover:bg-blue-50 transition-all duration-300 overflow-hidden">
+                                class="relative h-full bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 hover:shadow-lg hover:-translate-y-0.5 hover:bg-blue-50 transition-all duration-300 overflow-hidden">
                                 
                                 <span class="absolute bottom-0 left-0 w-full h-1 bg-blue-600"></span>
 
-                                <span class="material-symbols-outlined notranslate text-primary text-4xl" translate="no" style="font-variation-settings: 'FILL' 1;">
+                                <span class="material-symbols-outlined notranslate text-primary text-3xl sm:text-4xl shrink-0" translate="no" style="font-variation-settings: 'FILL' 1;">
                                     apartment
                                 </span>
 
-                                <div class="flex flex-col items-start">
+                                <div class="flex flex-col items-start min-w-0">
                                     <div class="text-sm font-bold text-primary leading-tight notranslate" translate="no">
                                         MMSAY
                                     </div>
@@ -222,9 +223,9 @@
                             </a>
                         </div>
                     @else
-                        <div class="relative group">
+                        <div class="relative group h-full">
                             <a href="#"
-                                class="relative bg-surface-container-lowest border border-surface-container-highest rounded-lg p-4 flex items-center gap-3 hover:shadow-xl hover:-translate-y-1 hover:bg-blue-50 transition-all duration-300 overflow-hidden">
+                                class="relative h-full bg-surface-container-lowest border border-slate-200/90 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:bg-blue-50/70 transition-all duration-300 overflow-hidden">
 
                                 <!-- Bottom Line -->
                                 <span
@@ -232,16 +233,17 @@
                                 </span>
 
                                 <span
-                                    class="material-symbols-outlined notranslate text-primary text-4xl group-hover:scale-110 transition-transform duration-300"
+                                    class="material-symbols-outlined notranslate text-primary text-3xl sm:text-4xl shrink-0 group-hover:scale-110 transition-transform duration-300"
                                     translate="no"
                                     style="font-variation-settings: 'FILL' 0;">
                                     apartment
                                 </span>
 
-                                <div>
+                                <div class="min-w-0">
                                     <div class="text-sm font-bold text-primary notranslate" translate="no">
                                         MMSAY
                                     </div>
+                                    <div class="text-[11px] text-slate-500 font-medium truncate">Urban Housing</div>
                                 </div>
 
                             </a>
@@ -299,17 +301,17 @@
 
                     <!-- MMGAY -->
                     @if(Auth::check() && (Auth::user()->scheme === 'MMGAY' || Auth::user()->role === 'villager'))
-                        <div class="relative">
+                        <div class="relative h-full">
                             <a href="{{ Auth::user()->dashboardRoute() }}"
-                                class="relative bg-green-50/50 border border-green-200 rounded-lg p-4 flex items-center gap-3 hover:shadow-xl hover:-translate-y-1 hover:bg-green-50 transition-all duration-300 overflow-hidden">
+                                class="relative h-full bg-green-50/70 border border-green-200 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 hover:shadow-lg hover:-translate-y-0.5 hover:bg-green-50 transition-all duration-300 overflow-hidden">
                                 
                                 <span class="absolute bottom-0 left-0 w-full h-1 bg-green-600"></span>
 
-                                <span class="material-symbols-outlined notranslate text-secondary text-4xl" translate="no" style="font-variation-settings: 'FILL' 1;">
+                                <span class="material-symbols-outlined notranslate text-secondary text-3xl sm:text-4xl shrink-0" translate="no" style="font-variation-settings: 'FILL' 1;">
                                     domain
                                 </span>
 
-                                <div class="flex flex-col items-start">
+                                <div class="flex flex-col items-start min-w-0">
                                     <div class="text-sm font-bold text-primary leading-tight notranslate" translate="no">
                                         MMGAY
                                     </div>
@@ -321,9 +323,9 @@
                             </a>
                         </div>
                     @else
-                        <div class="relative group">
+                        <div class="relative group h-full">
                             <a href="#"
-                                class="relative bg-surface-container-lowest border border-surface-container-highest rounded-lg p-4 flex items-center gap-3 hover:shadow-xl hover:-translate-y-1 hover:bg-green-50 transition-all duration-300 overflow-hidden">
+                                class="relative h-full bg-surface-container-lowest border border-slate-200/90 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:bg-green-50/70 transition-all duration-300 overflow-hidden">
 
                                 <!-- Bottom Line -->
                                 <span
@@ -331,16 +333,17 @@
                                 </span>
 
                                 <span
-                                    class="material-symbols-outlined notranslate text-secondary text-4xl group-hover:scale-110 transition-transform duration-300"
+                                    class="material-symbols-outlined notranslate text-secondary text-3xl sm:text-4xl shrink-0 group-hover:scale-110 transition-transform duration-300"
                                     translate="no"
                                     style="font-variation-settings: 'FILL' 0;">
                                     domain
                                 </span>
 
-                                <div>
+                                <div class="min-w-0">
                                     <div class="text-sm font-bold text-primary notranslate" translate="no">
                                         MMGAY
                                     </div>
+                                    <div class="text-[11px] text-slate-500 font-medium truncate">Gramin Awas</div>
                                 </div>
 
                             </a>
@@ -387,17 +390,17 @@
 
                     <!-- EWS -->
                     @if(Auth::check() && in_array(Auth::user()->role, ['ews_department', 'ews_user', 'ews_developer']))
-                        <div class="relative">
+                        <div class="relative h-full">
                             <a href="{{ Auth::user()->dashboardRoute() }}"
-                                class="relative bg-orange-50/50 border border-orange-200 rounded-lg p-4 flex items-center gap-3 hover:shadow-xl hover:-translate-y-1 hover:bg-orange-50 transition-all duration-300 overflow-hidden">
+                                class="relative h-full bg-orange-50/70 border border-orange-200 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 hover:shadow-lg hover:-translate-y-0.5 hover:bg-orange-50 transition-all duration-300 overflow-hidden">
                                 
                                 <span class="absolute bottom-0 left-0 w-full h-1 bg-orange-600"></span>
 
-                                <span class="material-symbols-outlined notranslate text-on-tertiary-container text-4xl" translate="no" style="font-variation-settings: 'FILL' 1;">
+                                <span class="material-symbols-outlined notranslate text-on-tertiary-container text-3xl sm:text-4xl shrink-0" translate="no" style="font-variation-settings: 'FILL' 1;">
                                     foundation
                                 </span>
 
-                                <div class="flex flex-col items-start">
+                                <div class="flex flex-col items-start min-w-0">
                                     <div class="text-sm font-bold text-primary leading-tight notranslate" translate="no">
                                         EWS
                                     </div>
@@ -409,11 +412,11 @@
                             </a>
                         </div>
                     @else
-                        <div class="relative group" id="ewsSchemeGroup">
+                        <div class="relative group h-full" id="ewsSchemeGroup">
                             <a href="javascript:void(0)"
                                 id="ewsSchemeCardBtn"
                                 onclick="toggleEwsDropdown(event)"
-                                class="relative bg-surface-container-lowest border border-surface-container-highest rounded-lg p-4 flex items-center gap-3 hover:shadow-xl hover:-translate-y-1 hover:bg-orange-50 transition-all duration-300 overflow-hidden cursor-pointer select-none">
+                                class="relative h-full bg-surface-container-lowest border border-slate-200/90 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:bg-orange-50/70 transition-all duration-300 overflow-hidden cursor-pointer select-none">
 
                                 <!-- Bottom Line -->
                                 <span
@@ -421,7 +424,7 @@
                                 </span>
 
                                 <span
-                                    class="material-symbols-outlined notranslate text-on-tertiary-container text-4xl group-hover:scale-110 transition-transform duration-300"
+                                    class="material-symbols-outlined notranslate text-on-tertiary-container text-3xl sm:text-4xl shrink-0 group-hover:scale-110 transition-transform duration-300"
                                     translate="no"
                                     style="font-variation-settings: 'FILL' 0;">
                                     foundation
@@ -434,14 +437,14 @@
                                             expand_more
                                         </span>
                                     </div>
-                                    <div class="text-[11px] text-slate-500 font-medium">Flats &amp; Plots</div>
+                                    <div class="text-[11px] text-slate-500 font-medium truncate">Flats &amp; Plots</div>
                                 </div>
 
                             </a>
 
                             <!-- Dropdown -->
                             <div id="ewsDropdownMenu"
-                                class="ews-dropdown absolute left-0 top-full mt-2 w-64 bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-200/90 opacity-0 invisible group-hover:opacity-100 group-hover:visible translate-y-2 group-hover:translate-y-0 transition-all duration-300 z-50 overflow-hidden">
+                                class="ews-dropdown absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-64 max-w-[calc(100vw-2rem)] bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-200/90 opacity-0 invisible group-hover:opacity-100 group-hover:visible translate-y-2 group-hover:translate-y-0 transition-all duration-300 z-50 overflow-hidden">
 
                                 <!-- Header Tag -->
                                 <div class="px-3.5 py-2.5 bg-gradient-to-r from-orange-500/10 via-amber-500/5 to-transparent border-b border-orange-100 flex items-center justify-between">
@@ -569,24 +572,24 @@
 
                 <!-- Main Visual / Carousel Area -->
                 <div
-                    class="bg-white rounded-lg shadow-sm border border-surface-container-highest p-4 mb-6 overflow-hidden">
+                    class="relative z-10 flex-1 flex flex-col bg-white rounded-2xl shadow-sm border border-slate-200/90 p-2 sm:p-3 overflow-hidden">
 
-                    <div class="relative w-full overflow-hidden rounded-xl group">
+                    <div class="relative w-full flex-1 flex items-center overflow-hidden rounded-xl bg-slate-50 group">
 
                         <!-- Slider Wrapper -->
-                        <div id="slider" class="flex gap-4 transition-transform duration-700 ease-in-out">
+                        <div id="slider" class="flex gap-4 w-full transition-transform duration-700 ease-in-out">
 
                             <!-- Slide 1 -->
                             @forelse ($banners as $banner)
-                                <div class="min-w-full flex justify-center">
+                                <div class="min-w-full aspect-[16/9] flex items-center justify-center bg-slate-50">
                                     <img src="{{ !empty($banner->image) ? asset('uploads/banner/' . $banner->image) : asset('banner.jpeg') }}"
-                                        class="w-full rounded-xl object-cover transition-transform duration-500 hover:scale-[1.01]"
+                                        class="w-full h-full rounded-xl object-contain transition-transform duration-500 hover:scale-[1.01]"
                                         alt="{{ $banner->title ?? 'Banner' }}">
                                 </div>
                             @empty
-                                <div class="min-w-full flex justify-center">
+                                <div class="min-w-full aspect-[16/9] flex items-center justify-center bg-slate-50">
                                     <img src="{{ asset('banner.jpeg') }}"
-                                        class="w-full rounded-xl object-cover transition-transform duration-500 hover:scale-[1.01]"
+                                        class="w-full h-full rounded-xl object-contain transition-transform duration-500 hover:scale-[1.01]"
                                         alt="Default Banner">
                                 </div>
                             @endforelse
@@ -594,9 +597,9 @@
 
                         <!-- Left Button -->
                         <button id="prevBtn"
-                            class="absolute left-4 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white p-2 rounded-full z-10">
+                            class="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 bg-slate-900/45 hover:bg-slate-900/75 text-white p-1.5 sm:p-2 rounded-full z-10 transition backdrop-blur-sm">
 
-                            <span class="material-symbols-outlined notranslate" translate="no">
+                            <span class="material-symbols-outlined notranslate text-[20px] sm:text-[24px] block" translate="no">
                                 chevron_left
                             </span>
 
@@ -604,9 +607,9 @@
 
                         <!-- Right Button -->
                         <button id="nextBtn"
-                            class="absolute right-4 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white p-2 rounded-full z-10">
+                            class="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 bg-slate-900/45 hover:bg-slate-900/75 text-white p-1.5 sm:p-2 rounded-full z-10 transition backdrop-blur-sm">
 
-                            <span class="material-symbols-outlined notranslate" translate="no">
+                            <span class="material-symbols-outlined notranslate text-[20px] sm:text-[24px] block" translate="no">
                                 chevron_right
                             </span>
 
@@ -615,77 +618,13 @@
                     </div>
 
                 </div>
-                <!-- What's New Section -->
-                <div class="bg-white rounded-lg shadow-sm border border-surface-container-highest overflow-hidden">
-                    <div
-                        class="px-4 py-3 bg-surface-container-low border-b border-surface-container-highest flex justify-between items-center">
-
-                        <!-- Left Side -->
-                        <div class="flex items-center gap-2">
-
-                            <span class="material-symbols-outlined text-secondary text-[20px]">
-                                notifications_active
-                            </span>
-
-                            <h3 class="text-sm font-bold text-primary uppercase tracking-wide">
-                                What's New
-                            </h3>
-
-                        </div>
-
-                        <!-- Right Side -->
-                        {{-- <a class="flex items-center gap-1 text-sm font-semibold text-sky-600 hover:text-sky-800 transition-all duration-200 hover:underline"
-                            href="#">
-
-                            View All
-
-                            <span class="material-symbols-outlined text-[18px]">
-                                arrow_forward
-                            </span>
-
-                        </a> --}}
-
-                    </div>
-                    <div class="divide-y divide-surface-container-low max-h-48 overflow-y-auto custom-scroll">
-                        <div class="p-3 flex items-start space-x-3">
-                            <span class="material-symbols-outlined text-red-500 text-sm">campaign</span>
-                            <div>
-                                <div class="text-[10px] text-on-surface-variant mb-0.5">{{ now()->format('d M, Y') }}</div>
-                                <p class="text-xs text-on-surface font-medium">
-                                    <span class="pp-scheme-new-badge-sm text-[8px] px-1 py-0.5 mr-1">NEW</span>
-                                    <span class="lang-show-en">Physical Possession Application Portal live —</span>
-                                    <span class="lang-show-hi notranslate" translate="no">1 मरला प्लॉट का कब्ज़ा आवेदन पोर्टल लाइव —</span>
-                                    <a href="{{ route('citizen.login') }}"
-                                        class="text-sky-600 font-bold hover:underline">User Login</a>
-                                    |
-                                    <a href="{{ route('pp.department.login') }}"
-                                        class="text-sky-600 font-bold hover:underline">Site Engg Login</a>
-                                </p>
-                            </div>
-                        </div>
-                        {{-- <div class="p-3 flex items-start space-x-3"><span
-                                class="material-symbols-outlined text-secondary-container text-sm">calendar_today</span>
-                            <div>
-                                <div class="text-[10px] text-on-surface-variant mb-0.5">05 May, 2024</div>
-                                <p class="text-xs text-on-surface font-medium">Sector 12 EWS draw results announced.</p>
-                            </div>
-                        </div>
-                        <div class="p-3 flex items-start space-x-3"><span
-                                class="material-symbols-outlined text-secondary-container text-sm">calendar_today</span>
-                            <div>
-                                <div class="text-[10px] text-on-surface-variant mb-0.5">28 Apr, 2024</div>
-                                <p class="text-xs text-on-surface font-medium"><span class="notranslate" translate="no">MMGAY</span> Phase 3 online applications open.</p>
-                            </div>
-                        </div> --}}
-                    </div>
-                </div>
             </section>
             <!-- RIGHT SIDEBAR -->
-            <aside class="space-y-6 lg:col-span-1">
-                <!-- Panel: e-Governance -->
-                <div class="bg-white rounded-lg shadow-md border border-slate-200 overflow-hidden">
+            <aside class="md:col-span-1 lg:col-span-3 order-3 lg:order-3 flex flex-col">
+                <!-- Panel: Policy / Guidelines -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden flex-1 flex flex-col">
 
-                    <div class="bg-sky-500 text-white px-4 py-2 font-semibold text-sm flex items-center justify-between">
+                    <div class="bg-gradient-to-r from-sky-600 to-sky-500 text-white px-4 py-2.5 font-semibold text-sm flex items-center justify-between shrink-0">
 
                         <div class="flex items-center gap-2">
                             <span class="material-symbols-outlined notranslate text-[20px]" translate="no">
@@ -694,16 +633,16 @@
                             <span>Policy / Guidelines</span>
                         </div>
 
-                        <span class="text-xs bg-white/20 px-2 py-1 rounded-full notranslate" translate="no">
+                        <span class="text-[11px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full notranslate" translate="no">
                             Docs
                         </span>
 
                     </div>
 
                     <!-- Scroll Container -->
-                    <div class="h-[320px] overflow-hidden relative">
+                    <div class="relative flex-1 min-h-[300px] lg:min-h-0 overflow-hidden">
 
-                        <ul class="divide-y divide-slate-100 text-sm animate-news-scroll">
+                        <ul class="divide-y divide-slate-100 text-sm absolute inset-x-0 top-0 animate-news-scroll hover:[animation-play-state:paused]">
 
                             <li class="p-3 hover:bg-slate-50">
                                 <a class="flex items-center space-x-3 no-underline" href="{{ asset('docs/news/_Hindi_ARHC_Scheme_Guideline.pdf') }}" target="_blank" rel="noopener noreferrer">
@@ -834,10 +773,67 @@
                     </ul>
                 </div> --}}
             </aside>
-        </main>
-        <section class="py-14 bg-gradient-to-b from-slate-50 to-white">
+            </div>
+        </section>
 
-            <div class="max-w-7xl mx-auto px-4">
+        <!-- Full-Width What's New Section -->
+        <section class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-8 lg:pb-10">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+                <div class="px-4 sm:px-6 py-3 bg-gradient-to-r from-slate-50 via-blue-50/50 to-slate-50 border-b border-slate-200/80 flex flex-wrap justify-between items-center gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-100 text-sky-600">
+                            <span class="material-symbols-outlined notranslate text-[19px]" translate="no">
+                                notifications_active
+                            </span>
+                        </span>
+                        <h3 class="text-sm sm:text-[15px] font-bold text-primary uppercase tracking-wide">
+                            What's New
+                        </h3>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-sky-700 bg-sky-50 border border-sky-200/80 px-2.5 py-1 rounded-full">
+                        <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>
+                        Latest Updates
+                    </span>
+                </div>
+
+                <div class="divide-y divide-slate-100 max-h-56 overflow-y-auto custom-scroll">
+                    <div class="p-4 sm:px-6 sm:py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4 hover:bg-slate-50/60 transition-colors">
+                        <div class="flex items-start sm:items-center gap-3 min-w-0">
+                            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-red-50 text-red-500 shrink-0 mt-0.5 sm:mt-0">
+                                <span class="material-symbols-outlined notranslate text-[20px]" translate="no">campaign</span>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2 mb-1">
+                                    <span class="pp-scheme-new-badge-sm text-[9px] px-1.5 py-0.5">NEW</span>
+                                    <span class="text-[11px] font-medium text-slate-500">{{ now()->format('d M, Y') }}</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">
+                                    <span class="lang-show-en">Physical Possession Application Portal is now live.</span>
+                                    <span class="lang-show-hi notranslate" translate="no">1 मरला प्लॉट का कब्ज़ा आवेदन पोर्टल अब लाइव है।</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0 pl-12 md:pl-0">
+                            <a href="{{ route('citizen.login') }}"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm transition">
+                                <span class="material-symbols-outlined notranslate text-[16px]" translate="no">person</span>
+                                User Login
+                            </a>
+                            <a href="{{ route('pp.department.login') }}"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 text-xs font-semibold transition">
+                                <span class="material-symbols-outlined notranslate text-[16px]" translate="no">shield_person</span>
+                                Site Engg Login
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-10 lg:py-14 bg-gradient-to-b from-slate-50 to-white border-t border-slate-100">
+
+            <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
 
                 <!-- Top Badge -->
                 <div class="text-center mb-5">
@@ -857,21 +853,21 @@
 
                 <!-- Content Card -->
                 <div
-                    class="bg-white rounded-[28px] border border-slate-200 shadow-lg p-8 md:p-10 hover:shadow-xl transition duration-300">
+                    class="bg-white rounded-2xl sm:rounded-[28px] border border-slate-200/90 shadow-sm hover:shadow-lg p-6 sm:p-8 lg:p-10 transition duration-300">
 
                     <!-- Heading -->
-                    <h2 class="text-[30px] font-bold text-slate-800 text-center notranslate" translate="no">
+                    <h2 class="text-2xl sm:text-[30px] font-bold text-slate-800 text-center notranslate" translate="no">
                         <span class="lang-show-en">Department of Housing For All</span>
                         <span class="lang-show-hi">हाउसिंग फॉर ऑल विभाग</span>
                     </h2>
 
                     <!-- Underline -->
                     <div
-                        class="w-24 h-1 bg-[linear-gradient(90deg,rgba(6,127,208,1)_0%,rgba(0,51,88,1)_100%)] rounded-full mx-auto mt-3 mb-7">
+                        class="w-24 h-1 bg-[linear-gradient(90deg,rgba(6,127,208,1)_0%,rgba(0,51,88,1)_100%)] rounded-full mx-auto mt-3 mb-6 sm:mb-7">
                     </div>
 
                     <!-- Description -->
-                    <p class="text-[14px] text-slate-600 leading-8 text-justify">
+                    <p class="text-sm sm:text-[15px] text-slate-600 leading-7 sm:leading-8 text-left sm:text-justify">
 
                         Hon’ble Chief Minister-cum-Finance Minister, Haryana in the Budget
                         Speech of the financial year 2020–2021 on 28.02.2020 had stated
@@ -900,15 +896,15 @@
 
         </section>        
 
-        <section class="py-14 bg-slate-50">
+        <section class="py-10 lg:py-14 bg-slate-50 border-t border-slate-200/60">
 
-            <div class="max-w-7xl mx-auto px-4">
+            <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
 
-                <div class="flex justify-between items-center mb-8">
+                <div class="flex flex-wrap justify-between items-end gap-3 mb-6 sm:mb-8">
 
                     <div>
 
-                        <h2 class="text-3xl font-bold text-slate-800">
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">
                             Gallery
                         </h2>
 
@@ -923,29 +919,29 @@
 
                 </div>
 
-                <div class="grid md:grid-cols-4 gap-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
 
-                    <div class="group rounded-3xl overflow-hidden shadow-lg">
+                    <div class="group rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border border-slate-200/70 bg-white transition-all duration-300">
                         <img src="{{ asset('1654693046606798243.jpg') }}"
-                            class="h-64 w-full object-cover group-hover:scale-110 transition duration-500"
+                            class="h-56 sm:h-60 lg:h-64 w-full object-cover group-hover:scale-105 transition duration-500"
                             alt="Gallery Image">
                     </div>
 
-                    <div class="group rounded-3xl overflow-hidden shadow-lg">
+                    <div class="group rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border border-slate-200/70 bg-white transition-all duration-300">
                         <img src="{{ asset('16546930511289561504.jpg') }}"
-                            class="h-64 w-full object-cover group-hover:scale-110 transition duration-500"
+                            class="h-56 sm:h-60 lg:h-64 w-full object-cover group-hover:scale-105 transition duration-500"
                             alt="Gallery Image">
                     </div>
 
-                    <div class="group rounded-3xl overflow-hidden shadow-lg">
+                    <div class="group rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border border-slate-200/70 bg-white transition-all duration-300">
                         <img src="{{ asset('16546930602025626684.jpg') }}"
-                            class="h-64 w-full object-cover group-hover:scale-110 transition duration-500"
+                            class="h-56 sm:h-60 lg:h-64 w-full object-cover group-hover:scale-105 transition duration-500"
                             alt="Gallery Image">
                     </div>
 
-                    <div class="group rounded-3xl overflow-hidden shadow-lg">
+                    <div class="group rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border border-slate-200/70 bg-white transition-all duration-300">
                         <img src="{{ asset('1654693080605359150.jpg') }}"
-                            class="h-64 w-full object-cover group-hover:scale-110 transition duration-500"
+                            class="h-56 sm:h-60 lg:h-64 w-full object-cover group-hover:scale-105 transition duration-500"
                             alt="Gallery Image">
                     </div>
 

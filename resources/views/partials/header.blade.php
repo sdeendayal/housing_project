@@ -1,5 +1,5 @@
 <header class="text-on-primary docked full-width top-0 sticky border-b border-outline-variant shadow-md z-50 bg-no-repeat bg-right bg-cover" style="background-image: linear-gradient(90deg, rgba(6,127,208,1) 0%, rgba(0,51,88,1) 100%), url('{{ asset('header-tp-bg.png') }}');">
-    <div class="max-w-7xl mx-auto px-4 py-3 sm:py-3.5 flex flex-col md:flex-row items-center justify-between gap-3 md:gap-4">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-3.5 flex flex-col md:flex-row items-center justify-between gap-3 md:gap-4">
         
         <!-- Left: Logo & Department Name -->
         <div class="flex items-center space-x-3 sm:space-x-4 w-full md:w-auto justify-between md:justify-start">

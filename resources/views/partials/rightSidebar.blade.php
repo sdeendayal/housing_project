@@ -1,10 +1,10 @@
  <section class="bg-white border-t border-slate-200 py-6">
 
-    <div class="max-w-7xl mx-auto px-4 relative">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative">
 
         <!-- Left Button -->
         <button id="logoPrev"
-            class="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-md border border-slate-200 rounded-full p-2 hover:bg-slate-100 transition">
+            class="absolute left-2 sm:left-4 lg:left-6 top-1/2 -translate-y-1/2 z-10 bg-white shadow-md border border-slate-200 rounded-full p-2 hover:bg-slate-100 transition">
 
             <span class="material-symbols-outlined notranslate text-slate-700" translate="no">
                 chevron_left
@@ -13,7 +13,7 @@
         </button>
 
         <!-- Slider Wrapper -->
-        <div class="overflow-hidden mx-12">
+        <div class="overflow-hidden mx-10 sm:mx-12">
 
             <div id="logoSlider" class="flex items-center gap-6 transition-transform duration-500 ease-in-out">
 
@@ -83,7 +83,7 @@
 
         <!-- Right Button -->
         <button id="logoNext"
-            class="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-md border border-slate-200 rounded-full p-2 hover:bg-slate-100 transition">
+            class="absolute right-2 sm:right-4 lg:right-6 top-1/2 -translate-y-1/2 z-10 bg-white shadow-md border border-slate-200 rounded-full p-2 hover:bg-slate-100 transition">
 
             <span class="material-symbols-outlined notranslate text-slate-700" translate="no">
                 chevron_right

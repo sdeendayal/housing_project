@@ -2,7 +2,7 @@
 <!-- BEGIN: Footer -->
 <footer class="bg-slate-900 border-t border-slate-700 text-slate-300 py-5">
 
-    <div class="max-w-7xl mx-auto px-4">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
 
         <!-- TOP: Menu (Centered) -->
         <div class="pb-4 border-b border-slate-700 flex flex-wrap justify-center gap-4 text-sm text-slate-400">
