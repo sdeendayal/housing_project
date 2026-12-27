@@ -29,13 +29,13 @@
 
             <!-- Top Brand -->
             <div class="relative z-10 flex items-center gap-3">
-                <img src="{{ asset('Haryana_emblem.png') }}" class="w-10 h-10 object-contain" alt="Haryana Govt Emblem">
+                <img src="{{ asset('Haryana_emblem.png') }}" class="w-10 h-10 object-contain drop-shadow" alt="Haryana Govt Emblem">
                 <div>
-                    <h3 class="text-xs font-black tracking-widest uppercase text-emerald-450 notranslate" translate="no">
-                        <span class="lang-show-en">Department of Housing</span>
-                        <span class="lang-show-hi">आवास विभाग</span>
+                    <h3 class="text-xs font-extrabold tracking-widest uppercase text-emerald-300 notranslate" translate="no">
+                        <span class="lang-show-en">Department of Housing For All</span>
+                        <span class="lang-show-hi">हाउसिंग फॉर ऑल विभाग</span>
                     </h3>
-                    <p class="text-[9px] uppercase tracking-wider text-slate-400 font-bold notranslate" translate="no">
+                    <p class="text-[10px] uppercase tracking-wider text-slate-300 font-semibold notranslate" translate="no">
                         <span class="lang-show-en">Government of Haryana</span>
                         <span class="lang-show-hi">हरियाणा सरकार</span>
                     </p>
@@ -44,14 +44,14 @@
 
             <!-- Central Callout -->
             <div class="relative z-10 my-auto max-w-xl">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-black uppercase text-emerald-400 tracking-wider mb-6">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-bold uppercase text-emerald-300 tracking-wider mb-6 backdrop-blur-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                     EWS Housing Scheme
                 </span>
-                <h1 class="text-4xl lg:text-5xl font-black text-white leading-none tracking-tight">
-                    Affordable Homes for <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Every Family.</span>
+                <h1 class="text-4xl lg:text-5xl font-black text-white leading-tight tracking-tight">
+                    Affordable Homes for <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-teal-200">Every Family.</span>
                 </h1>
-                <p class="text-xs text-slate-400 font-semibold uppercase mt-4 leading-relaxed tracking-wide">
+                <p class="text-sm text-slate-200/85 font-normal mt-4 leading-relaxed max-w-md">
                     Online tracking and registry system for Economically Weaker Section (EWS) residential allocations under Haryana's state housing framework.
                 </p>
             </div>
@@ -66,85 +66,141 @@
         </div>
 
         <!-- Right Side: Login Form -->
-        <div class="w-full lg:w-[45%] flex items-center justify-center px-6 sm:px-8 pt-20 pb-8 lg:pt-20 bg-[#1e293b] relative">
-            
-            <!-- Ambient Glow Spotlights -->
-            <div class="absolute right-10 top-10 w-72 h-72 bg-emerald-600/10 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute left-10 bottom-10 w-72 h-72 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="w-full lg:w-[45%] min-h-screen flex items-center justify-center px-5 sm:px-8 pt-20 pb-8 lg:pt-20 relative overflow-hidden"
+             style="background: radial-gradient(circle at 88% 10%, rgba(16, 185, 129, 0.2), transparent 44%), radial-gradient(circle at 12% 90%, rgba(14, 165, 233, 0.18), transparent 46%), linear-gradient(155deg, #e8f1f3 0%, #e4eff0 50%, #dfeaf2 100%);">
 
-            <!-- Form Wrapper -->
-            <div class="w-full max-w-sm relative z-10">
-                
-                <!-- Central Emblem & Title -->
-                <div class="text-center mb-8">
-                    <img src="{{ asset('Haryana_emblem.png') }}" class="w-14 h-14 mx-auto mb-4 object-contain" alt="Haryana Govt Emblem">
-                    <h2 class="text-lg font-black tracking-tight text-white uppercase">{{ request()->routeIs('ews.tcp.*') ? 'EWS TCP Portal' : 'EWS Department / TCP Portal' }}</h2>
-                    <p class="text-[9px] uppercase tracking-widest text-slate-500 font-black mt-1">Authorized Department & TCP Sign In</p>
+            <!-- Subtle Dot Texture -->
+            <div class="pointer-events-none absolute inset-0 opacity-[0.4]"
+                 style="background-image: radial-gradient(#94a3b8 1px, transparent 1px); background-size: 22px 22px;"></div>
+
+            <!-- Form Wrapper Card -->
+            <div class="w-full max-w-md relative z-10">
+                <div class="bg-white rounded-3xl border border-slate-200/90 shadow-[0_28px_70px_-20px_rgba(15,23,42,0.22),0_4px_16px_-4px_rgba(15,23,42,0.06)] overflow-hidden">
+
+                    <!-- Top Accent Strip -->
+                    <div class="h-1 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500"></div>
+
+                    <div class="p-7 sm:p-8">
+                        <!-- Mobile Brand Context (shown below lg) -->
+                        <div class="text-center mb-6">
+                            <div class="w-16 h-16 mx-auto mb-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 shadow-sm flex items-center justify-center p-2">
+                                <img src="{{ asset('Haryana_emblem.png') }}" class="w-full h-full object-contain" alt="Haryana Govt Emblem">
+                            </div>
+
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold uppercase tracking-wider mb-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                Authorized Access
+                            </span>
+
+                            <h2 class="text-xl font-extrabold tracking-tight text-slate-900">
+                                {{ request()->routeIs('ews.tcp.*') ? 'EWS TCP Portal' : 'EWS Department / TCP Portal' }}
+                            </h2>
+                            <p class="text-xs text-slate-500 font-medium mt-1">
+                                Sign in with your official department credentials
+                            </p>
+                        </div>
+
+                        <!-- Alert Messages -->
+                        @if(session('success'))
+                            <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold p-3.5 rounded-xl mb-5 flex items-center gap-2.5">
+                                <span class="material-symbols-outlined text-emerald-600 text-lg shrink-0">check_circle</span>
+                                <span>{{ session('success') }}</span>
+                            </div>
+                        @endif
+
+                        @if(session('error'))
+                            <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold p-3.5 rounded-xl mb-5 flex items-center gap-2.5">
+                                <span class="material-symbols-outlined text-rose-500 text-lg shrink-0">error</span>
+                                <span>{{ session('error') }}</span>
+                            </div>
+                        @endif
+
+                        @if(isset($errors) && $errors->any())
+                            <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold p-3.5 rounded-xl mb-5">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="material-symbols-outlined text-rose-500 text-lg shrink-0">warning</span>
+                                    <span>Validation errors:</span>
+                                </div>
+                                <ul class="list-disc pl-6 space-y-0.5 font-medium">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        <!-- Login Form -->
+                        <form id="loginForm" action="{{ route('ews.department.login.submit') }}" method="POST" class="space-y-4" autocomplete="off" onsubmit="handleLoginSubmit(this)">
+                            @csrf
+
+                            <!-- Email / Mobile Input -->
+                            <div>
+                                <label for="email" class="block text-[11px] font-bold uppercase text-slate-600 tracking-wider mb-1.5">
+                                    Email Address / Mobile Number <span class="text-rose-500">*</span>
+                                </label>
+                                <div class="relative group">
+                                    <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-600/75 group-focus-within:text-emerald-600 transition-colors text-[20px]">person</span>
+                                    <input type="text" name="email" id="email" required value="{{ old('email') }}" autocomplete="off" placeholder="Email address or 10-digit mobile"
+                                        class="w-full text-sm bg-slate-50/70 border border-slate-300/80 hover:border-slate-400/70 focus:bg-white focus:border-emerald-500 rounded-xl pl-11 pr-3.5 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-emerald-500/15 transition font-medium">
+                                </div>
+                            </div>
+
+                            <!-- Password Input -->
+                            <div>
+                                <label for="password" class="block text-[11px] font-bold uppercase text-slate-600 tracking-wider mb-1.5">
+                                    Password <span class="text-rose-500">*</span>
+                                </label>
+                                <div class="relative group">
+                                    <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-600/75 group-focus-within:text-emerald-600 transition-colors text-[20px]">lock</span>
+                                    <input type="password" name="password" id="password" required autocomplete="new-password" placeholder="Enter your password"
+                                        class="w-full text-sm bg-slate-50/70 border border-slate-300/80 hover:border-slate-400/70 focus:bg-white focus:border-emerald-500 rounded-xl pl-11 pr-11 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-emerald-500/15 transition font-medium">
+                                    <button type="button" onclick="toggleDeptPassword()" aria-label="Toggle password visibility"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 rounded-lg transition cursor-pointer">
+                                        <span id="pwdEyeIcon" class="material-symbols-outlined text-[19px]">visibility</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button with Spinner -->
+                            <button type="submit" id="submitBtn"
+                                class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.99] text-white font-bold uppercase py-3.5 rounded-xl text-xs tracking-widest shadow-lg shadow-emerald-600/25 hover:shadow-emerald-600/35 flex items-center justify-center gap-2 transition-all mt-2 disabled:opacity-75 disabled:cursor-not-allowed cursor-pointer">
+                                <span id="btnIcon" class="material-symbols-outlined text-[18px]">login</span>
+                                <svg id="btnSpinner" class="hidden animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                <span id="btnText">Sign In</span>
+                            </button>
+                        </form>
+
+                        <!-- Card Footer -->
+                        <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                            <span class="inline-flex items-center gap-1.5 font-medium">
+                                <span class="material-symbols-outlined text-[15px] text-emerald-600">verified_user</span>
+                                Secure Govt Gateway
+                            </span>
+                            <span class="inline-flex items-center gap-1 font-semibold text-slate-500 uppercase tracking-wider text-[10px]">
+                                <span class="material-symbols-outlined text-[14px] text-slate-400">shield</span>
+                                Official Use Only
+                            </span>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Alert Messages -->
-                @if(session('success'))
-                    <div class="bg-emerald-950/40 border border-emerald-900/50 text-emerald-400 text-xs font-bold p-3.5 rounded-lg mb-5 flex items-center gap-2">
-                        <span class="material-symbols-outlined text-base">check_circle</span>
-                        <span>{{ session('success') }}</span>
-                    </div>
-                @endif
-
-                @if(session('error'))
-                    <div class="bg-rose-950/40 border border-rose-900/50 text-rose-400 text-xs font-bold p-3.5 rounded-lg mb-5 flex items-center gap-2">
-                        <span class="material-symbols-outlined text-base">error</span>
-                        <span>{{ session('error') }}</span>
-                    </div>
-                @endif
-
-                @if(isset($errors) && $errors->any())
-                    <div class="bg-rose-950/40 border border-rose-900/50 text-rose-400 text-xs font-bold p-3.5 rounded-lg mb-5">
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="material-symbols-outlined text-base">warning</span>
-                            <span>Validation errors:</span>
-                        </div>
-                        <ul class="list-disc pl-5 space-y-0.5 font-medium">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-
-                <!-- Login Form -->
-                <form id="loginForm" action="{{ route('ews.department.login.submit') }}" method="POST" class="space-y-4" autocomplete="off" onsubmit="handleLoginSubmit(this)">
-                    @csrf
-
-                    <!-- Email / Mobile Input -->
-                    <div>
-                        <label for="email" class="block text-[9px] font-black uppercase text-slate-400 tracking-widest mb-1.5">Email Address / Mobile Number</label>
-                        <div class="relative">
-                            <span class="material-symbols-outlined absolute left-3.5 top-3 text-emerald-500 text-base">person</span>
-                            <input type="text" name="email" id="email" required value="{{ old('email') }}" autocomplete="off" placeholder="Email address or 10-digit mobile" class="w-full text-xs bg-slate-900/50 border border-slate-800 focus:border-emerald-500 rounded-lg pl-10 pr-3 py-3.5 text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500 transition font-bold">
-                        </div>
-                    </div>
-
-                    <!-- Password Input -->
-                    <div>
-                        <label for="password" class="block text-[9px] font-black uppercase text-slate-400 tracking-widest mb-1.5">Password</label>
-                        <div class="relative">
-                            <span class="material-symbols-outlined absolute left-3.5 top-3 text-emerald-500 text-base">lock</span>
-                            <input type="password" name="password" id="password" required autocomplete="new-password" placeholder="••••••••" class="w-full text-xs bg-slate-900/50 border border-slate-800 focus:border-emerald-500 rounded-lg pl-10 pr-3 py-3.5 text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500 transition font-bold">
-                        </div>
-                    </div>
-
-                    <!-- Submit Button with Spinner -->
-                    <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-700 hover:to-teal-650 text-white font-black uppercase py-3.5 rounded-lg text-xs tracking-widest shadow-md flex items-center justify-center gap-2 transition-all mt-6 disabled:opacity-75 disabled:cursor-not-allowed">
-                        <span id="btnIcon" class="material-symbols-outlined text-[15px] font-bold">login</span>
-                        <svg id="btnSpinner" class="hidden animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
-                        <span id="btnText">Sign In</span>
-                    </button>
-                </form>
+                <p class="text-center text-[11px] text-slate-500 font-medium mt-4">
+                    Housing For All Department &bull; Government of Haryana
+                </p>
 
                 <script>
+                    function toggleDeptPassword() {
+                        const input = document.getElementById('password');
+                        const icon = document.getElementById('pwdEyeIcon');
+                        if (!input || !icon) return;
+                        const isPwd = input.type === 'password';
+                        input.type = isPwd ? 'text' : 'password';
+                        icon.textContent = isPwd ? 'visibility_off' : 'visibility';
+                    }
+
                     function handleLoginSubmit(form) {
                         const btn = document.getElementById('submitBtn');
                         const icon = document.getElementById('btnIcon');
@@ -158,17 +214,7 @@
                         }
                     }
                 </script>
-
-                <!-- Back to Homepage -->
-                <div class="mt-8 pt-6 border-t border-slate-800/60 text-center">
-                    <a href="/" class="text-[9px] text-slate-500 hover:text-emerald-400 uppercase tracking-widest font-black transition-all inline-flex items-center gap-1">
-                        <span class="material-symbols-outlined text-sm">arrow_back</span>
-                        <span>Back to Homepage</span>
-                    </a>
-                </div>
-
             </div>
-
         </div>
 
     </div>
