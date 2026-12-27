@@ -14,8 +14,9 @@
                 </p>
             </div>
         </div>
-        <!-- Google Translate Element -->
-        <div class="flex items-center space-x-3 shrink-0">
+        <!-- Home Button & Google Translate Element -->
+        <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            @include('partials.login-home-button', ['variant' => 'inline'])
             <div id="google_translate_element"></div>
         </div>
     </div>

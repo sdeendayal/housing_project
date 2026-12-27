@@ -15,6 +15,7 @@
     </style>
 </head>
 <body class="bg-[#0f172a] text-slate-100 min-h-screen flex overflow-x-hidden">
+    @include('partials.login-home-button')
 
     <!-- Split Screen Container -->
     <div class="w-full min-h-screen flex">

@@ -14,6 +14,7 @@
 @endphp
 
 @section('content')
+@include('partials.login-home-button')
 <div class="pp-auth-page">
     <div class="pp-auth-bg" aria-hidden="true">
         <img src="{{ $bgImage }}" alt="">

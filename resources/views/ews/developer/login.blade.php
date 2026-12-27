@@ -48,6 +48,7 @@
     </style>
 </head>
 <body class="h-screen max-h-screen w-screen overflow-hidden flex items-center justify-center p-2 sm:p-4 relative bg-[#090d16] select-none">
+    @include('partials.login-home-button')
     
     <!-- Background Accents -->
     <div class="fixed inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(99,102,241,0.22),rgba(255,255,255,0))] pointer-events-none"></div>

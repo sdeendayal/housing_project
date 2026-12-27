@@ -34,6 +34,7 @@
     </style>
 </head>
 <body class="h-full flex items-center justify-center p-2 sm:p-4 overflow-hidden relative stp-govt-bg">
+    @include('partials.login-home-button')
     
     <!-- Subtle vignette overlay for institutional contrast -->
     <div class="absolute inset-0 bg-slate-950/20 backdrop-blur-[1.5px] pointer-events-none"></div>

@@ -110,6 +110,7 @@
 </head>
 
 <body class="bg-white font-body-md text-on-surface min-h-screen flex flex-col h-screen max-h-screen">
+    @include('partials.login-home-button')
 
     <!-- Main Content Canvas: 50/50 Split Screen -->
     <main class="flex-grow flex flex-col md:flex-row overflow-hidden">

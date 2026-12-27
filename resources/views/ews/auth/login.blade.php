@@ -24,6 +24,7 @@
     </style>
 </head>
 <body class="h-full flex items-center justify-center login-bg p-4 md:p-8 overflow-hidden">
+    @include('partials.login-home-button')
 
     <!-- Split Glass Container -->
     <div class="w-full max-w-5xl h-full md:h-[85vh] bg-white/5 backdrop-blur-lg border border-white/10 rounded-3xl overflow-hidden flex flex-col md:flex-row shadow-2xl">
@@ -113,7 +114,6 @@
                                 <div class="text-[9px] text-orange-400 font-bold uppercase tracking-wider">Housing Board Haryana</div>
                             </div>
                         </div>
-                        <div id="google_translate_element"></div>
                     </div>
 
                     <!-- Card Form body -->
