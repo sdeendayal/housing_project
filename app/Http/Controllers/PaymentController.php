@@ -1069,6 +1069,13 @@ class PaymentController extends Controller
                         $minAmountToPay = $floor;
                     }
                 }
+
+                // TEMPORARY FOR LIVE TESTING: allow minimum ₹10.00 payment (remove/comment out this block after testing to restore original logic)
+                if (!($flatCost > 0 && $outstanding <= 0)) {
+                    $isLastInstallment = false;
+                    $minAmountToPay = min(10.00, $maxAllowedAmount);
+                    $amountToPay = $minAmountToPay;
+                }
             }
         }
 
