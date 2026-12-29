@@ -26,7 +26,7 @@ class LedgerSeeder extends Seeder
         set_time_limit(0);
         DB::connection()->disableQueryLog();
 
-        $xlsxFile = database_path('seeders/data/hfa_544_matched_data_29_12_2026.xlsx');
+        $xlsxFile = database_path('seeders/data/hfa_544_matched_data_v1_29_12_2026.xlsx');
 
         if (! file_exists($xlsxFile)) {
             throw new \RuntimeException('Excel file not found: '.$xlsxFile);
@@ -36,7 +36,7 @@ class LedgerSeeder extends Seeder
             $this->command?->info('Truncating ledger...');
             DB::table('ledger')->truncate();
 
-            $this->command?->info('Seeding ledger from hfa_544_matched_data_29_12_2026.xlsx...');
+            $this->command?->info('Seeding ledger from hfa_544_matched_data_v1_29_12_2026.xlsx...');
 
             $buffer = [];
             $imported = 0;
