@@ -31,10 +31,17 @@
             </div>
         </div>
         @unless ($isFullyPaid)
-        <a href="{{ $hasPendingDashboardTx ? route('citizen.payment-status') . '#online-transactions-log' : route('citizen.payment-status') }}" class="citizen-payment-banner__action">
-            {{ $hasPendingDashboardTx ? 'Verify Pending Payment' : 'Pay EMI' }}
-            <span class="material-symbols-outlined text-[14px] notranslate" translate="no">arrow_forward</span>
-        </a>
+            @if (!empty($inEligibleTable))
+            <a href="{{ $hasPendingDashboardTx ? route('citizen.payment-status') . '#online-transactions-log' : route('citizen.payment-status') }}" class="citizen-payment-banner__action">
+                {{ $hasPendingDashboardTx ? 'Verify Pending Payment' : 'Pay EMI' }}
+                <span class="material-symbols-outlined text-[14px] notranslate" translate="no">arrow_forward</span>
+            </a>
+            @else
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 text-white text-[10px] font-extrabold tracking-wide shadow-sm shrink-0">
+                <span class="material-symbols-outlined text-[14px] notranslate" translate="no">block</span>
+                You are not eligible
+            </span>
+            @endif
         @endunless
     </div>
 
@@ -124,7 +131,20 @@
             </div>
 
             <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-                @if ($hasOutstanding)
+                @if (empty($inEligibleTable))
+                <div class="w-full rounded-xl border border-red-200 bg-gradient-to-r from-red-50 via-rose-50 to-red-50 px-3.5 py-2.5 flex items-center justify-between gap-3 flex-wrap shadow-sm">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-8 h-8 rounded-lg bg-red-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <span class="material-symbols-outlined text-[18px] notranslate" translate="no">cancel</span>
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-extrabold text-red-700 m-0 leading-tight">You are not eligible</p>
+                            <p class="text-[9.5px] text-red-600/90 font-medium m-0 mt-0.5">Online payment option is disabled for your account.</p>
+                        </div>
+                    </div>
+                    <a href="{{ route('citizen.payment-status') }}" class="text-[10px] font-bold text-red-700 hover:underline no-underline shrink-0">View details</a>
+                </div>
+                @elseif ($hasOutstanding)
                     @if ($hasPendingDashboardTx)
                     <p class="text-[10px] text-amber-700 font-semibold m-0">Pending payment awaiting verification — verify before making a new payment</p>
                     <a href="{{ route('citizen.payment-status') }}#online-transactions-log" class="btn-v2-primary btn-v2-sm no-underline shrink-0">

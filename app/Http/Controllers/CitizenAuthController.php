@@ -137,6 +137,7 @@ class CitizenAuthController extends Controller
             'ppHasDraftApplication' => $ppHasDraftApplication,
             'latestPpApplication' => $latestPpApplication,
             'isPpEligible' => $isPpEligible,
+            'inEligibleTable' => $inEligibleTable,
             'ppTotalPaid' => $totalPaid,
             'ppMinTotalPaidRequired' => $ppMinTotalPaidRequired,
             'ppTotalPaidFormatted' => $this->formatIndianCurrency($totalPaid),
@@ -205,6 +206,13 @@ class CitizenAuthController extends Controller
             ? 'HR-MMSAY-'.($purchaseDate?->format('Y') ?? now()->format('Y')).'-'.$applicationNo
             : ($purchaser?->PPPId ?? '—');
 
+        $inEligibleTable = false;
+        if ($applicationNo) {
+            $inEligibleTable = DB::table('mmsay_eligible_beneficiaries')
+                ->where('application_number', $applicationNo)
+                ->exists();
+        }
+
         $onlineTransactions = DB::table('payment_transactions')
             ->where('user_id', $user->id)
             ->orderByDesc('created_at')
@@ -222,6 +230,7 @@ class CitizenAuthController extends Controller
             'hasOutstanding' => $hasOutstanding,
             'isFullyPaid' => $isFullyPaid,
             'reachedLimit' => $reachedLimit,
+            'inEligibleTable' => $inEligibleTable,
             'installments' => $paymentDetails['installments'],
             'paymentReceipts' => $paymentDetails['receipts'],
             'installmentStats' => $paymentDetails['installmentStats'],

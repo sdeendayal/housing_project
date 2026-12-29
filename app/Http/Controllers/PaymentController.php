@@ -66,6 +66,11 @@ class PaymentController extends Controller
                 ->with('error', 'No active allotted property found for payment.');
         }
 
+        if (!$this->isInMmsayEligibleTable($purchaser)) {
+            return redirect()->route('citizen.payment-status')
+                ->with('error', 'You are not eligible to make online payment.');
+        }
+
         if ($context['maxAllowedAmount'] <= 0) {
             return redirect()->route('citizen.payment-status')
                 ->with('warning', 'You have already completed the maximum allowed payment of ₹1,00,000.');
@@ -129,6 +134,11 @@ class PaymentController extends Controller
         if (!$purchaser || !$context['auction']) {
             return redirect()->route('citizen.payment-status')
                 ->with('error', 'Invalid property or no active allotment found.');
+        }
+
+        if (!$this->isInMmsayEligibleTable($purchaser)) {
+            return redirect()->route('citizen.payment-status')
+                ->with('error', 'You are not eligible to make online payment.');
         }
 
         $maxAllowedAmount = $context['maxAllowedAmount'];
@@ -988,6 +998,21 @@ class PaymentController extends Controller
                 'warning',
                 "आपका पिछला भुगतान ({$pendingTx->merchant_txn_no}, ₹{$amountFormatted}) अभी PENDING है। कृपया पहले नीचे Online Transaction Logs में Verify बटन दबाकर बैंक से स्टेटस कन्फर्म करें — पेमेंट फेल/रिजेक्ट होने के बाद ही नया भुगतान किया जा सकेगा। (Please verify your pending payment first; a new payment is allowed only after the bank confirms it failed/rejected.)"
             );
+    }
+
+    /**
+     * Check whether the purchaser's application number exists in mmsay_eligible_beneficiaries.
+     */
+    private function isInMmsayEligibleTable(?object $purchaser): bool
+    {
+        $applicationNo = trim((string) ($purchaser?->ApplicationNo ?? ''));
+        if ($applicationNo === '') {
+            return false;
+        }
+
+        return DB::table('mmsay_eligible_beneficiaries')
+            ->where('application_number', $applicationNo)
+            ->exists();
     }
 
     /**

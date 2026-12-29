@@ -8,7 +8,30 @@
         $pendingTx = isset($onlineTransactions) ? $onlineTransactions->firstWhere('status', 'PENDING') : null;
     @endphp
 
-    @if (!$reachedLimit)
+    @if (empty($inEligibleTable))
+        {{-- Not eligible — hide Pay Now and display clear red banner --}}
+        <div class="mb-3 rounded-2xl overflow-hidden border border-red-300 bg-gradient-to-r from-red-50 via-rose-50 to-red-50 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md shadow-red-100/70">
+            <div class="flex items-start gap-3.5 min-w-0">
+                <div class="w-12 h-12 rounded-xl bg-red-600 flex items-center justify-center shrink-0 shadow-sm shadow-red-300/60">
+                    <span class="material-symbols-outlined text-white text-[28px] notranslate" translate="no">block</span>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-[10px] font-extrabold text-red-600 uppercase tracking-widest m-0">Payment Restricted</p>
+                    <p class="text-sm sm:text-base font-extrabold text-red-700 m-0 mt-0.5">
+                        You are not eligible
+                    </p>
+                    <p class="text-[10.5px] sm:text-[11px] text-red-700/85 font-medium m-0 mt-1 leading-relaxed">
+                        Your application is not listed in the eligible beneficiaries list, so online payment is currently disabled for your account.
+                        <span class="block text-red-600/80 mt-0.5">आपका आवेदन पात्र लाभार्थी सूची में शामिल नहीं है, इसलिए इस खाते के लिए ऑनलाइन भुगतान बंद है।</span>
+                    </p>
+                </div>
+            </div>
+            <span class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600/10 border border-red-300 text-red-700 text-[11px] font-extrabold tracking-wide">
+                <span class="material-symbols-outlined text-[16px] notranslate" translate="no">cancel</span>
+                Not Eligible
+            </span>
+        </div>
+    @elseif (!$reachedLimit)
         @if ($pendingTx)
         {{-- Block new payment while a PENDING transaction awaits verification --}}
         <div class="mb-3 rounded-2xl overflow-hidden border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
