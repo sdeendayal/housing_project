@@ -253,16 +253,36 @@
 
             <div class="app-table-wrap">
                 <table class="app-table w-full min-w-[780px] text-[11px]">
-                    <thead class="bg-blue-600 text-[10px] font-bold uppercase tracking-wide text-white">
+                    <thead class="bg-gradient-to-r from-slate-900 to-slate-800 text-[9.5px] font-bold uppercase tracking-wide text-white">
                         <tr>
-                            <th class="w-10 px-2 py-2.5 text-center">#</th>
-                            <th class="px-2.5 py-2.5 text-left whitespace-nowrap">Application</th>
-                            <th class="px-2.5 py-2.5 text-left whitespace-nowrap">Applicant / Guardian</th>
-                            <th class="px-2.5 py-2.5 text-left whitespace-nowrap">Mobile / Caste</th>
-                            <th class="px-2.5 py-2.5 text-left whitespace-nowrap">Village / Phase</th>
-                            <th class="px-2 py-2.5 text-center whitespace-nowrap">Flat No.</th>
-                            <th class="px-2 py-2.5 text-center whitespace-nowrap">Status</th>
-                            <th class="w-14 px-2 py-2.5 text-center whitespace-nowrap">Action</th>
+                            <th class="w-10 px-2 py-2 text-center">#</th>
+                            <th class="px-2.5 py-2 text-left leading-tight">
+                                <div class="flex flex-col gap-0.5">
+                                    <span class="text-white">Application</span>
+                                    <span class="text-slate-300">Owner ID</span>
+                                </div>
+                            </th>
+                            <th class="px-2.5 py-2 text-left leading-tight">
+                                <div class="flex flex-col gap-0.5">
+                                    <span class="text-blue-300">Applicant</span>
+                                    <span class="text-slate-300">Guardian</span>
+                                </div>
+                            </th>
+                            <th class="px-2.5 py-2 text-left leading-tight">
+                                <div class="flex flex-col gap-0.5">
+                                    <span class="text-sky-300">Mobile</span>
+                                    <span class="text-indigo-300">Caste</span>
+                                </div>
+                            </th>
+                            <th class="px-2.5 py-2 text-left leading-tight">
+                                <div class="flex flex-col gap-0.5">
+                                    <span class="text-teal-300">Village</span>
+                                    <span class="text-violet-300">Phase</span>
+                                </div>
+                            </th>
+                            <th class="px-2 py-2 text-center text-cyan-300 whitespace-nowrap">Flat No.</th>
+                            <th class="px-2 py-2 text-center text-emerald-300 whitespace-nowrap">Status</th>
+                            <th class="w-14 px-2 py-2 text-center whitespace-nowrap">Action</th>
                         </tr>
                     </thead>
 

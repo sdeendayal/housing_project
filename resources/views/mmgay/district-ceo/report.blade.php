@@ -147,32 +147,89 @@
 
             <div class="overflow-x-auto">
                 <style>
-                    .ceo-village-tbl td { padding: 6px 5px !important; }
-                    .ceo-village-tbl td a[class*="min-w-"] { min-width: 34px !important; padding: 3px 6px !important; font-size: 10.5px !important; }
-                    .ceo-village-tbl .siteDevelopmentBtn { width: 28px !important; height: 28px !important; }
-                    .ceo-village-tbl .villageMapBtn { height: 28px !important; padding: 0 7px !important; font-size: 10.5px !important; }
+                    .ceo-village-tbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+                    .ceo-village-tbl thead th { padding: 8px 6px !important; font-size: 9px !important; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; vertical-align: middle; }
+                    .ceo-village-tbl tbody tr:nth-child(even) { background-color: #f8fafc; }
+                    .ceo-village-tbl tbody tr:hover { background-color: #eff6ff !important; }
+                    .ceo-village-tbl tbody td { padding: 6px 5px !important; vertical-align: middle; }
+                    .ceo-village-tbl tfoot td { padding: 7px 5px !important; font-size: 10.5px; }
+                    .ceo-pill {
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 5px;
+                        width: 100%;
+                        min-width: 58px;
+                        max-width: 82px;
+                        padding: 2px 6px;
+                        border-radius: 6px;
+                        font-size: 10.5px;
+                        font-weight: 700;
+                        line-height: 1.25;
+                        transition: all .15s ease;
+                    }
+                    .ceo-pill-lbl {
+                        font-size: 8.5px;
+                        font-weight: 700;
+                        opacity: .72;
+                        text-transform: uppercase;
+                        letter-spacing: 0.02em;
+                    }
+                    .ceo-village-tbl .siteDevelopmentBtn { width: 26px !important; height: 26px !important; border-radius: 7px !important; }
+                    .ceo-village-tbl .siteDevelopmentBtn .material-symbols-outlined { font-size: 15px !important; }
+                    .ceo-village-tbl .villageMapBtn { height: 26px !important; padding: 0 7px !important; font-size: 10px !important; border-radius: 7px !important; }
+                    .ceo-village-tbl .villageMapBtn .material-symbols-outlined { font-size: 14px !important; }
                 </style>
-                <table class="ceo-village-tbl w-full min-w-[1060px] text-[11px] tabular-nums">
+                <table class="ceo-village-tbl w-full text-[11px]">
                     <thead>
-                        <tr class="bg-slate-800 text-[9.5px] font-bold uppercase tracking-wide text-white">
-                            <th class="w-9 px-1.5 py-2 text-center">#</th>
-                            <th class="min-w-[190px] px-2 py-2 text-left">Village</th>
-                            <th class="px-1.5 py-2 text-center">Ph</th>
-                            <th class="px-1.5 py-2 text-center leading-tight">Total<br>Plots</th>
-                            <th class="px-1.5 py-2 text-center">Apps</th>
-                            <th class="px-1.5 py-2 text-center">Allot</th>
-                            <th class="px-1.5 py-2 text-center leading-tight">Appr.<br>Paid</th>
-                            <th class="px-1.5 py-2 text-center leading-tight">Appr.<br>Unpaid</th>
-                            <th class="px-1.5 py-2 text-center leading-tight">Yet to<br>Appr.</th>
-                            <th class="px-1.5 py-2 text-center">Rej.</th>
-                            <th class="px-1.5 py-2 text-center">Canc.</th>
-                            <th class="px-1.5 py-2 text-center leading-tight">Reg.<br>Done</th>
-                            <th class="px-1.5 py-2 text-center leading-tight">Reg.<br>Pend.</th>
-                            <th class="px-1.5 py-2 text-center leading-tight">Poss.<br>Elig.</th>
-                            <th class="px-1.5 py-2 text-center">SC</th>
-                            <th class="px-1.5 py-2 text-center">Ghum.</th>
-                            <th class="px-1.5 py-2 text-center">Widow</th>
-                            <th class="px-1.5 py-2 text-center">Others</th>
+                        <tr class="bg-gradient-to-r from-slate-900 to-slate-800 text-white">
+                            <th class="w-8 text-center">#</th>
+                            <th class="min-w-[165px] text-left">Village</th>
+                            <th class="text-center leading-tight">
+                                <div class="flex flex-col items-center gap-0.5">
+                                    <span class="text-slate-300">Plots</span>
+                                    <span class="text-blue-300">Applicants</span>
+                                </div>
+                            </th>
+                            <th class="text-center leading-tight">
+                                <div class="flex flex-col items-center gap-0.5">
+                                    <span class="text-cyan-300">Allotted</span>
+                                    <span class="text-emerald-300">Paid</span>
+                                </div>
+                            </th>
+                            <th class="text-center leading-tight">
+                                <div class="flex flex-col items-center gap-0.5">
+                                    <span class="text-sky-300">Unpaid</span>
+                                    <span class="text-amber-300">Pending</span>
+                                </div>
+                            </th>
+                            <th class="text-center leading-tight">
+                                <div class="flex flex-col items-center gap-0.5">
+                                    <span class="text-rose-300">Rejected</span>
+                                    <span class="text-slate-300">Cancelled</span>
+                                </div>
+                            </th>
+                            <th class="text-center leading-tight">
+                                <div class="flex flex-col items-center gap-0.5">
+                                    <span class="text-green-300">Reg. Done</span>
+                                    <span class="text-orange-300">Reg. Pend.</span>
+                                </div>
+                            </th>
+                            <th class="text-center text-violet-300 leading-tight">
+                                Possession<br>Eligible
+                            </th>
+                            <th class="text-center leading-tight">
+                                <div class="flex flex-col items-center gap-0.5">
+                                    <span class="text-indigo-300">SC</span>
+                                    <span class="text-purple-300">Ghumantu</span>
+                                </div>
+                            </th>
+                            <th class="text-center leading-tight">
+                                <div class="flex flex-col items-center gap-0.5">
+                                    <span class="text-pink-300">Widow</span>
+                                    <span class="text-yellow-300">Others</span>
+                                </div>
+                            </th>
                         </tr>
                     </thead>
 
@@ -322,342 +379,186 @@
                                 ]);
                             @endphp
 
-                            <tr class="transition hover:bg-blue-50/70">
+                            <tr class="border-b border-slate-100">
 
                                 {{-- Sr. No. --}}
-                                <td class="px-3 py-3 text-slate-500">
+                                <td class="text-center font-semibold text-slate-500">
                                     {{ $loop->iteration }}
                                 </td>
 
-                                {{-- Village + Site Development + Map --}}
-                                <td class="px-3 py-3">
-
-                                    <div class="flex items-center gap-2">
-
+                                {{-- Village + Phase Badge + Site Development + Map --}}
+                                <td>
+                                    <div class="flex items-center gap-1.5">
                                         {{-- Site Development --}}
                                         <button type="button" title="Site Development"
-                                            class="siteDevelopmentBtn inline-flex
-                                           h-9 w-9 shrink-0 items-center
-                                           justify-center rounded-lg
-                                           bg-cyan-100 text-cyan-700
-                                           transition hover:bg-cyan-600
-                                           hover:text-white"
+                                            class="siteDevelopmentBtn inline-flex shrink-0 items-center justify-center bg-cyan-100 text-cyan-700 transition hover:bg-cyan-600 hover:text-white"
                                             data-village-id="{{ $row->VillageId }}"
                                             data-village-name="{{ $row->VillageName }}" data-phase="{{ $row->Phase }}">
-
-                                            <span
-                                                class="material-symbols-outlined
-                                               text-[18px]">
-                                                construction
-                                            </span>
+                                            <span class="material-symbols-outlined">construction</span>
                                         </button>
 
                                         {{-- Map --}}
                                         @if ($mapPdfUrl)
                                             <button type="button" title="View Village Map"
-                                                class="villageMapBtn inline-flex h-9
-                                               shrink-0 items-center
-                                               justify-center gap-1
-                                               rounded-lg border
-                                               border-indigo-200
-                                               bg-indigo-50 px-2.5
-                                               text-xs font-semibold
-                                               text-indigo-700 transition
-                                               hover:border-indigo-600
-                                               hover:bg-indigo-600
-                                               hover:text-white"
+                                                class="villageMapBtn inline-flex shrink-0 items-center justify-center gap-0.5 border border-indigo-200 bg-indigo-50 font-semibold text-indigo-700 transition hover:border-indigo-600 hover:bg-indigo-600 hover:text-white"
                                                 data-pdf-url="{{ $mapPdfUrl }}" data-pdf-name="{{ $row->PdfFile }}"
                                                 data-village-name="{{ $row->VillageName }}"
                                                 data-phase="{{ $row->Phase }}">
-
-                                                <span
-                                                    class="material-symbols-outlined
-                                                   text-[17px]">
-                                                    map
-                                                </span>
-
+                                                <span class="material-symbols-outlined">map</span>
                                                 Map
                                             </button>
                                         @endif
 
-                                        {{-- Village name --}}
-                                        <a href="{{ $allApplicantsUrl }}"
-                                            class="min-w-0 rounded-md px-2 py-1
-                                           font-bold text-slate-800
-                                           transition hover:bg-slate-800
-                                           hover:text-white">
-
-                                            {{ $row->VillageName ?? '-' }}
-                                        </a>
-
+                                        <div class="min-w-0">
+                                            <a href="{{ $allApplicantsUrl }}"
+                                                class="block truncate rounded px-1 py-0.5 font-bold text-slate-800 transition hover:bg-slate-800 hover:text-white">
+                                                {{ $row->VillageName ?? '-' }}
+                                            </a>
+                                            <span class="ml-1 inline-flex rounded bg-violet-50 px-1.5 py-0.5 text-[9px] font-bold text-violet-700 leading-none">
+                                                Phase {{ $row->Phase ?? '-' }}
+                                            </span>
+                                        </div>
                                     </div>
-
                                 </td>
 
-                                {{-- Phase --}}
-                                <td
-                                    class="px-3 py-3 text-center
-                                   font-medium text-slate-600">
-                                    {{ $row->Phase ?? '-' }}
+                                {{-- Plots & Applicants (stacked color-coded pills, no slash) --}}
+                                <td>
+                                    <div class="flex flex-col items-center gap-1">
+                                        <a href="{{ $plotsUrl }}" title="Total Plots"
+                                            class="ceo-pill bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-700 hover:text-white">
+                                            <span class="ceo-pill-lbl">Pl</span>
+                                            <span>{{ number_format($row->TotalPlots ?? 0) }}</span>
+                                        </a>
+                                        <a href="{{ $allApplicantsUrl }}" title="Applicants"
+                                            class="ceo-pill bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-600 hover:text-white">
+                                            <span class="ceo-pill-lbl">Ap</span>
+                                            <span>{{ number_format($row->TotalApplicants ?? 0) }}</span>
+                                        </a>
+                                    </div>
                                 </td>
 
-                                {{-- Total Plots --}}
-                                <td class="px-3 py-3 text-center">
-
-                                    <a href="{{ $plotsUrl }}"
-                                        class="inline-flex min-w-[58px]
-                                       justify-center rounded-md
-                                       bg-slate-100 px-2 py-1
-                                       font-semibold text-slate-700
-                                       transition hover:bg-slate-700
-                                       hover:text-white">
-
-                                        {{ number_format($row->TotalPlots ?? 0) }}
-                                    </a>
-
+                                {{-- Allotted & Approved Paid --}}
+                                <td>
+                                    <div class="flex flex-col items-center gap-1">
+                                        <a href="{{ $allottedUrl }}" title="Allotted"
+                                            class="ceo-pill bg-cyan-50 text-cyan-800 border border-cyan-200 hover:bg-cyan-700 hover:text-white">
+                                            <span class="ceo-pill-lbl">Al</span>
+                                            <span>{{ number_format($row->TotalAllotment ?? 0) }}</span>
+                                        </a>
+                                        <a href="{{ $approvedPaidUrl }}" title="Approved & Paid"
+                                            class="ceo-pill bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-600 hover:text-white">
+                                            <span class="ceo-pill-lbl">Pd</span>
+                                            <span>{{ number_format($row->ApprovedPaid ?? 0) }}</span>
+                                        </a>
+                                    </div>
                                 </td>
 
-                                {{-- Applicants --}}
-                                <td class="px-3 py-3 text-center">
-
-                                    <a href="{{ $allApplicantsUrl }}"
-                                        class="inline-flex min-w-[60px]
-                                       justify-center rounded-md
-                                       bg-blue-50 px-2 py-1
-                                       font-semibold text-blue-600
-                                       transition hover:bg-blue-600
-                                       hover:text-white">
-
-                                        {{ number_format($row->TotalApplicants ?? 0) }}
-                                    </a>
-
+                                {{-- Unpaid & Pending --}}
+                                <td>
+                                    <div class="flex flex-col items-center gap-1">
+                                        <a href="{{ $approvedUnpaidUrl }}" title="Approved & Unpaid"
+                                            class="ceo-pill bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-600 hover:text-white">
+                                            <span class="ceo-pill-lbl">Up</span>
+                                            <span>{{ number_format($row->ApprovedUnpaid ?? 0) }}</span>
+                                        </a>
+                                        <a href="{{ $pendingUrl }}" title="Yet to be Approved"
+                                            class="ceo-pill bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-600 hover:text-white">
+                                            <span class="ceo-pill-lbl">Pn</span>
+                                            <span>{{ number_format($row->PendingApproval ?? 0) }}</span>
+                                        </a>
+                                    </div>
                                 </td>
 
-                                {{-- Allotted --}}
-                                <td class="px-3 py-3 text-center">
-
-                                    <a href="{{ $allottedUrl }}"
-                                        class="inline-flex min-w-[60px]
-                                       justify-center rounded-md
-                                       bg-cyan-50 px-2 py-1
-                                       font-bold text-cyan-700
-                                       transition hover:bg-cyan-700
-                                       hover:text-white">
-
-                                        {{ number_format($row->TotalAllotment ?? 0) }}
-                                    </a>
-
+                                {{-- Rejected & Cancelled --}}
+                                <td>
+                                    <div class="flex flex-col items-center gap-1">
+                                        <a href="{{ $rejectedUrl }}" title="Rejected"
+                                            class="ceo-pill bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-600 hover:text-white">
+                                            <span class="ceo-pill-lbl">Rj</span>
+                                            <span>{{ number_format($row->Rejected ?? 0) }}</span>
+                                        </a>
+                                        <a href="{{ $cancelledUrl }}" title="Cancelled"
+                                            class="ceo-pill bg-slate-100 text-slate-600 border border-slate-300 hover:bg-slate-700 hover:text-white">
+                                            <span class="ceo-pill-lbl">Cn</span>
+                                            <span>{{ number_format($row->Cancelled ?? 0) }}</span>
+                                        </a>
+                                    </div>
                                 </td>
 
-                                {{-- Approved Paid --}}
-                                <td class="px-3 py-3 text-center">
-
-                                    <a href="{{ $approvedPaidUrl }}"
-                                        class="inline-flex min-w-[60px]
-                                       justify-center rounded-md
-                                       bg-emerald-50 px-2 py-1
-                                       font-semibold text-emerald-700
-                                       transition hover:bg-emerald-600
-                                       hover:text-white">
-
-                                        {{ number_format($row->ApprovedPaid ?? 0) }}
-                                    </a>
-
+                                {{-- Registry Done & Pending --}}
+                                <td>
+                                    <div class="flex flex-col items-center gap-1">
+                                        <a href="{{ $registryDoneUrl }}" title="Registry Done"
+                                            class="ceo-pill bg-green-50 text-green-700 border border-green-200 hover:bg-green-600 hover:text-white">
+                                            <span class="ceo-pill-lbl">Dn</span>
+                                            <span>{{ number_format($row->RegistryDone ?? 0) }}</span>
+                                        </a>
+                                        <a href="{{ $registryPendingUrl }}" title="Registry Pending"
+                                            class="ceo-pill bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-600 hover:text-white">
+                                            <span class="ceo-pill-lbl">Pn</span>
+                                            <span>{{ number_format($row->RegistryPending ?? 0) }}</span>
+                                        </a>
+                                    </div>
                                 </td>
 
-                                {{-- Approved Unpaid --}}
-                                <td class="px-3 py-3 text-center">
-
-                                    <a href="{{ $approvedUnpaidUrl }}"
-                                        class="inline-flex min-w-[60px]
-                                       justify-center rounded-md
-                                       bg-sky-50 px-2 py-1
-                                       font-semibold text-sky-700
-                                       transition hover:bg-sky-600
-                                       hover:text-white">
-
-                                        {{ number_format($row->ApprovedUnpaid ?? 0) }}
-                                    </a>
-
-                                </td>
-
-                                {{-- Pending --}}
-                                <td class="px-3 py-3 text-center">
-
-                                    <a href="{{ $pendingUrl }}"
-                                        class="inline-flex min-w-[60px]
-                                       justify-center rounded-md
-                                       bg-amber-50 px-2 py-1
-                                       font-semibold text-amber-700
-                                       transition hover:bg-amber-600
-                                       hover:text-white">
-
-                                        {{ number_format($row->PendingApproval ?? 0) }}
-                                    </a>
-
-                                </td>
-
-                                {{-- Rejected --}}
-                                <td class="px-3 py-3 text-center">
-
-                                    <a href="{{ $rejectedUrl }}"
-                                        class="inline-flex min-w-[60px]
-                                       justify-center rounded-md
-                                       bg-rose-50 px-2 py-1
-                                       font-semibold text-rose-700
-                                       transition hover:bg-rose-600
-                                       hover:text-white">
-
-                                        {{ number_format($row->Rejected ?? 0) }}
-                                    </a>
-
-                                </td>
-
-                                {{-- Cancelled --}}
-                                <td class="px-3 py-3 text-center">
-
-                                    <a href="{{ $cancelledUrl }}"
-                                        class="inline-flex min-w-[60px]
-                                       justify-center rounded-md
-                                       bg-slate-100 px-2 py-1
-                                       font-semibold text-slate-700
-                                       transition hover:bg-slate-700
-                                       hover:text-white">
-
-                                        {{ number_format($row->Cancelled ?? 0) }}
-                                    </a>
-
-                                </td>
-
-                                {{-- Registry Done --}}
-                                <td class="px-3 py-3 text-center">
-
-                                    <a href="{{ $registryDoneUrl }}"
-                                        class="inline-flex min-w-[60px]
-                                       justify-center rounded-md
-                                       bg-green-50 px-2 py-1
-                                       font-semibold text-green-700
-                                       transition hover:bg-green-600
-                                       hover:text-white">
-
-                                        {{ number_format($row->RegistryDone ?? 0) }}
-                                    </a>
-
-                                </td>
-
-                                {{-- Registry Pending --}}
-                                <td class="px-3 py-3 text-center">
-
-                                    <a href="{{ $registryPendingUrl }}"
-                                        class="inline-flex min-w-[60px]
-                                       justify-center rounded-md
-                                       bg-orange-50 px-2 py-1
-                                       font-semibold text-orange-700
-                                       transition hover:bg-orange-600
-                                       hover:text-white">
-
-                                        {{ number_format($row->RegistryPending ?? 0) }}
-                                    </a>
-
-                                </td>
-
-                                {{-- Possession --}}
-                                <td class="px-3 py-3 text-center">
-
-                                    <a href="{{ $possessionUrl }}"
-                                        class="inline-flex min-w-[60px]
-                                       justify-center rounded-md
-                                       bg-violet-50 px-2 py-1
-                                       font-semibold text-violet-700
-                                       transition hover:bg-violet-600
-                                       hover:text-white">
-
+                                {{-- Possession Eligible --}}
+                                <td class="text-center">
+                                    <a href="{{ $possessionUrl }}" title="Possession Eligible"
+                                        class="inline-flex min-w-[44px] items-center justify-center rounded-md border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-[11px] font-bold text-violet-700 transition hover:bg-violet-600 hover:text-white">
                                         {{ number_format($row->Possession ?? 0) }}
                                     </a>
-
                                 </td>
 
-                                {{-- SC --}}
-                                <td class="px-3 py-3 text-center">
-
-                                    <a href="{{ route('district.dashboard.applicants', [
-                                        'phase' => $row->Phase ?? 'all',
-                                        'village_id' => $row->VillageId,
-                                        'status' => 'all_applicants',
-                                        'caste' => 'SC',
-                                    ]) }}"
-                                        class="inline-flex min-w-[50px]
-                                       justify-center rounded-md
-                                       bg-indigo-50 px-2 py-1
-                                       font-semibold text-indigo-700
-                                       transition hover:bg-indigo-600
-                                       hover:text-white">
-
-                                        {{ number_format($row->SC ?? 0) }}
-                                    </a>
-
+                                {{-- SC & Ghumantu --}}
+                                <td>
+                                    <div class="flex flex-col items-center gap-1">
+                                        <a href="{{ route('district.dashboard.applicants', [
+                                            'phase' => $row->Phase ?? 'all',
+                                            'village_id' => $row->VillageId,
+                                            'status' => 'all_applicants',
+                                            'caste' => 'SC',
+                                        ]) }}" title="SC"
+                                            class="ceo-pill bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-600 hover:text-white">
+                                            <span class="ceo-pill-lbl">SC</span>
+                                            <span>{{ number_format($row->SC ?? 0) }}</span>
+                                        </a>
+                                        <a href="{{ route('district.dashboard.applicants', [
+                                            'phase' => $row->Phase ?? 'all',
+                                            'village_id' => $row->VillageId,
+                                            'status' => 'all_applicants',
+                                            'caste' => 'Ghumantu',
+                                        ]) }}" title="Ghumantu"
+                                            class="ceo-pill bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-600 hover:text-white">
+                                            <span class="ceo-pill-lbl">Gh</span>
+                                            <span>{{ number_format($row->Ghumantu ?? 0) }}</span>
+                                        </a>
+                                    </div>
                                 </td>
 
-                                {{-- Ghumantu --}}
-                                <td class="px-3 py-3 text-center">
-
-                                    <a href="{{ route('district.dashboard.applicants', [
-                                        'phase' => $row->Phase ?? 'all',
-                                        'village_id' => $row->VillageId,
-                                        'status' => 'all_applicants',
-                                        'caste' => 'Ghumantu',
-                                    ]) }}"
-                                        class="inline-flex min-w-[50px]
-                                       justify-center rounded-md
-                                       bg-purple-50 px-2 py-1
-                                       font-semibold text-purple-700
-                                       transition hover:bg-purple-600
-                                       hover:text-white">
-
-                                        {{ number_format($row->Ghumantu ?? 0) }}
-                                    </a>
-
-                                </td>
-
-                                {{-- Widow --}}
-                                <td class="px-3 py-3 text-center">
-
-                                    <a href="{{ route('district.dashboard.applicants', [
-                                        'phase' => $row->Phase ?? 'all',
-                                        'village_id' => $row->VillageId,
-                                        'status' => 'all_applicants',
-                                        'caste' => 'Widow',
-                                    ]) }}"
-                                        class="inline-flex min-w-[50px]
-                                       justify-center rounded-md
-                                       bg-pink-50 px-2 py-1
-                                       font-semibold text-pink-700
-                                       transition hover:bg-pink-600
-                                       hover:text-white">
-
-                                        {{ number_format($row->Widow ?? 0) }}
-                                    </a>
-
-                                </td>
-
-                                {{-- Others --}}
-                                <td class="px-3 py-3 text-center">
-
-                                    <a href="{{ route('district.dashboard.applicants', [
-                                        'phase' => $row->Phase ?? 'all',
-                                        'village_id' => $row->VillageId,
-                                        'status' => 'all_applicants',
-                                        'caste' => 'Others',
-                                    ]) }}"
-                                        class="inline-flex min-w-[50px] justify-center rounded-md
-                                                bg-yellow-50 px-2 py-1
-                                                font-semibold text-yellow-700
-                                                transition hover:bg-yellow-600
-                                                hover:text-white">
-
-                                        {{ number_format($row->Others ?? 0) }}
-                                    </a>
-
+                                {{-- Widow & Others --}}
+                                <td>
+                                    <div class="flex flex-col items-center gap-1">
+                                        <a href="{{ route('district.dashboard.applicants', [
+                                            'phase' => $row->Phase ?? 'all',
+                                            'village_id' => $row->VillageId,
+                                            'status' => 'all_applicants',
+                                            'caste' => 'Widow',
+                                        ]) }}" title="Widow"
+                                            class="ceo-pill bg-pink-50 text-pink-700 border border-pink-200 hover:bg-pink-600 hover:text-white">
+                                            <span class="ceo-pill-lbl">Wd</span>
+                                            <span>{{ number_format($row->Widow ?? 0) }}</span>
+                                        </a>
+                                        <a href="{{ route('district.dashboard.applicants', [
+                                            'phase' => $row->Phase ?? 'all',
+                                            'village_id' => $row->VillageId,
+                                            'status' => 'all_applicants',
+                                            'caste' => 'Others',
+                                        ]) }}" title="Others"
+                                            class="ceo-pill bg-yellow-50 text-yellow-700 border border-yellow-200 hover:bg-yellow-600 hover:text-white">
+                                            <span class="ceo-pill-lbl">Ot</span>
+                                            <span>{{ number_format($row->Others ?? 0) }}</span>
+                                        </a>
+                                    </div>
                                 </td>
 
                             </tr>
@@ -665,25 +566,11 @@
                         @empty
 
                             <tr>
-                                <td colspan="18" class="px-6 py-14 text-center">
-
-                                    <div
-                                        class="mx-auto flex h-14 w-14
-                                       items-center justify-center
-                                       rounded-full bg-slate-100">
-
-                                        <span
-                                            class="material-symbols-outlined
-                                           text-[30px] text-slate-400">
-                                            folder_off
-                                        </span>
+                                <td colspan="10" class="px-6 py-12 text-center">
+                                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
+                                        <span class="material-symbols-outlined text-[26px] text-slate-400">folder_off</span>
                                     </div>
-
-                                    <p class="mt-3 font-semibold
-                                       text-slate-700">
-                                        No village records found
-                                    </p>
-
+                                    <p class="mt-2.5 text-xs font-semibold text-slate-700">No village records found</p>
                                 </td>
                             </tr>
                         @endforelse
@@ -691,84 +578,57 @@
                     </tbody>
 
                     @if ($reportData->isNotEmpty())
-                        <tfoot
-                            class="border-t-2 border-slate-300
-                           bg-slate-100 font-bold text-slate-800">
-
+                        <tfoot class="border-t-2 border-slate-300 bg-slate-100 font-bold text-slate-800">
                             <tr>
-
-                                <td colspan="3" class="px-3 py-3">
+                                <td colspan="2" class="px-3 py-2 text-[10.5px] font-extrabold uppercase tracking-wide text-slate-700">
                                     Grand Total
                                 </td>
-
-                                <td class="px-3 py-3 text-center">
-                                    {{ number_format($totals['totalPlots'] ?? 0) }}
+                                <td>
+                                    <div class="flex flex-col items-center gap-0.5 text-[10px]">
+                                        <span class="text-slate-700">{{ number_format($totals['totalPlots'] ?? 0) }}</span>
+                                        <span class="text-blue-700">{{ number_format($totals['totalApplicants'] ?? 0) }}</span>
+                                    </div>
                                 </td>
-
-                                <td class="px-3 py-3 text-center">
-                                    {{ number_format($totals['totalApplicants'] ?? 0) }}
+                                <td>
+                                    <div class="flex flex-col items-center gap-0.5 text-[10px]">
+                                        <span class="text-cyan-700">{{ number_format($totals['totalAllotment'] ?? 0) }}</span>
+                                        <span class="text-emerald-700">{{ number_format($totals['approvedPaid'] ?? 0) }}</span>
+                                    </div>
                                 </td>
-
-                                <td class="px-3 py-3 text-center text-cyan-700">
-                                    {{ number_format($totals['totalAllotment'] ?? 0) }}
+                                <td>
+                                    <div class="flex flex-col items-center gap-0.5 text-[10px]">
+                                        <span class="text-sky-700">{{ number_format($totals['approvedUnpaid'] ?? 0) }}</span>
+                                        <span class="text-amber-700">{{ number_format($totals['pending'] ?? 0) }}</span>
+                                    </div>
                                 </td>
-
-                                <td class="px-3 py-3 text-center
-                                   text-emerald-700">
-                                    {{ number_format($totals['approvedPaid'] ?? 0) }}
+                                <td>
+                                    <div class="flex flex-col items-center gap-0.5 text-[10px]">
+                                        <span class="text-rose-700">{{ number_format($totals['rejected'] ?? 0) }}</span>
+                                        <span class="text-slate-600">{{ number_format($totals['cancelled'] ?? 0) }}</span>
+                                    </div>
                                 </td>
-
-                                <td class="px-3 py-3 text-center text-sky-700">
-                                    {{ number_format($totals['approvedUnpaid'] ?? 0) }}
+                                <td>
+                                    <div class="flex flex-col items-center gap-0.5 text-[10px]">
+                                        <span class="text-green-700">{{ number_format($totals['registryDone'] ?? 0) }}</span>
+                                        <span class="text-orange-700">{{ number_format($totals['registryPending'] ?? 0) }}</span>
+                                    </div>
                                 </td>
-
-                                <td class="px-3 py-3 text-center
-                                   text-amber-700">
-                                    {{ number_format($totals['pending'] ?? 0) }}
-                                </td>
-
-                                <td class="px-3 py-3 text-center
-                                   text-rose-700">
-                                    {{ number_format($totals['rejected'] ?? 0) }}
-                                </td>
-
-                                <td class="px-3 py-3 text-center">
-                                    {{ number_format($totals['cancelled'] ?? 0) }}
-                                </td>
-
-                                <td class="px-3 py-3 text-center
-                                   text-green-700">
-                                    {{ number_format($totals['registryDone'] ?? 0) }}
-                                </td>
-
-                                <td class="px-3 py-3 text-center
-                                   text-orange-700">
-                                    {{ number_format($totals['registryPending'] ?? 0) }}
-                                </td>
-
-                                <td class="px-3 py-3 text-center
-                                   text-violet-700">
+                                <td class="text-center text-violet-700">
                                     {{ number_format($totals['totalPossession'] ?? 0) }}
                                 </td>
-
-                                <td class="px-3 py-3 text-center">
-                                    {{ number_format($totals['sc'] ?? 0) }}
+                                <td>
+                                    <div class="flex flex-col items-center gap-0.5 text-[10px]">
+                                        <span class="text-indigo-700">{{ number_format($totals['sc'] ?? 0) }}</span>
+                                        <span class="text-purple-700">{{ number_format($totals['ghumantu'] ?? 0) }}</span>
+                                    </div>
                                 </td>
-
-                                <td class="px-3 py-3 text-center">
-                                    {{ number_format($totals['ghumantu'] ?? 0) }}
+                                <td>
+                                    <div class="flex flex-col items-center gap-0.5 text-[10px]">
+                                        <span class="text-pink-700">{{ number_format($totals['widow'] ?? 0) }}</span>
+                                        <span class="text-yellow-700">{{ number_format($totals['others'] ?? 0) }}</span>
+                                    </div>
                                 </td>
-
-                                <td class="px-3 py-3 text-center">
-                                    {{ number_format($totals['widow'] ?? 0) }}
-                                </td>
-
-                                <td class="px-3 py-3 text-center">
-                                    {{ number_format($totals['others'] ?? 0) }}
-                                </td>
-
                             </tr>
-
                         </tfoot>
                     @endif
 

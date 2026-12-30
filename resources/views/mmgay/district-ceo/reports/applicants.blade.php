@@ -406,20 +406,58 @@
             <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm print:border-0 print:shadow-none">
 
                 <div class="overflow-x-auto">
-                    <table id="applicantReportTable" class="w-full min-w-[1180px] border-collapse text-[11px]">
-                        <thead class="bg-slate-800 text-[9.5px] font-bold uppercase tracking-wide text-white">
+                    <table id="applicantReportTable" class="w-full table-fixed border-collapse text-[10.5px]">
+                        <thead class="bg-gradient-to-r from-slate-900 to-slate-800 text-[9px] font-bold uppercase tracking-wide text-white">
                             <tr>
-                                <th class="w-10 border-r border-slate-700 px-2 py-2 text-center">#</th>
-                                <th class="border-r border-slate-700 px-2.5 py-2 text-left whitespace-nowrap">Reg. / Date</th>
-                                <th class="border-r border-slate-700 px-2.5 py-2 text-left whitespace-nowrap">Applicant / Guardian</th>
-                                <th class="border-r border-slate-700 px-2 py-2 text-left whitespace-nowrap">Demo / Caste</th>
-                                <th class="border-r border-slate-700 px-2.5 py-2 text-left whitespace-nowrap">Mobile / PPP / Member</th>
-                                <th class="border-r border-slate-700 px-2.5 py-2 text-left whitespace-nowrap">Village / Phase / Plot</th>
-                                <th class="border-r border-slate-700 px-2 py-2 text-center whitespace-nowrap">Allotment / Status</th>
-                                <th class="border-r border-slate-700 px-2 py-2 text-center whitespace-nowrap">Payment</th>
-                                <th class="border-r border-slate-700 px-2 py-2 text-center whitespace-nowrap">Registry</th>
-                                <th class="border-r border-slate-700 px-2.5 py-2 text-left">Remarks / DC</th>
-                                <th class="px-2.5 py-2 text-left">Address</th>
+                                <th class="w-[3.5%] border-r border-slate-700/60 px-1 py-2 text-center">#</th>
+                                <th class="w-[11.5%] border-r border-slate-700/60 px-2 py-2 text-left leading-tight">
+                                    <div class="flex flex-col gap-0.5">
+                                        <span class="text-white">Reg. No.</span>
+                                        <span class="text-slate-300">Date</span>
+                                    </div>
+                                </th>
+                                <th class="w-[14%] border-r border-slate-700/60 px-2 py-2 text-left leading-tight">
+                                    <div class="flex flex-col gap-0.5">
+                                        <span class="text-blue-300">Applicant</span>
+                                        <span class="text-slate-300">Guardian</span>
+                                    </div>
+                                </th>
+                                <th class="w-[8.5%] border-r border-slate-700/60 px-1.5 py-2 text-left leading-tight">
+                                    <div class="flex flex-col gap-0.5">
+                                        <span class="text-cyan-300">Gender</span>
+                                        <span class="text-indigo-300">Caste</span>
+                                    </div>
+                                </th>
+                                <th class="w-[11.5%] border-r border-slate-700/60 px-2 py-2 text-left leading-tight">
+                                    <div class="flex flex-col gap-0.5">
+                                        <span class="text-sky-300">Mobile</span>
+                                        <span class="text-violet-300">PPP ID</span>
+                                    </div>
+                                </th>
+                                <th class="w-[12%] border-r border-slate-700/60 px-2 py-2 text-left leading-tight">
+                                    <div class="flex flex-col gap-0.5">
+                                        <span class="text-teal-300">Village</span>
+                                        <span class="text-indigo-300">Phase &middot; Plot</span>
+                                    </div>
+                                </th>
+                                <th class="w-[12%] border-r border-slate-700/60 px-1.5 py-2 text-center leading-tight">
+                                    <div class="flex flex-col items-center gap-0.5">
+                                        <span class="text-emerald-300">Status</span>
+                                        <span class="text-amber-300">Allotment</span>
+                                    </div>
+                                </th>
+                                <th class="w-[11%] border-r border-slate-700/60 px-1.5 py-2 text-center leading-tight">
+                                    <div class="flex flex-col items-center gap-0.5">
+                                        <span class="text-emerald-300">Payment</span>
+                                        <span class="text-orange-300">Registry</span>
+                                    </div>
+                                </th>
+                                <th class="w-[16%] px-2 py-2 text-left leading-tight">
+                                    <div class="flex flex-col gap-0.5">
+                                        <span class="text-rose-300">Remarks</span>
+                                        <span class="text-slate-300">Address</span>
+                                    </div>
+                                </th>
                             </tr>
                         </thead>
 
@@ -441,7 +479,7 @@
                                     $registryClass = match ($registryStatus) {
                                         'Registry Done' => 'bg-emerald-50 text-emerald-700 border border-emerald-200',
                                         'Registry Pending' => 'bg-orange-50 text-orange-700 border border-orange-200',
-                                        default => 'bg-slate-100 text-slate-600 border border-slate-200',
+                                        default => 'bg-slate-100 text-slate-500 border border-slate-200',
                                     };
 
                                     $paymentStatus =
@@ -449,12 +487,12 @@
                                             ? 'Paid'
                                             : ((int) ($applicant->IsApproved ?? 0) === 1
                                                 ? 'Unpaid'
-                                                : 'Not Applicable');
+                                                : 'N/A');
 
                                     $paymentClass = match ($paymentStatus) {
                                         'Paid' => 'bg-emerald-50 text-emerald-700 border border-emerald-200',
                                         'Unpaid' => 'bg-amber-50 text-amber-700 border border-amber-200',
-                                        default => 'bg-slate-100 text-slate-600 border border-slate-200',
+                                        default => 'bg-slate-100 text-slate-500 border border-slate-200',
                                     };
 
                                     $normalizedCaste = in_array(strtolower(trim((string) $applicant->Caste)), ['sc', 'ghumantu', 'widow'], true)
@@ -463,103 +501,101 @@
                                 @endphp
 
                                 <tr class="bg-white transition hover:bg-blue-50/45 align-top">
-                                    <td class="whitespace-nowrap border-r border-slate-100 px-2 py-1.5 text-center text-slate-500 tabular-nums">
+                                    <td class="border-r border-slate-100 px-1 py-1.5 text-center text-slate-500 tabular-nums">
                                         {{ ($applicants->firstItem() ?? 1) + $loop->index }}
                                     </td>
 
-                                    <td class="whitespace-nowrap border-r border-slate-100 px-2.5 py-1.5">
-                                        <p class="font-semibold text-slate-800 leading-tight">{{ $applicant->RegistrationNo ?: '—' }}</p>
-                                        <p class="mt-0.5 text-[10px] text-slate-400 leading-tight tabular-nums">
+                                    <td class="border-r border-slate-100 px-2 py-1.5 overflow-hidden">
+                                        <p class="font-semibold text-slate-800 leading-tight break-words">{{ $applicant->RegistrationNo ?: '—' }}</p>
+                                        <p class="mt-0.5 text-[9.5px] text-slate-400 leading-tight tabular-nums">
                                             {{ !empty($applicant->CreatedDate) ? \Carbon\Carbon::parse($applicant->CreatedDate)->format('d-m-Y') : '—' }}
                                         </p>
                                     </td>
 
-                                    <td class="border-r border-slate-100 px-2.5 py-1.5 whitespace-nowrap">
-                                        <p class="font-semibold text-slate-900 leading-tight">{{ $applicant->OwnerName ?: '—' }}</p>
-                                        <p class="mt-0.5 text-[10px] text-slate-500 leading-tight">
+                                    <td class="border-r border-slate-100 px-2 py-1.5 overflow-hidden">
+                                        <p class="font-semibold text-slate-900 leading-tight break-words">{{ $applicant->OwnerName ?: '—' }}</p>
+                                        <p class="mt-0.5 text-[9.5px] text-slate-500 leading-tight break-words">
                                             {{ $applicant->Relation ? $applicant->Relation . ': ' : '' }}{{ $applicant->FatherHusbandName ?: '—' }}
                                         </p>
                                     </td>
 
-                                    <td class="whitespace-nowrap border-r border-slate-100 px-2 py-1.5">
-                                        <p class="text-[10.5px] text-slate-700 leading-tight">{{ $applicant->Gender ?: '—' }}</p>
-                                        <span class="mt-0.5 inline-flex rounded-full bg-slate-100 px-1.5 py-0.5 text-[9.5px] font-semibold text-slate-700 leading-none">
+                                    <td class="border-r border-slate-100 px-1.5 py-1.5 overflow-hidden">
+                                        <p class="text-[10px] text-slate-700 leading-tight">{{ $applicant->Gender ?: '—' }}</p>
+                                        <span class="mt-0.5 inline-flex rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-semibold text-slate-700 leading-none">
                                             {{ $normalizedCaste }}
                                         </span>
                                     </td>
 
-                                    <td class="whitespace-nowrap border-r border-slate-100 px-2.5 py-1.5 tabular-nums">
-                                        <p class="font-semibold text-slate-800 leading-tight">{{ $applicant->MobileNo ?: '—' }}</p>
-                                        <p class="mt-0.5 text-[9.5px] text-slate-500 leading-tight">
-                                            PPP: {{ $applicant->PPPId ?: '—' }}
+                                    <td class="border-r border-slate-100 px-2 py-1.5 tabular-nums overflow-hidden">
+                                        <p class="font-semibold text-slate-800 leading-tight break-all">{{ $applicant->MobileNo ?: '—' }}</p>
+                                        <p class="mt-0.5 text-[9px] text-slate-500 leading-tight break-all">
+                                            {{ $applicant->PPPId ?: '—' }}
                                             @if ($applicant->MemberId)
-                                                &middot; M: {{ $applicant->MemberId }}
+                                                <br>M: {{ $applicant->MemberId }}
                                             @endif
                                         </p>
                                     </td>
 
-                                    <td class="whitespace-nowrap border-r border-slate-100 px-2.5 py-1.5">
-                                        <p class="font-semibold text-slate-800 leading-tight">{{ $applicant->VillageName ?: '—' }}</p>
-                                        <p class="mt-0.5 flex items-center gap-1 text-[9.5px] leading-tight">
+                                    <td class="border-r border-slate-100 px-2 py-1.5 overflow-hidden">
+                                        <p class="font-semibold text-slate-800 leading-tight break-words">{{ $applicant->VillageName ?: '—' }}</p>
+                                        <p class="mt-0.5 flex flex-wrap items-center gap-x-1 text-[9px] leading-tight">
                                             <span class="font-semibold text-blue-700">{{ $applicant->Phase ? 'Ph ' . $applicant->Phase : '—' }}</span>
                                             <span class="text-slate-300">|</span>
-                                            <span class="font-bold text-indigo-700">{{ $applicant->FlatNo ?: '—' }}</span>
+                                            <span class="font-bold text-indigo-700 break-all">{{ $applicant->FlatNo ?: '—' }}</span>
                                         </p>
                                     </td>
 
-                                    <td class="whitespace-nowrap border-r border-slate-100 px-2 py-1.5 text-center">
-                                        <span class="inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap {{ $statusClass }}">
+                                    <td class="border-r border-slate-100 px-1.5 py-1.5 text-center overflow-hidden">
+                                        <span class="inline-flex max-w-full rounded-full px-1.5 py-0.5 text-[9px] font-semibold leading-tight {{ $statusClass }}">
                                             {{ $applicantStatus }}
                                         </span>
-                                        <p class="mt-0.5 text-[9.5px] text-slate-500 leading-tight">
+                                        <p class="mt-0.5 text-[9px] text-slate-500 leading-tight">
                                             {{ $applicant->AllotmentStatus ?? 'Not Allotted' }}
                                         </p>
                                     </td>
 
-                                    <td class="whitespace-nowrap border-r border-slate-100 px-2 py-1.5 text-center">
-                                        <span class="inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $paymentClass }}">
-                                            {{ $paymentStatus }}
-                                        </span>
-                                    </td>
-
-                                    <td class="whitespace-nowrap border-r border-slate-100 px-2 py-1.5 text-center">
-                                        <span class="inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $registryClass }}">
-                                            {{ $registryStatus }}
-                                        </span>
-                                        @if ($registryStatus === 'Registry Done')
-                                            @if (!empty($applicant->RegistaryNumber))
-                                                <div class="mt-0.5 text-[9.5px] font-bold text-slate-700 leading-tight">
-                                                    #{{ $applicant->RegistaryNumber }}
-                                                </div>
+                                    <td class="border-r border-slate-100 px-1.5 py-1.5 text-center overflow-hidden">
+                                        <div class="flex flex-col items-center gap-0.5">
+                                            <span class="inline-flex rounded-full px-1.5 py-0.5 text-[8.5px] font-semibold leading-none {{ $paymentClass }}">
+                                                Pay: {{ $paymentStatus }}
+                                            </span>
+                                            <span class="inline-flex rounded-full px-1.5 py-0.5 text-[8.5px] font-semibold leading-tight {{ $registryClass }}">
+                                                {{ $registryStatus === 'Not Applicable' ? 'Reg: N/A' : $registryStatus }}
+                                            </span>
+                                            @if ($registryStatus === 'Registry Done')
+                                                @if (!empty($applicant->RegistaryNumber))
+                                                    <div class="text-[8.5px] font-bold text-slate-700 leading-tight break-all">
+                                                        #{{ $applicant->RegistaryNumber }}
+                                                    </div>
+                                                @endif
+                                                @if (!empty($applicant->RegistaryDate))
+                                                    <div class="text-[8px] text-slate-500 leading-tight tabular-nums">
+                                                        {{ \Carbon\Carbon::parse($applicant->RegistaryDate)->format('d-m-Y') }}
+                                                    </div>
+                                                @endif
                                             @endif
-                                            @if (!empty($applicant->RegistaryDate))
-                                                <div class="text-[9px] text-slate-500 leading-tight tabular-nums">
-                                                    {{ \Carbon\Carbon::parse($applicant->RegistaryDate)->format('d-m-Y') }}
-                                                </div>
-                                            @endif
-                                        @endif
-                                    </td>
-
-                                    <td class="min-w-[140px] max-w-[200px] border-r border-slate-100 px-2.5 py-1.5 text-[10px] leading-snug text-slate-600">
-                                        <div class="line-clamp-2" title="{{ $applicant->Remarks }}">
-                                            <span class="font-semibold text-slate-500">R:</span> {{ $applicant->Remarks ?: '—' }}
                                         </div>
+                                    </td>
+
+                                    <td class="px-2 py-1.5 text-[9.5px] leading-snug text-slate-600 overflow-hidden">
+                                        @if (!empty($applicant->Remarks))
+                                            <div class="line-clamp-1" title="{{ $applicant->Remarks }}">
+                                                <span class="font-semibold text-slate-500">R:</span> {{ $applicant->Remarks }}
+                                            </div>
+                                        @endif
                                         @if (!empty($applicant->DCRemarks))
-                                            <div class="mt-0.5 line-clamp-1 text-slate-700" title="{{ $applicant->DCRemarks }}">
+                                            <div class="line-clamp-1 text-slate-700" title="{{ $applicant->DCRemarks }}">
                                                 <span class="font-semibold text-slate-500">DC:</span> {{ $applicant->DCRemarks }}
                                             </div>
                                         @endif
-                                    </td>
-
-                                    <td class="min-w-[140px] max-w-[210px] px-2.5 py-1.5 text-[10px] leading-snug text-slate-600">
-                                        <div class="line-clamp-2" title="{{ $applicant->OwnerAddress }}">
+                                        <div class="line-clamp-2 text-slate-500 break-words" title="{{ $applicant->OwnerAddress }}">
                                             {{ $applicant->OwnerAddress ?: '—' }}
                                         </div>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="11" class="px-6 py-10 text-center">
+                                    <td colspan="9" class="px-6 py-10 text-center">
                                         <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
                                             <span class="material-symbols-outlined text-[24px] text-slate-400">person_search</span>
                                         </div>

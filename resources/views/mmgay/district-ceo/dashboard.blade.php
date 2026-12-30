@@ -1000,43 +1000,90 @@
         {{-- ================================================================ --}}
         {{-- Village Wise Summary --}}
         {{-- ================================================================ --}}
-        <section class="mt-7 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <style>
+            /* Applies to both initial render AND AJAX rows injected by updateVillageTable() */
+            .ceo-summary-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-variant-numeric: tabular-nums;
+            }
+            .ceo-summary-table thead tr {
+                background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+            }
+            .ceo-summary-table thead th {
+                padding: 8px 6px !important;
+                font-size: 9.5px !important;
+                font-weight: 700 !important;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+                white-space: nowrap;
+            }
+            .ceo-summary-table tbody tr:nth-child(even) {
+                background-color: #f8fafc;
+            }
+            .ceo-summary-table tbody tr:hover {
+                background-color: #eff6ff !important;
+            }
+            .ceo-summary-table tbody td {
+                padding: 6px 6px !important;
+                font-size: 11px !important;
+                vertical-align: middle;
+            }
+            .ceo-summary-table tbody td a[class*="min-w-"] {
+                min-width: 34px !important;
+                padding: 2.5px 7px !important;
+                font-size: 10.5px !important;
+                border-radius: 6px !important;
+            }
+            .ceo-summary-table .siteDevelopmentBtn {
+                width: 26px !important;
+                height: 26px !important;
+                border-radius: 7px !important;
+            }
+            .ceo-summary-table .siteDevelopmentBtn .material-symbols-outlined {
+                font-size: 15px !important;
+            }
+            .ceo-summary-table .villageMapBtn {
+                height: 26px !important;
+                padding: 0 7px !important;
+                font-size: 10px !important;
+                border-radius: 7px !important;
+            }
+            .ceo-summary-table .villageMapBtn .material-symbols-outlined {
+                font-size: 14px !important;
+            }
+            .ceo-summary-table tfoot td {
+                padding: 7px 6px !important;
+                font-size: 11px !important;
+                font-weight: 800;
+            }
+        </style>
 
-            <div
-                class="flex flex-col gap-4 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <section class="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
 
-                <div class="flex items-start gap-3">
-
-                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100">
-                        <span class="material-symbols-outlined text-[22px] text-blue-700">
-                            table_chart
-                        </span>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+                        <span class="material-symbols-outlined text-[18px]">table_chart</span>
                     </div>
-
-                    <div>
-                        <h3 class="text-lg font-bold text-slate-800">
+                    <div class="min-w-0">
+                        <h3 class="text-sm font-bold text-slate-800 leading-tight">
                             Village Wise Summary
                         </h3>
-
-                        <p id="phaseTitle" class="mt-0.5 text-xs text-slate-500">
+                        <p id="phaseTitle" class="mt-0.5 text-[10.5px] text-slate-500 leading-tight">
                             Phase {{ $phase }} Village Statistics
                         </p>
                     </div>
-
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2">
-
+                <div class="flex shrink-0 items-center gap-1.5">
                     <a id="downloadVillagePdf"
                         href="{{ route('district.dashboard.village-summary.pdf', [
                             'phase' => $phase,
                             'village_id' => $villageId,
                         ]) }}"
-                        class="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-red-700">
-                        <span class="material-symbols-outlined text-[18px]">
-                            picture_as_pdf
-                        </span>
-
+                        class="inline-flex h-8 items-center gap-1 rounded-lg bg-red-600 px-3 text-xs font-semibold text-white shadow-sm transition hover:bg-red-700 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[15px]">picture_as_pdf</span>
                         PDF
                     </a>
 
@@ -1045,65 +1092,29 @@
                             'phase' => $phase,
                             'village_id' => $villageId,
                         ]) }}"
-                        class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700">
-                        <span class="material-symbols-outlined text-[18px]">
-                            table_view
-                        </span>
-
+                        class="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[15px]">table_view</span>
                         Excel
                     </a>
-
                 </div>
-
             </div>
 
             <div class="overflow-x-auto">
 
-                <table class="min-w-full text-sm">
+                <table class="ceo-summary-table min-w-[680px] text-xs">
 
                     <thead>
-                        <tr class="bg-slate-800 text-white">
-
-                            <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold">
-                                #
-                            </th>
-
-                            <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold">
-                                Village
-                            </th>
-
-                            <th class="whitespace-nowrap px-4 py-3 text-center text-xs font-semibold">
-                                Total Plots
-                            </th>
-
-                            <th class="whitespace-nowrap px-4 py-3 text-center text-xs font-semibold">
-                                Applicants
-                            </th>
-
-                            <th class="whitespace-nowrap px-4 py-3 text-center text-xs font-semibold">
-                                Approved Paid
-                            </th>
-
-                            <th class="whitespace-nowrap px-4 py-3 text-center text-xs font-semibold">
-                                SC
-                            </th>
-
-                            <th class="whitespace-nowrap px-4 py-3 text-center text-xs font-semibold">
-                                Ghumantu
-                            </th>
-
-                            <th class="whitespace-nowrap px-4 py-3 text-center text-xs font-semibold">
-                                Widow
-                            </th>
-
-                            <th class="whitespace-nowrap px-4 py-3 text-center text-xs font-semibold">
-                                Others
-                            </th>
-
-                            <th class="whitespace-nowrap px-4 py-3 text-center text-xs font-semibold">
-                                Allotted
-                            </th>
-
+                        <tr class="text-white">
+                            <th class="w-9 text-center">#</th>
+                            <th class="text-left">Village</th>
+                            <th class="text-center leading-tight">Total<br>Plots</th>
+                            <th class="text-center">Applicants</th>
+                            <th class="text-center leading-tight">Approved<br>Paid</th>
+                            <th class="text-center">SC</th>
+                            <th class="text-center">Ghumantu</th>
+                            <th class="text-center">Widow</th>
+                            <th class="text-center">Others</th>
+                            <th class="text-center">Allotted</th>
                         </tr>
                     </thead>
 
