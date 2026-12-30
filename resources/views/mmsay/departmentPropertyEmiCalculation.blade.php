@@ -34,7 +34,7 @@
                                     District Office
                                 </label>
                                 <select id="district_id"
-                                    class="h-8 w-full border border-slate-200 bg-white rounded-lg px-2.5 text-[11px] font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                                    class="h-9 w-full border border-slate-200 bg-white rounded-lg px-3 pr-8 py-0 text-xs font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                     <option value="">Select District</option>
                                     @foreach ($districts as $district)
                                         <option value="{{ $district->DistrictId }}">
@@ -49,7 +49,7 @@
                                     City Office
                                 </label>
                                 <select id="city_id"
-                                    class="h-8 w-full border border-slate-200 bg-white rounded-lg px-2.5 text-[11px] font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                                    class="h-9 w-full border border-slate-200 bg-white rounded-lg px-3 pr-8 py-0 text-xs font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                     <option value="">Select City</option>
                                 </select>
                             </div>
@@ -59,7 +59,7 @@
                                     Sector
                                 </label>
                                 <select id="sector_id"
-                                    class="h-8 w-full border border-slate-200 bg-white rounded-lg px-2.5 text-[11px] font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                                    class="h-9 w-full border border-slate-200 bg-white rounded-lg px-3 pr-8 py-0 text-xs font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                     <option value="">Select Sector</option>
                                 </select>
                             </div>
@@ -69,7 +69,7 @@
                                     Asset Number
                                 </label>
                                 <select id="asset_id"
-                                    class="h-8 w-full border border-slate-200 bg-white rounded-lg px-2.5 text-[11px] font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                                    class="h-9 w-full border border-slate-200 bg-white rounded-lg px-3 pr-8 py-0 text-xs font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                     <option value="">Select Asset</option>
                                 </select>
                             </div>
@@ -91,7 +91,7 @@
                                         Total Cost
                                     </label>
                                     <input type="text" id="flat_cost" readonly
-                                        class="h-8 w-full bg-white border border-slate-200 rounded-lg px-2.5 text-[11px] font-semibold text-slate-800 tabular-nums">
+                                        class="h-9 w-full bg-white border border-slate-200 rounded-lg px-3 py-0 text-xs font-semibold text-slate-800 tabular-nums">
                                 </div>
 
                                 <div>
@@ -99,7 +99,7 @@
                                         Registration Amount
                                     </label>
                                     <input type="text" id="received_amount" readonly
-                                        class="h-8 w-full bg-white border border-slate-200 rounded-lg px-2.5 text-[11px] font-semibold text-slate-800 tabular-nums">
+                                        class="h-9 w-full bg-white border border-slate-200 rounded-lg px-3 py-0 text-xs font-semibold text-slate-800 tabular-nums">
                                 </div>
 
                                 <div>
@@ -107,7 +107,7 @@
                                         Balance Amount
                                     </label>
                                     <input type="text" id="balance_amount" readonly
-                                        class="h-8 w-full bg-white border border-slate-200 rounded-lg px-2.5 text-[11px] font-semibold text-slate-800 tabular-nums">
+                                        class="h-9 w-full bg-white border border-slate-200 rounded-lg px-3 py-0 text-xs font-semibold text-slate-800 tabular-nums">
                                 </div>
 
                                 <div>
@@ -115,7 +115,7 @@
                                         Allottee Name
                                     </label>
                                     <input type="text" id="allottee_name" readonly
-                                        class="h-8 w-full bg-white border border-slate-200 rounded-lg px-2.5 text-[11px] font-semibold text-slate-800">
+                                        class="h-9 w-full bg-white border border-slate-200 rounded-lg px-3 py-0 text-xs font-semibold text-slate-800">
                                 </div>
                             </div>
                         </div>
