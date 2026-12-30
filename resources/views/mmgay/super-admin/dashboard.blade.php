@@ -46,20 +46,23 @@
 
         .ai-filter-select {
             width: 100%;
-            height: 44px;
+            height: 36px;
 
             border: 1px solid #dbe3ef;
-            border-radius: 11px;
+            border-radius: 9px;
 
             background: #ffffff;
 
-            padding-left: 13px;
+            padding-top: 0;
+            padding-bottom: 0;
+            padding-left: 11px;
             padding-right: 32px;
 
             color: #0f172a;
 
             font-size: 12px;
             font-weight: 600;
+            line-height: 1.3;
 
             outline: none;
 
@@ -89,17 +92,17 @@
         }
 
         .ai-apply {
-            height: 44px;
+            height: 36px;
 
             display: flex;
             align-items: center;
             justify-content: center;
 
-            gap: 7px;
+            gap: 6px;
 
             width: 100%;
 
-            border-radius: 11px;
+            border-radius: 9px;
 
             color: white;
 
@@ -696,9 +699,10 @@
             min-h-screen
             w-[calc(100%-260px)]
             overflow-x-hidden
-            px-5
-            pb-8
-            pt-20
+            px-3.5
+            pb-6
+            pt-[76px]
+            sm:px-5
         ">
 
 
@@ -706,18 +710,17 @@
              DASHBOARD FILTER
         ============================================ --}}
 
-        <section class="ai-panel mb-5">
+        <section class="ai-panel mb-3.5">
 
             <div
                 class="
                     flex
-                    flex-col
-                    gap-4
-                    px-5
-                    py-4
-                    lg:flex-row
-                    lg:items-center
-                    lg:justify-between
+                    flex-wrap
+                    items-center
+                    justify-between
+                    gap-2.5
+                    px-4
+                    py-2.5
                 ">
 
                 <div class="flex items-center gap-3">

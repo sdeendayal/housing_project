@@ -3,200 +3,126 @@
 @section('title', 'Village Wise Report')
 
 @section('content')
-    <main class="min-h-screen bg-slate-100 p-6 pt-20 ml-[260px] w-[calc(100%-260px)]">
+    <main class="min-h-screen bg-slate-100 px-3.5 pb-5 pt-[76px] sm:px-5 ml-[260px] w-[calc(100%-260px)]">
 
-        <div class="space-y-6">
+        <div class="space-y-3.5">
 
-            {{-- Page Heading --}}
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            {{-- Combined Compact Header + Responsive Filter Card (Zero Horizontal Scroll) --}}
+            <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
 
-                <div>
-                    <h1 class="text-2xl font-bold text-slate-800">
-                        Village Wise Report
-                    </h1>
-
-                    <p class="mt-1 text-sm text-slate-500">
-                        Only villages having assigned plots are displayed.
-                    </p>
-                </div>
-
-                <a href="{{ route('admin.village.report') }}"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
-
-                    <span class="material-symbols-outlined text-[19px]">
-                        arrow_back
-                    </span>
-
-                    Village Report
-                </a>
-
-            </div>
-
-
-            {{-- Filter Card --}}
-            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-
-                {{-- Header --}}
-                <div class="border-b border-slate-200 bg-slate-50 px-5 py-4">
-
-                    <div class="flex items-center gap-3">
-
-                        <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
-                            <span class="material-symbols-outlined text-[22px]">
-                                filter_alt
-                            </span>
+                {{-- Top Bar: Title + Export Actions --}}
+                <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-100 px-4 py-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                            <span class="material-symbols-outlined text-[20px]">holiday_village</span>
                         </div>
-
-                        <div>
-                            <h2 class="text-base font-bold text-slate-800">
-                                Report Filters
-                            </h2>
-
-                            <p class="mt-0.5 text-xs text-slate-500">
-                                Filter villages by phase, district and village.
+                        <div class="min-w-0">
+                            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-800 leading-tight">
+                                Village Wise Report
+                            </h1>
+                            <p class="mt-0.5 text-[11px] text-slate-500 leading-tight">
+                                Only villages having assigned plots are displayed.
                             </p>
                         </div>
-
                     </div>
 
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a href="{{ route('admin.village.report.csv', request()->query()) }}"
+                            class="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 text-xs font-semibold text-teal-700 transition hover:bg-teal-600 hover:text-white whitespace-nowrap">
+                            <span class="material-symbols-outlined text-[16px]">table_view</span>
+                            Excel
+                        </a>
+
+                        <a href="{{ route('admin.village.report.print', request()->query()) }}" target="_blank" rel="noopener"
+                            class="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-800 hover:text-white whitespace-nowrap">
+                            <span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+                            PDF
+                        </a>
+                    </div>
                 </div>
 
+                {{-- Responsive Single-Row Filters (Stacks cleanly on tablet/mobile) --}}
                 <form id="villageReportFilterForm" method="GET" action="{{ route('admin.village.report') }}"
-                    class="p-4">
+                    class="bg-slate-50/60 px-4 py-3">
 
-                    <div class="flex items-end gap-3 overflow-x-auto pb-1">
+                    <div class="grid grid-cols-1 items-end gap-2.5 sm:grid-cols-2 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
 
                         {{-- Phase --}}
-                        <div class="min-w-[180px]">
+                        <div class="min-w-0">
                             <label for="phase"
-                                class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-600">
+                                class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
                                 Phase
                             </label>
-
                             <select id="phase" name="phase"
-                                class="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-
+                                class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 pr-8 py-0 text-xs font-medium text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                 <option value="">All Phases</option>
                                 <option value="1" {{ request('phase') == '1' ? 'selected' : '' }}>Phase 1</option>
                                 <option value="2" {{ request('phase') == '2' ? 'selected' : '' }}>Phase 2</option>
                                 <option value="3" {{ request('phase') == '3' ? 'selected' : '' }}>Phase 3</option>
-
                             </select>
                         </div>
 
                         {{-- District --}}
-                        <div class="min-w-[230px]">
+                        <div class="min-w-0">
                             <label for="district_id"
-                                class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-600">
+                                class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
                                 District
                             </label>
-
                             <select id="district_id" name="district_id"
-                                class="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-
+                                class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 pr-8 py-0 text-xs font-medium text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                 <option value="">All Districts</option>
-
                                 @foreach ($districts as $district)
                                     <option value="{{ $district->DistrictId }}"
                                         {{ request('district_id') == $district->DistrictId ? 'selected' : '' }}>
                                         {{ $district->DistrictName }}
                                     </option>
                                 @endforeach
-
                             </select>
                         </div>
 
                         {{-- Village --}}
-                        <div class="min-w-[230px]">
+                        <div class="min-w-0">
                             <label for="village_id"
-                                class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-600">
+                                class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
                                 Village
                             </label>
-
                             <select id="village_id" name="village_id"
-                                class="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-
+                                class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 pr-8 py-0 text-xs font-medium text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                 <option value="">All Villages</option>
-
                                 @foreach ($villages as $village)
                                     <option value="{{ $village->VillageId }}"
                                         {{ request('village_id') == $village->VillageId ? 'selected' : '' }}>
                                         {{ $village->VillageName }}
                                     </option>
                                 @endforeach
-
                             </select>
                         </div>
 
-                        {{-- Apply --}}
-                        <button type="submit"
-                            class="inline-flex h-11 min-w-[125px] items-center justify-center gap-2 rounded-xl
-                   bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm
-                   transition duration-200 hover:bg-blue-700">
+                        {{-- Apply + Reset --}}
+                        <div class="flex items-center gap-2 sm:col-span-2 lg:col-span-1">
+                            <button type="submit"
+                                class="inline-flex h-9 flex-1 lg:flex-none items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 whitespace-nowrap">
+                                <span class="material-symbols-outlined text-[16px]">search</span>
+                                Apply
+                            </button>
 
-                            <span class="material-symbols-outlined text-[18px]">
-                                search
-                            </span>
-
-                            Apply
-                        </button>
-
-                        {{-- Reset --}}
-                        <a href="{{ route('admin.village.report') }}"
-                            class="inline-flex h-11 w-11 items-center justify-center rounded-xl
-                   border border-slate-300 bg-white text-slate-700 shadow-sm
-                   transition hover:border-red-300 hover:bg-red-50 hover:text-red-600">
-
-                            <span class="material-symbols-outlined">
-                                restart_alt
-                            </span>
-
-                        </a>
-
-                        {{-- Excel --}}
-                        <a href="{{ route('admin.village.report.csv', request()->query()) }}"
-                            class="inline-flex h-11 items-center justify-center gap-2 rounded-xl
-               border border-teal-200 bg-teal-50 px-5
-               text-sm font-semibold text-teal-700
-               transition hover:bg-teal-600 hover:text-white">
-
-                            <span class="material-symbols-outlined text-[18px]">
-                                table_view
-                            </span>
-
-                            Excel
-                        </a>
-
-                        {{-- PDF --}}
-                        <a href="{{ route('admin.village.report.print', request()->query()) }}" target="_blank"
-                            rel="noopener"
-                            class="inline-flex h-11 items-center justify-center gap-2 rounded-xl
-               border border-slate-300 bg-slate-50 px-5
-               text-sm font-semibold text-slate-700
-               transition hover:bg-slate-700 hover:text-white">
-
-                            <span class="material-symbols-outlined text-[18px]">
-                                picture_as_pdf
-                            </span>
-
-                            PDF
-                        </a>
-
+                            <a href="{{ route('admin.village.report') }}" title="Reset Filters"
+                                class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 shadow-sm transition hover:border-red-300 hover:bg-red-50 hover:text-red-600">
+                                <span class="material-symbols-outlined text-[17px]">restart_alt</span>
+                            </a>
+                        </div>
                     </div>
 
                     {{-- Active Filters --}}
                     @if (request('phase') || request('district_id') || request('village_id'))
-                        <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
-
-                            <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                                Active Filters
+                        <div class="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-slate-200/70 pt-2.5">
+                            <span class="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                                Active:
                             </span>
 
                             @if (request('phase'))
-                                <span
-                                    class="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">
-                                    <span class="material-symbols-outlined text-[15px]">layers</span>
+                                <span class="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
+                                    <span class="material-symbols-outlined text-[13px]">layers</span>
                                     Phase {{ request('phase') }}
                                 </span>
                             @endif
@@ -205,11 +131,9 @@
                                 @php
                                     $selectedDistrict = $districts->firstWhere('DistrictId', request('district_id'));
                                 @endphp
-
                                 @if ($selectedDistrict)
-                                    <span
-                                        class="inline-flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700">
-                                        <span class="material-symbols-outlined text-[15px]">location_on</span>
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
+                                        <span class="material-symbols-outlined text-[13px]">location_on</span>
                                         {{ $selectedDistrict->DistrictName }}
                                     </span>
                                 @endif
@@ -219,22 +143,17 @@
                                 @php
                                     $selectedVillage = $villages->firstWhere('VillageId', request('village_id'));
                                 @endphp
-
                                 @if ($selectedVillage)
-                                    <span
-                                        class="inline-flex items-center gap-1 rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-700">
-                                        <span class="material-symbols-outlined text-[15px]">holiday_village</span>
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2.5 py-0.5 text-[11px] font-semibold text-violet-700">
+                                        <span class="material-symbols-outlined text-[13px]">holiday_village</span>
                                         {{ $selectedVillage->VillageName }}
                                     </span>
                                 @endif
                             @endif
-
                         </div>
                     @endif
-
                 </form>
-
-            </div>
+            </section>
 
 
             {{-- Summary Cards --}}

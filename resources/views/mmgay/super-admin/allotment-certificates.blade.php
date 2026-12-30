@@ -106,237 +106,114 @@
     min-h-screen
     w-[calc(100%-260px)]
     overflow-x-hidden
-    px-5
-    pb-8
-    pt-20
+    px-3.5
+    pb-6
+    pt-[76px]
+    sm:px-5
 ">
+        <div class="mx-auto max-w-5xl space-y-3">
 
-        {{-- PAGE HEADER --}}
-        <section class="ai-panel mb-5">
-
-            <div class="flex items-center gap-3 px-5 py-5">
-
-                <div
-                    class="
-                flex h-11 w-11 items-center justify-center
-                rounded-xl bg-indigo-50 text-indigo-600
-            ">
-                    <span class="material-symbols-outlined text-[25px]">
-                        workspace_premium
-                    </span>
-                </div>
-
-                <div>
-                    <h2 class="text-[17px] font-extrabold text-slate-900">
-                        District Wise Allotment Certificates
-                    </h2>
-
-                    <p class="mt-1 text-[11px] font-medium text-slate-500">
-                        Download all beneficiary allotment certificates
-                        district-wise in one PDF
-                    </p>
-                </div>
-
-            </div>
-
-        </section>
-
-
-        {{-- DISTRICT FILTER --}}
-        <section class="ai-panel mb-5">
-
-            <div class="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
-
-                <div
-                    class="
-                flex h-10 w-10 items-center justify-center
-                rounded-xl bg-blue-50 text-blue-600
-            ">
-                    <span class="material-symbols-outlined text-[22px]">
-                        location_city
-                    </span>
-                </div>
-
-                <div>
-                    <h2 class="text-[16px] font-extrabold text-slate-900">
-                        Select District
-                    </h2>
-
-                    <p class="mt-0.5 text-[11px] text-slate-500">
-                        Choose a district to generate combined certificates PDF
-                    </p>
-                </div>
-
-            </div>
-
-
-            <div class="p-5">
-
-                @if (session('error'))
-                    <div
-                        class="mb-4 rounded-xl border border-red-200
-                            bg-red-50 px-4 py-3 text-sm font-semibold
-                            text-red-600">
-                        {{ session('error') }}
+            {{-- Compact Combined Header + District Picker Card --}}
+            <section class="ai-panel overflow-hidden">
+                <div class="flex items-center gap-2.5 border-b border-slate-100 px-4 py-3">
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                        <span class="material-symbols-outlined text-[20px]">workspace_premium</span>
                     </div>
-                @endif
-
-                @if ($errors->any())
-                    <div
-                        class="mb-4 rounded-xl border border-red-200
-                            bg-red-50 px-4 py-3 text-sm text-red-600">
-                        @foreach ($errors->all() as $error)
-                            <p>{{ $error }}</p>
-                        @endforeach
+                    <div class="min-w-0">
+                        <h2 class="text-base font-extrabold text-slate-900 leading-tight">
+                            District Wise Allotment Certificates
+                        </h2>
+                        <p class="mt-0.5 text-[11px] font-medium text-slate-500 leading-tight">
+                            Choose a district to download all beneficiary allotment certificates in one combined PDF
+                        </p>
                     </div>
-                @endif
+                </div>
 
-                <form method="GET" action="{{ route('superadmin.allotment.certificates.download') }}">
-
-                    <div class="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end">
-
-                        <div class="md:col-span-8">
-
-                            <label for="district" class="ai-label">
-                                District Name
-                            </label>
-
-                            <select name="district" id="district" class="ai-filter-select" required>
-                                <option value="">
-                                    -- Select District --
-                                </option>
-
-                                @foreach ($districts as $district)
-                                    <option value="{{ $district }}">
-                                        {{ $district }}
-                                    </option>
-                                @endforeach
-
-                            </select>
-
+                <div class="bg-slate-50/50 p-4">
+                    @if (session('error'))
+                        <div class="mb-3 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-600">
+                            {{ session('error') }}
                         </div>
+                    @endif
 
+                    @if ($errors->any())
+                        <div class="mb-3 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-600">
+                            @foreach ($errors->all() as $error)
+                                <p>{{ $error }}</p>
+                            @endforeach
+                        </div>
+                    @endif
 
-                        <div class="md:col-span-4">
+                    <form method="GET" action="{{ route('superadmin.allotment.certificates.download') }}">
+                        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+                            <div class="min-w-0">
+                                <label for="district" class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                                    District Name
+                                </label>
+                                <select name="district" id="district" required
+                                    class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 pr-8 py-0 text-xs font-semibold text-slate-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                                    <option value="">-- Select District --</option>
+                                    @foreach ($districts as $district)
+                                        <option value="{{ $district }}">
+                                            {{ $district }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
 
-                            <button type="submit" class="ai-apply">
-
-                                <span class="material-symbols-outlined text-[19px]">
-                                    picture_as_pdf
-                                </span>
-
+                            <button type="submit"
+                                class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-5 text-xs font-bold text-white shadow-sm transition hover:from-blue-700 hover:to-indigo-700 whitespace-nowrap">
+                                <span class="material-symbols-outlined text-[17px]">picture_as_pdf</span>
                                 Download Combined PDF
-
                             </button>
-
                         </div>
+                    </form>
+                </div>
+            </section>
 
+            {{-- Compact Information Cards --}}
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                <div class="master-card p-3.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                            <span class="material-symbols-outlined text-[20px]">groups</span>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Certificate Format</p>
+                            <h3 class="text-sm font-extrabold text-slate-900 leading-tight">2 Pages</h3>
+                        </div>
                     </div>
-
-                </form>
-
-            </div>
-
-        </section>
-
-
-        {{-- INFORMATION CARDS --}}
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-
-            <div class="master-card p-5">
-
-                <div class="flex items-center gap-3">
-
-                    <div class="ai-icon bg-blue-50 text-blue-600">
-                        <span class="material-symbols-outlined text-[24px]">
-                            groups
-                        </span>
-                    </div>
-
-                    <div>
-                        <p
-                            class="text-[10px] font-extrabold uppercase
-                              tracking-wider text-slate-500">
-                            Certificate Format
-                        </p>
-
-                        <h3 class="mt-1 text-[19px] font-black text-slate-900">
-                            2 Pages
-                        </h3>
-                    </div>
-
+                    <p class="mt-2 text-[11px] text-slate-500 leading-tight">Allotment Letter and Terms &amp; Conditions</p>
                 </div>
 
-                <p class="mt-3 text-[11px] text-slate-500">
-                    Allotment Letter and Terms & Conditions
-                </p>
-
-            </div>
-
-
-            <div class="master-card p-5">
-
-                <div class="flex items-center gap-3">
-
-                    <div class="ai-icon bg-green-50 text-green-600">
-                        <span class="material-symbols-outlined text-[24px]">
-                            picture_as_pdf
-                        </span>
+                <div class="master-card p-3.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-green-50 text-green-600">
+                            <span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Download Format</p>
+                            <h3 class="text-sm font-extrabold text-slate-900 leading-tight">Single PDF</h3>
+                        </div>
                     </div>
-
-                    <div>
-                        <p
-                            class="text-[10px] font-extrabold uppercase
-                              tracking-wider text-slate-500">
-                            Download Format
-                        </p>
-
-                        <h3 class="mt-1 text-[19px] font-black text-slate-900">
-                            Single PDF
-                        </h3>
-                    </div>
-
+                    <p class="mt-2 text-[11px] text-slate-500 leading-tight">All selected district beneficiaries in one file</p>
                 </div>
 
-                <p class="mt-3 text-[11px] text-slate-500">
-                    All selected district beneficiaries in one file
-                </p>
-
-            </div>
-
-
-            <div class="master-card p-5">
-
-                <div class="flex items-center gap-3">
-
-                    <div class="ai-icon bg-violet-50 text-violet-600">
-                        <span class="material-symbols-outlined text-[24px]">
-                            database
-                        </span>
+                <div class="master-card p-3.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
+                            <span class="material-symbols-outlined text-[20px]">database</span>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Data Source</p>
+                            <h3 class="text-sm font-extrabold text-slate-900 leading-tight">Department List</h3>
+                        </div>
                     </div>
-
-                    <div>
-                        <p
-                            class="text-[10px] font-extrabold uppercase
-                              tracking-wider text-slate-500">
-                            Data Source
-                        </p>
-
-                        <h3 class="mt-1 text-[19px] font-black text-slate-900">
-                            Department List
-                        </h3>
-                    </div>
-
+                    <p class="mt-2 text-[11px] text-slate-500 leading-tight">English and Hindi department records</p>
                 </div>
-
-                <p class="mt-3 text-[11px] text-slate-500">
-                    English and Hindi department records
-                </p>
-
             </div>
 
         </div>
-
     </main>
 
     <div id="pdfLoader"

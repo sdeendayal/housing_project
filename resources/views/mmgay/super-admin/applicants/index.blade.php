@@ -329,185 +329,147 @@
     </style>
 
 
-    <main class="applicants-page ml-[260px] min-h-screen w-[calc(100%-260px)] bg-slate-100 p-6 pt-20">
+    <main class="applicants-page ml-[260px] min-h-screen w-[calc(100%-260px)] bg-slate-100 px-3.5 pb-5 pt-[76px] sm:px-5">
         @if (session('error'))
             <div
-                class="mb-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                <span class="material-symbols-outlined text-[20px]">
+                class="mb-3 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
+                <span class="material-symbols-outlined text-[18px]">
                     error
                 </span>
-
                 <span>
                     {{ session('error') }}
                 </span>
             </div>
         @endif
-        {{-- Filter Card --}}
-        <div class="app-filter-card mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
-            {{-- Header --}}
-            <div
-                class="app-filter-head flex flex-col gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h2 class="text-lg font-semibold text-slate-800">
-                        Applicants Filters
-                    </h2>
+        {{-- Compact Combined Header + Responsive Filter Card --}}
+        <div class="app-filter-card mb-3.5 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
 
-                    <p class="mt-1 text-sm text-slate-500">
-                        Search and filter allotted applicants.
-                    </p>
+            {{-- Header with single count pill + Excel/PDF exports --}}
+            <div class="app-filter-head flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-100 px-4 py-2.5">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                        <span class="material-symbols-outlined text-[18px]">groups</span>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="text-base font-bold text-slate-800 leading-tight">
+                                Applicants
+                            </h2>
+                            <span class="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 whitespace-nowrap tabular-nums">
+                                <span class="inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                {{ number_format($applicants->total()) }} Found
+                            </span>
+                        </div>
+                        <p class="mt-0.5 text-[11px] text-slate-500 leading-tight">
+                            Search and filter allotted applicants.
+                        </p>
+                    </div>
                 </div>
 
-                <div class="flex items-center gap-2 text-sm text-slate-500">
-                    <span class="inline-flex h-2.5 w-2.5 rounded-full bg-green-500"></span>
+                <div class="flex shrink-0 items-center gap-1.5">
+                    <a href="{{ route('superadmin.applicants.csv', request()->except('page')) }}"
+                        class="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[16px]">table_view</span>
+                        Excel
+                    </a>
 
-                    {{ number_format($applicants->total()) }} Applicants Found
+                    <a href="{{ route('superadmin.applicants.print', request()->except('page')) }}" target="_blank"
+                        rel="noopener"
+                        class="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-800 hover:text-white whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+                        PDF
+                    </a>
                 </div>
             </div>
 
-            {{-- Filters Form --}}
-            <form method="GET" action="{{ route('superadmin.applicants.index') }}" class="p-5">
-                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-12">
+            {{-- Responsive Single-Row Filters Form (Zero Overflow) --}}
+            <form method="GET" action="{{ route('superadmin.applicants.index') }}" class="bg-slate-50/60 px-4 py-3">
+                <div class="grid grid-cols-1 items-end gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(150px,1.35fr)_minmax(100px,0.75fr)_minmax(125px,1fr)_minmax(115px,0.9fr)_auto]">
 
                     {{-- Search --}}
-                    <div class="lg:col-span-3">
-                        <label for="search" class="mb-2 block text-sm font-semibold text-slate-700">
+                    <div class="min-w-0">
+                        <label for="search" class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
                             Search
                         </label>
-
                         <div class="relative">
-                            <span
-                                class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-slate-400">
+                            <span class="material-symbols-outlined pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[17px] text-slate-400">
                                 search
                             </span>
-
                             <input type="text" id="search" name="search" value="{{ request('search') }}"
-                                placeholder="Name, mobile, application or plot..."
-                                class="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100">
+                                placeholder="Name, mobile, app or plot..."
+                                class="h-9 w-full rounded-lg border border-slate-300 bg-white py-0 pl-8 pr-2.5 text-xs text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                         </div>
                     </div>
 
                     {{-- Phase --}}
-                    <div class="lg:col-span-2">
-                        <label for="phase" class="mb-2 block text-sm font-semibold text-slate-700">
+                    <div class="min-w-0">
+                        <label for="phase" class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
                             Phase
                         </label>
-
-                        <div class="filter-with-icon">
-                            <span class="filter-left-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24">
-                                    <path d="M4 6h16M7 12h10M10 18h4" />
-                                </svg>
-                            </span>
-                            <select id="phase" name="phase"
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100">
-                                <option value="">All Phases</option>
-
-                                <option value="1" {{ request('phase') == '1' ? 'selected' : '' }}>
-                                    Phase 1
-                                </option>
-
-                                <option value="2" {{ request('phase') == '2' ? 'selected' : '' }}>
-                                    Phase 2
-                                </option>
-
-                                <option value="3" {{ request('phase') == '3' ? 'selected' : '' }}>
-                                    Phase 3
-                                </option>
-                            </select>
-                        </div>
+                        <select id="phase" name="phase"
+                            class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 pr-8 py-0 text-xs font-medium text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                            <option value="">All Phases</option>
+                            <option value="1" {{ request('phase') == '1' ? 'selected' : '' }}>Phase 1</option>
+                            <option value="2" {{ request('phase') == '2' ? 'selected' : '' }}>Phase 2</option>
+                            <option value="3" {{ request('phase') == '3' ? 'selected' : '' }}>Phase 3</option>
+                        </select>
                     </div>
 
                     {{-- Village --}}
-                    <div class="lg:col-span-3">
-                        <label for="village_id" class="mb-2 block text-sm font-semibold text-slate-700">
+                    <div class="min-w-0">
+                        <label for="village_id" class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
                             Village
                         </label>
-
-                        <div class="filter-with-icon">
-                            <span class="filter-left-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24">
-                                    <path d="M3 10.5 12 4l9 6.5" />
-                                    <path d="M5.5 9.5V21h13V9.5" />
-                                    <path d="M9.5 21v-6h5v6" />
-                                </svg>
-                            </span>
-                            <select id="village_id" name="village_id"
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100">
-                                <option value="">All Villages</option>
-
-                                @foreach ($villages as $village)
-                                    <option value="{{ $village->VillageId }}"
-                                        {{ request('village_id') == $village->VillageId ? 'selected' : '' }}>
-                                        {{ $village->VillageName }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
+                        <select id="village_id" name="village_id"
+                            class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 pr-8 py-0 text-xs font-medium text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                            <option value="">All Villages</option>
+                            @foreach ($villages as $village)
+                                <option value="{{ $village->VillageId }}"
+                                    {{ request('village_id') == $village->VillageId ? 'selected' : '' }}>
+                                    {{ $village->VillageName }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
 
                     {{-- Status --}}
-                    <div class="lg:col-span-2">
-                        <label for="status" class="mb-2 block text-sm font-semibold text-slate-700">
+                    <div class="min-w-0">
+                        <label for="status" class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
                             Status
                         </label>
-
-                        <div class="filter-with-icon">
-                            <span class="filter-left-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24">
-                                    <path d="M4 5h16" />
-                                    <path d="M7 10h10" />
-                                    <path d="M10 15h4" />
-                                    <path d="M12 19h.01" />
-                                </svg>
-                            </span>
-                            <select id="status" name="status"
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100">
-                                <option value="">All Statuses</option>
-
-                                <option value="approved_paid"
-                                    {{ request('status') === 'approved_paid' ? 'selected' : '' }}>
-                                    Approved & Paid
-                                </option>
-
-                                <option value="approved_unpaid"
-                                    {{ request('status') === 'approved_unpaid' ? 'selected' : '' }}>
-                                    Approved & Unpaid
-                                </option>
-
-                                <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>
-                                    Yet to be Approved
-                                </option>
-
-                                <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>
-                                    Rejected
-                                </option>
-
-                                <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>
-                                    Cancelled
-                                </option>
-                            </select>
-                        </div>
+                        <select id="status" name="status"
+                            class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 pr-8 py-0 text-xs font-medium text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                            <option value="">All Statuses</option>
+                            <option value="approved_paid" {{ request('status') === 'approved_paid' ? 'selected' : '' }}>
+                                Approved &amp; Paid
+                            </option>
+                            <option value="approved_unpaid" {{ request('status') === 'approved_unpaid' ? 'selected' : '' }}>
+                                Approved &amp; Unpaid
+                            </option>
+                            <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>
+                                Yet to be Approved
+                            </option>
+                            <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>
+                                Rejected
+                            </option>
+                            <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>
+                                Cancelled
+                            </option>
+                        </select>
                     </div>
 
                     {{-- Buttons --}}
-                    <div class="flex items-end gap-3 lg:col-span-2">
+                    <div class="flex items-center gap-1.5 sm:col-span-2 lg:col-span-1">
                         <button type="submit"
-                            class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200">
-                            <span class="material-symbols-outlined text-[19px]">
-                                filter_alt
-                            </span>
-
+                            class="inline-flex h-9 flex-1 lg:flex-none items-center justify-center gap-1 rounded-lg bg-blue-600 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-200 whitespace-nowrap">
+                            <span class="material-symbols-outlined text-[16px]">filter_alt</span>
                             Apply
                         </button>
 
-                        <a href="{{ route('superadmin.applicants.index') }}"
-                            class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-4 focus:ring-slate-200">
-                            <span class="material-symbols-outlined text-[19px]">
-                                restart_alt
-                            </span>
-
-
+                        <a href="{{ route('superadmin.applicants.index') }}" title="Reset Filters"
+                            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 shadow-sm transition hover:border-red-300 hover:bg-red-50 hover:text-red-600">
+                            <span class="material-symbols-outlined text-[17px]">restart_alt</span>
                         </a>
                     </div>
                 </div>
@@ -526,108 +488,51 @@
                         ];
                     @endphp
 
-                    <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
-                        <span class="text-sm font-medium text-slate-500">
-                            Active Filters:
+                    <div class="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-slate-200/70 pt-2.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                            Active:
                         </span>
 
                         @if (request('search'))
-                            <span
-                                class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                            <span class="inline-flex items-center rounded-full bg-slate-200/70 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
                                 Search: {{ request('search') }}
                             </span>
                         @endif
 
                         @if (request('phase'))
-                            <span
-                                class="inline-flex items-center rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700">
+                            <span class="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
                                 Phase {{ request('phase') }}
                             </span>
                         @endif
 
                         @if (request('village_id'))
-                            <span
-                                class="inline-flex items-center rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-700">
+                            <span class="inline-flex items-center rounded-full bg-violet-100 px-2.5 py-0.5 text-[11px] font-semibold text-violet-700">
                                 {{ $selectedVillage->VillageName ?? 'Village' }}
                             </span>
                         @endif
 
                         @if (request('status'))
-                            <span
-                                class="inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">
+                            <span class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">
                                 {{ $activeStatusLabels[request('status')] ?? request('status') }}
                             </span>
                         @endif
                     </div>
                 @endif
             </form>
-
-            {{-- Export Footer --}}
-            {{-- Export Footer --}}
-            <div
-                class="flex flex-col gap-3 border-t border-slate-200 bg-slate-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-
-                <div class="flex flex-wrap items-center gap-2">
-
-                    {{-- CSV --}}
-                    <a href="{{ route('superadmin.applicants.csv', request()->except('page')) }}"
-                        class="inline-flex h-10 items-center justify-center gap-2 rounded-xl
-           bg-emerald-600 px-4 text-sm font-semibold text-white
-           shadow-sm transition hover:bg-emerald-700">
-
-                        <span class="material-symbols-outlined">
-                            table_view
-                        </span>
-
-                        Excel
-                    </a>
-
-                    {{-- Print --}}
-                    <a href="{{ route('superadmin.applicants.print', request()->except('page')) }}" target="_blank"
-                        rel="noopener"
-                        class="inline-flex h-10 items-center justify-center gap-2 rounded-xl
-                   border border-slate-300 bg-white px-4
-                   text-sm font-semibold text-slate-700 shadow-sm
-                   transition hover:-translate-y-0.5
-                   hover:bg-slate-700 hover:text-white hover:shadow-md">
-
-                        <span class="material-symbols-outlined">
-                            picture_as_pdf
-                        </span>
-
-                        PDF
-                    </a>
-
-                </div>
-
-                <div
-                    class="inline-flex w-fit items-center rounded-xl bg-indigo-100 px-4 py-2.5 text-sm font-semibold text-indigo-700">
-                    Total: {{ number_format($applicants->total()) }}
-                </div>
-            </div>
-
         </div>
 
         {{-- Applicants Table --}}
-        <div class="app-table-card overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="app-table-card overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
 
-            <div
-                class="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-2">
                 <div>
-                    <h3 class="text-lg font-semibold text-slate-800">
+                    <h3 class="text-xs font-bold text-slate-800 leading-tight">
                         Allotted Applicants
                     </h3>
-
-                    <p class="mt-1 text-sm text-slate-500">
+                    <p class="mt-0.5 text-[10.5px] text-slate-500 leading-tight">
                         Applicants who have been assigned a plot.
                     </p>
                 </div>
-
-                <div class="rounded-xl bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700">
-                    Total: {{ number_format($applicants->total()) }}
-                </div>
-
             </div>
 
             <div class="app-table-wrap">
