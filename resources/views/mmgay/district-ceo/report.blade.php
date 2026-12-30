@@ -175,56 +175,68 @@
                         text-transform: uppercase;
                         letter-spacing: 0.02em;
                     }
-                    .ceo-village-tbl .siteDevelopmentBtn { width: 26px !important; height: 26px !important; border-radius: 7px !important; }
-                    .ceo-village-tbl .siteDevelopmentBtn .material-symbols-outlined { font-size: 15px !important; }
-                    .ceo-village-tbl .villageMapBtn { height: 26px !important; padding: 0 7px !important; font-size: 10px !important; border-radius: 7px !important; }
-                    .ceo-village-tbl .villageMapBtn .material-symbols-outlined { font-size: 14px !important; }
+                    .ceo-village-tbl .siteDevelopmentBtn { width: 22px !important; height: 22px !important; border-radius: 6px !important; }
+                    .ceo-village-tbl .siteDevelopmentBtn .material-symbols-outlined { font-size: 13px !important; }
+                    .ceo-village-tbl .villageMapBtn { height: 22px !important; padding: 0 5px !important; font-size: 9.5px !important; border-radius: 6px !important; }
+                    .ceo-village-tbl .villageMapBtn .material-symbols-outlined { font-size: 12px !important; }
                 </style>
                 <table class="ceo-village-tbl w-full text-[11px]">
+                    <colgroup>
+                        <col style="width: 4%;">
+                        <col style="width: 10.8%;">
+                        <col style="width: 10.65%;">
+                        <col style="width: 10.65%;">
+                        <col style="width: 10.65%;">
+                        <col style="width: 10.65%;">
+                        <col style="width: 10.65%;">
+                        <col style="width: 10.65%;">
+                        <col style="width: 10.65%;">
+                        <col style="width: 10.65%;">
+                    </colgroup>
                     <thead>
                         <tr class="bg-gradient-to-r from-slate-900 to-slate-800 text-white">
-                            <th class="w-[3.5%] text-center">#</th>
-                            <th class="w-[22%] text-left">Village</th>
-                            <th class="w-[9.5%] text-center leading-tight">
+                            <th class="text-center">#</th>
+                            <th class="text-center">Village</th>
+                            <th class="text-center leading-tight">
                                 <div class="flex flex-col items-center gap-0.5">
                                     <span class="text-slate-300">Plots</span>
                                     <span class="text-blue-300">Applicants</span>
                                 </div>
                             </th>
-                            <th class="w-[9.5%] text-center leading-tight">
+                            <th class="text-center leading-tight">
                                 <div class="flex flex-col items-center gap-0.5">
                                     <span class="text-cyan-300">Allotted</span>
                                     <span class="text-emerald-300">Paid</span>
                                 </div>
                             </th>
-                            <th class="w-[9.5%] text-center leading-tight">
+                            <th class="text-center leading-tight">
                                 <div class="flex flex-col items-center gap-0.5">
                                     <span class="text-sky-300">Unpaid</span>
                                     <span class="text-amber-300">Pending</span>
                                 </div>
                             </th>
-                            <th class="w-[9.5%] text-center leading-tight">
+                            <th class="text-center leading-tight">
                                 <div class="flex flex-col items-center gap-0.5">
                                     <span class="text-rose-300">Rejected</span>
                                     <span class="text-slate-300">Cancelled</span>
                                 </div>
                             </th>
-                            <th class="w-[9.5%] text-center leading-tight">
+                            <th class="text-center leading-tight">
                                 <div class="flex flex-col items-center gap-0.5">
                                     <span class="text-green-300">Reg. Done</span>
                                     <span class="text-orange-300">Reg. Pend.</span>
                                 </div>
                             </th>
-                            <th class="w-[9%] text-center text-violet-300 leading-tight">
+                            <th class="text-center text-violet-300 leading-tight">
                                 Possession<br>Eligible
                             </th>
-                            <th class="w-[9%] text-center leading-tight">
+                            <th class="text-center leading-tight">
                                 <div class="flex flex-col items-center gap-0.5">
                                     <span class="text-indigo-300">SC</span>
                                     <span class="text-purple-300">Ghumantu</span>
                                 </div>
                             </th>
-                            <th class="w-[9%] text-center leading-tight">
+                            <th class="text-center leading-tight">
                                 <div class="flex flex-col items-center gap-0.5">
                                     <span class="text-pink-300">Widow</span>
                                     <span class="text-yellow-300">Others</span>
@@ -388,35 +400,34 @@
 
                                 {{-- Village + Phase Badge + Site Development + Map --}}
                                 <td>
-                                    <div class="flex items-center gap-1.5">
-                                        {{-- Site Development --}}
-                                        <button type="button" title="Site Development"
-                                            class="siteDevelopmentBtn inline-flex shrink-0 items-center justify-center bg-cyan-100 text-cyan-700 transition hover:bg-cyan-600 hover:text-white"
-                                            data-village-id="{{ $row->VillageId }}"
-                                            data-village-name="{{ $row->VillageName }}" data-phase="{{ $row->Phase }}">
-                                            <span class="material-symbols-outlined">construction</span>
-                                        </button>
-
-                                        {{-- Map --}}
-                                        @if ($mapPdfUrl)
-                                            <button type="button" title="View Village Map"
-                                                class="villageMapBtn inline-flex shrink-0 items-center justify-center gap-0.5 border border-indigo-200 bg-indigo-50 font-semibold text-indigo-700 transition hover:border-indigo-600 hover:bg-indigo-600 hover:text-white"
-                                                data-pdf-url="{{ $mapPdfUrl }}" data-pdf-name="{{ $row->PdfFile }}"
-                                                data-village-name="{{ $row->VillageName }}"
-                                                data-phase="{{ $row->Phase }}">
-                                                <span class="material-symbols-outlined">map</span>
-                                                Map
-                                            </button>
-                                        @endif
-
-                                        <div class="min-w-0">
-                                            <a href="{{ $allApplicantsUrl }}"
-                                                class="block truncate rounded px-1 py-0.5 font-bold text-slate-800 transition hover:bg-slate-800 hover:text-white">
-                                                {{ $row->VillageName ?? '-' }}
-                                            </a>
-                                            <span class="ml-1 inline-flex rounded bg-violet-50 px-1.5 py-0.5 text-[9px] font-bold text-violet-700 leading-none">
-                                                Phase {{ $row->Phase ?? '-' }}
+                                    <div class="flex flex-col gap-1 min-w-0">
+                                        <a href="{{ $allApplicantsUrl }}" title="{{ $row->VillageName ?? '-' }}"
+                                            class="block break-words rounded px-1 py-0.5 text-[10.5px] font-bold leading-tight text-slate-800 transition hover:bg-slate-800 hover:text-white">
+                                            {{ $row->VillageName ?? '-' }}
+                                        </a>
+                                        <div class="flex flex-wrap items-center gap-1 px-0.5">
+                                            <span class="inline-flex rounded bg-violet-50 px-1.5 py-0.5 text-[8.5px] font-bold text-violet-700 leading-none">
+                                                P{{ $row->Phase ?? '-' }}
                                             </span>
+                                            {{-- Site Development --}}
+                                            <button type="button" title="Site Development"
+                                                class="siteDevelopmentBtn inline-flex shrink-0 items-center justify-center bg-cyan-100 text-cyan-700 transition hover:bg-cyan-600 hover:text-white"
+                                                data-village-id="{{ $row->VillageId }}"
+                                                data-village-name="{{ $row->VillageName }}" data-phase="{{ $row->Phase }}">
+                                                <span class="material-symbols-outlined">construction</span>
+                                            </button>
+
+                                            {{-- Map --}}
+                                            @if ($mapPdfUrl)
+                                                <button type="button" title="View Village Map"
+                                                    class="villageMapBtn inline-flex shrink-0 items-center justify-center gap-0.5 border border-indigo-200 bg-indigo-50 font-semibold text-indigo-700 transition hover:border-indigo-600 hover:bg-indigo-600 hover:text-white"
+                                                    data-pdf-url="{{ $mapPdfUrl }}" data-pdf-name="{{ $row->PdfFile }}"
+                                                    data-village-name="{{ $row->VillageName }}"
+                                                    data-phase="{{ $row->Phase }}">
+                                                    <span class="material-symbols-outlined">map</span>
+                                                    Map
+                                                </button>
+                                            @endif
                                         </div>
                                     </div>
                                 </td>
