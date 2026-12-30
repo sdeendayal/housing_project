@@ -80,7 +80,8 @@
                             </div>
                             <div class="bg-slate-50/80 border border-slate-100 rounded-xl p-3 space-y-1">
                                 <p class="text-xs font-semibold text-slate-800 break-all">
-                                    admin-hfa[at]hry[dot]gov[dot]in
+                                    <!-- admin-hfa[at]hry[dot]gov[dot]in -->
+                                         director-hfa[at]hry[dot]gov[dot]in
                                 </p>
                                 <p class="text-[11px] text-slate-500">
                                     Include your Application No. &amp; registered mobile when writing.
