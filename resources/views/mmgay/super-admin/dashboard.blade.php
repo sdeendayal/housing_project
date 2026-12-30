@@ -688,6 +688,152 @@
             -webkit-font-smoothing: antialiased;
             text-rendering: geometricPrecision;
         }
+
+        /* ============================================================
+           EXECUTIVE COMPACT CARD POLISH (Visual-only override)
+        ============================================================ */
+        .ai-panel {
+            border-radius: 14px !important;
+            border-color: #e2e8f0 !important;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, .04), 0 1px 2px rgba(15, 23, 42, .025) !important;
+        }
+
+        /* Sleek filter controls (fixes duplicate 44px rule above) */
+        .filter-field-icon {
+            left: 6px !important;
+            width: 26px !important;
+            height: 26px !important;
+            border-radius: 7px !important;
+        }
+
+        .filter-field-icon svg {
+            width: 14px !important;
+            height: 14px !important;
+        }
+
+        .ai-filter-select {
+            height: 38px !important;
+            border-radius: 9px !important;
+            font-size: 12px !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            line-height: 1.3 !important;
+        }
+
+        .ai-filter-select-icon {
+            padding-left: 38px !important;
+            padding-right: 30px !important;
+        }
+
+        .ai-apply {
+            height: 38px !important;
+            border-radius: 9px !important;
+            font-size: 12px !important;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, .20) !important;
+        }
+
+        /* Refined Master KPI Cards */
+        .master-card {
+            min-height: 82px !important;
+            padding: 13px 15px !important;
+            border-radius: 14px !important;
+            border: 1px solid #e2e8f0 !important;
+            background: linear-gradient(180deg, #ffffff 0%, #fafcff 100%) !important;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, .04) !important;
+            transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease !important;
+        }
+
+        .master-card::before {
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            height: 3px !important;
+            border-radius: 0 !important;
+        }
+
+        .master-card::after {
+            width: 110px !important;
+            height: 110px !important;
+            right: -38px !important;
+            top: -42px !important;
+            bottom: auto !important;
+            opacity: .45 !important;
+        }
+
+        .master-blue::before { background: linear-gradient(90deg, #2563eb, #60a5fa) !important; }
+        .master-green::before { background: linear-gradient(90deg, #059669, #34d399) !important; }
+        .master-purple::before { background: linear-gradient(90deg, #7c3aed, #a78bfa) !important; }
+        .master-orange::before { background: linear-gradient(90deg, #ea580c, #fb923c) !important; }
+
+        .master-blue:hover { border-color: #bfdbfe !important; box-shadow: 0 10px 24px rgba(37, 99, 235, .12) !important; }
+        .master-green:hover { border-color: #a7f3d0 !important; box-shadow: 0 10px 24px rgba(5, 150, 105, .12) !important; }
+        .master-purple:hover { border-color: #ddd6fe !important; box-shadow: 0 10px 24px rgba(124, 58, 237, .12) !important; }
+        .master-orange:hover { border-color: #fed7aa !important; box-shadow: 0 10px 24px rgba(234, 88, 12, .12) !important; }
+
+        .master-card .ai-icon {
+            width: 40px !important;
+            height: 40px !important;
+            min-width: 40px !important;
+            border-radius: 11px !important;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, .06) !important;
+        }
+
+        .master-card .ai-icon svg {
+            width: 20px !important;
+            height: 20px !important;
+        }
+
+        .master-card h3,
+        .master-card .text-2xl,
+        .master-card .text-3xl,
+        .status-card h3,
+        .status-card .text-2xl {
+            font-variant-numeric: tabular-nums !important;
+            letter-spacing: -0.02em !important;
+        }
+
+        /* Executive Allotment Status Cards */
+        .status-card {
+            min-height: 74px !important;
+            padding: 11px 12px 11px 58px !important;
+            border-radius: 12px !important;
+            border: 1px solid #e2e8f0 !important;
+            border-left-width: 3px !important;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, .035) !important;
+            transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease !important;
+        }
+
+        .status-card:hover {
+            transform: translateY(-2px) !important;
+        }
+
+        .status-card .card-ref-icon {
+            left: 11px !important;
+            width: 36px !important;
+            height: 36px !important;
+            min-width: 36px !important;
+            border-radius: 10px !important;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, .06) !important;
+        }
+
+        .status-card .card-ref-icon svg {
+            width: 18px !important;
+            height: 18px !important;
+        }
+
+        .status-total { border-left-color: #3b82f6 !important; background: linear-gradient(135deg, #ffffff 0%, #f1f6ff 100%) !important; }
+        .status-paid { border-left-color: #10b981 !important; background: linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%) !important; }
+        .status-unpaid { border-left-color: #f59e0b !important; background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%) !important; }
+        .status-pending { border-left-color: #f97316 !important; background: linear-gradient(135deg, #ffffff 0%, #fff7ed 100%) !important; }
+        .status-rejected { border-left-color: #ef4444 !important; background: linear-gradient(135deg, #ffffff 0%, #fef2f2 100%) !important; }
+        .status-cancelled { border-left-color: #64748b !important; background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important; }
+
+        .status-total:hover { box-shadow: 0 8px 18px rgba(59, 130, 246, .12) !important; }
+        .status-paid:hover { box-shadow: 0 8px 18px rgba(16, 185, 129, .12) !important; }
+        .status-unpaid:hover { box-shadow: 0 8px 18px rgba(245, 158, 11, .12) !important; }
+        .status-pending:hover { box-shadow: 0 8px 18px rgba(249, 115, 22, .12) !important; }
+        .status-rejected:hover { box-shadow: 0 8px 18px rgba(239, 68, 68, .12) !important; }
+        .status-cancelled:hover { box-shadow: 0 8px 18px rgba(100, 116, 139, .12) !important; }
     </style>
 
 
@@ -826,17 +972,17 @@
                 class="
                     border-t
                     border-slate-100
-                    px-5
-                    pb-5
-                    pt-4
+                    px-4
+                    pb-3.5
+                    pt-3
                 ">
 
                 <form method="GET" id="dashboardFilter">
 
-                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12 xl:items-end">
+                    <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-[minmax(115px,0.8fr)_minmax(0,1.1fr)_minmax(0,1.05fr)_minmax(0,1.15fr)_auto] lg:items-end">
 
                         {{-- Phase --}}
-                        <div class="xl:col-span-2">
+                        <div class="min-w-0">
                             <label for="phase" class="ai-label">Phase</label>
 
                             <div class="filter-field">
@@ -872,7 +1018,7 @@
 
 
                         {{-- District --}}
-                        <div class="xl:col-span-3">
+                        <div class="min-w-0">
                             <label for="district" class="ai-label">District</label>
 
                             <div class="filter-field">
@@ -900,7 +1046,7 @@
 
 
                         {{-- Block --}}
-                        <div class="xl:col-span-3">
+                        <div class="min-w-0">
                             <label for="block" class="ai-label">Block</label>
 
                             <div class="filter-field">
@@ -928,7 +1074,7 @@
 
 
                         {{-- Village --}}
-                        <div class="xl:col-span-3">
+                        <div class="min-w-0">
                             <label for="village" class="ai-label">Village</label>
 
                             <div class="filter-field">
@@ -956,16 +1102,14 @@
 
 
                         {{-- Apply --}}
-                        <div class="xl:col-span-1">
-                            <button type="submit" class="ai-apply">
-                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                                    stroke-width="2">
-
+                        <div class="sm:col-span-2 lg:col-span-1">
+                            <button type="submit" class="ai-apply px-5 whitespace-nowrap" style="min-width: 108px;">
+                                <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                    stroke-width="2.2">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M3 4h18M6 8h12l-4.5 5v5l-3 2v-7L6 8z" />
                                 </svg>
-
-                                Apply
+                                <span>Apply</span>
                             </button>
                         </div>
 
@@ -985,10 +1129,10 @@
 
         <div
             class="
-                mb-5
+                mb-3.5
                 grid
                 grid-cols-1
-                gap-4
+                gap-3
                 sm:grid-cols-2
                 xl:grid-cols-4
             ">
@@ -1001,7 +1145,7 @@
                     master-card
                     master-blue
                     block
-                    p-4
+                    p-3.5
                 ">
 
                 <div
@@ -1010,7 +1154,7 @@
                         z-10
                         flex
                         items-center
-                        gap-4
+                        gap-3
                     ">
 
                     <div
@@ -1375,7 +1519,7 @@
              ALLOTMENT
         ============================================ --}}
 
-        <section class="ai-panel mb-5">
+        <section class="ai-panel mb-3.5">
 
             <div
                 class="
@@ -1384,15 +1528,15 @@
                     justify-between
                     border-b
                     border-slate-100
-                    px-5
-                    py-4
+                    px-4
+                    py-2.5
                 ">
 
                 <div>
 
                     <h2
                         class="
-                            text-[16px]
+                            text-[14px]
                             font-extrabold
                             text-slate-900
                         ">
@@ -1404,7 +1548,7 @@
                     <p
                         class="
                             mt-0.5
-                            text-[11px]
+                            text-[10.5px]
                             text-slate-500
                         ">
 
@@ -1419,11 +1563,14 @@
                     class="
                         rounded-full
                         bg-blue-50
-                        px-3
-                        py-1.5
+                        border
+                        border-blue-100
+                        px-2.5
+                        py-1
                         text-[10px]
                         font-extrabold
                         text-blue-700
+                        tabular-nums
                     ">
 
                     {{ number_format($summary->GrossTotal) }}
@@ -1439,8 +1586,8 @@
                 class="
                     grid
                     grid-cols-1
-                    gap-3
-                    p-4
+                    gap-2.5
+                    p-3
                     sm:grid-cols-2
                     lg:grid-cols-3
                     2xl:grid-cols-6
