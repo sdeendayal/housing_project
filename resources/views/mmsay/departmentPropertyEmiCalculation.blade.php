@@ -2,37 +2,40 @@
 @section('title', 'MMSAY Department Dashboard')
 @section('content')
 
-    <main class="ml-52 pt-20 px-5 pb-5 min-h-screen">
-        <div class="max-w-container-max mx-auto space-y-md">
+    <main class="ml-52 min-h-screen bg-slate-50 px-3 sm:px-4 pb-4 pt-[72px]">
+        <div class="mx-auto space-y-2.5">
 
-            <!-- END: PageHeader -->
             <!-- BEGIN: MainContentContainer -->
-            <main class="bg-white rounded-custom border border-gray-200 shadow-sm overflow-hidden">
+            <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                 <!-- BEGIN: PropertyDetailsHeader -->
-                <div class="bg-gray-50 border-b border-gray-200 px-6 py-3">
-                    <h2 class="text-sm font-bold text-black-600 uppercase tracking-wide  border-blue-100 pb-2">Property EMI
-                        Details</h2>
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-white px-3.5 py-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                            <span class="material-symbols-outlined text-[18px]">calculate</span>
+                        </span>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 leading-tight">Property EMI Details</h2>
+                            <p class="text-[11px] text-slate-500 leading-tight mt-0.5">Select property to calculate 36-month installment schedule</p>
+                        </div>
+                    </div>
                 </div>
                 <!-- END: PropertyDetailsHeader -->
-                <div class="p-6 space-y-8">
+                <div class="p-3.5 sm:p-4 space-y-3.5">
                     <!-- BEGIN: LocationDetailsSection -->
                     <section data-purpose="location-details">
-                        <div class="mb-4">
-                            <h3
-                                class="text-sm font-bold text-blue-600 uppercase tracking-wide border-b border-blue-100 pb-2">
-                                Location Details</h3>
+                        <div class="mb-2">
+                            <h3 class="text-[11px] font-bold text-blue-700 uppercase tracking-wide border-b border-blue-100 pb-1">
+                                Location Details
+                            </h3>
                         </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <label class="block text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-1">
                                     District Office
                                 </label>
-
                                 <select id="district_id"
-                                    class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
+                                    class="h-8 w-full border border-slate-200 bg-white rounded-lg px-2.5 text-[11px] font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                     <option value="">Select District</option>
-
                                     @foreach ($districts as $district)
                                         <option value="{{ $district->DistrictId }}">
                                             {{ $district->DistrictName }}
@@ -42,131 +45,123 @@
                             </div>
 
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <label class="block text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-1">
                                     City Office
                                 </label>
-
-                                <select id="city_id" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                                <select id="city_id"
+                                    class="h-8 w-full border border-slate-200 bg-white rounded-lg px-2.5 text-[11px] font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                     <option value="">Select City</option>
                                 </select>
                             </div>
 
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <label class="block text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-1">
                                     Sector
                                 </label>
-
-                                <select id="sector_id" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                                <select id="sector_id"
+                                    class="h-8 w-full border border-slate-200 bg-white rounded-lg px-2.5 text-[11px] font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                     <option value="">Select Sector</option>
                                 </select>
                             </div>
 
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <label class="block text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-1">
                                     Asset Number
                                 </label>
-
-                                <select id="asset_id" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                                <select id="asset_id"
+                                    class="h-8 w-full border border-slate-200 bg-white rounded-lg px-2.5 text-[11px] font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                     <option value="">Select Asset</option>
                                 </select>
                             </div>
-
                         </div>
                     </section>
                     <!-- END: LocationDetailsSection -->
+
                     <!-- BEGIN: PaymentDetailsSection -->
                     <section data-purpose="payment-details">
-                        <div class="mb-4 flex justify-between items-center">
-                            <h3
-                                class="text-sm font-bold text-blue-600 uppercase tracking-wide border-b border-blue-100 pb-2 flex-grow">
-                                Payment Details</h3>
-
+                        <div class="mb-2 flex justify-between items-center">
+                            <h3 class="text-[11px] font-bold text-blue-700 uppercase tracking-wide border-b border-blue-100 pb-1 flex-grow">
+                                Payment Details
+                            </h3>
                         </div>
-                        <div class="bg-white border rounded-xl p-5 mt-6">
-
-                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-
+                        <div class="bg-slate-50/70 border border-slate-200 rounded-lg p-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    <label class="block text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-1">
                                         Total Cost
                                     </label>
-
                                     <input type="text" id="flat_cost" readonly
-                                        class="w-full bg-gray-50 border rounded-lg px-3 py-2">
+                                        class="h-8 w-full bg-white border border-slate-200 rounded-lg px-2.5 text-[11px] font-semibold text-slate-800 tabular-nums">
                                 </div>
 
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    <label class="block text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-1">
                                         Registration Amount
                                     </label>
-
                                     <input type="text" id="received_amount" readonly
-                                        class="w-full bg-gray-50 border rounded-lg px-3 py-2">
+                                        class="h-8 w-full bg-white border border-slate-200 rounded-lg px-2.5 text-[11px] font-semibold text-slate-800 tabular-nums">
                                 </div>
 
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    <label class="block text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-1">
                                         Balance Amount
                                     </label>
-
                                     <input type="text" id="balance_amount" readonly
-                                        class="w-full bg-gray-50 border rounded-lg px-3 py-2">
+                                        class="h-8 w-full bg-white border border-slate-200 rounded-lg px-2.5 text-[11px] font-semibold text-slate-800 tabular-nums">
                                 </div>
 
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    <label class="block text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-1">
                                         Allottee Name
                                     </label>
-
                                     <input type="text" id="allottee_name" readonly
-                                        class="w-full bg-gray-50 border rounded-lg px-3 py-2">
+                                        class="h-8 w-full bg-white border border-slate-200 rounded-lg px-2.5 text-[11px] font-semibold text-slate-800">
                                 </div>
-
                             </div>
-
                         </div>
                     </section>
-                    <footer class="flex items-center space-x-3 pt-6 border-t border-gray-100" data-purpose="form-actions">
-                        <button id="generateEmiBtn" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+
+                    <footer class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100" data-purpose="form-actions">
+                        <button id="generateEmiBtn"
+                            class="inline-flex h-8 items-center gap-1.5 px-4 bg-blue-600 text-white text-[11px] font-semibold rounded-lg shadow-sm hover:bg-blue-700 transition">
+                            <span class="material-symbols-outlined text-[15px]">payments</span>
                             Make Installment
                         </button>
                         <a href="{{ url('/mmsay-department-property-emi-calculation') }}"
-                            class="px-6 py-2 border border-[#007bff] text-[#007bff] hover:bg-blue-50 font-medium text-sm rounded-custom transition-colors duration-200"
+                            class="inline-flex h-8 items-center justify-center px-4 border border-blue-200 text-blue-600 bg-white hover:bg-blue-50 font-semibold text-[11px] rounded-lg transition-colors duration-200"
                             type="button">
                             Cancel
                         </a>
                     </footer>
 
-                    <div id="emiPreviewSection" class="hidden mt-6">
-
-                        <div class="bg-blue-600 text-white px-4 py-2 rounded-t-lg">
-                            EMI Schedule
+                    <div id="emiPreviewSection" class="hidden pt-1">
+                        <div class="flex items-center justify-between bg-blue-600 text-white px-3.5 py-2 rounded-t-lg">
+                            <span class="text-xs font-bold">EMI Schedule</span>
+                            <span class="text-[10px] font-medium text-blue-100">36 Monthly Installments</span>
                         </div>
 
-                        <div class="overflow-x-auto border border-gray-200 rounded-b-lg">
-                            <table class="min-w-full text-sm text-center">
-                                <thead class="bg-gray-100">
+                        <div class="overflow-x-auto border border-t-0 border-slate-200 rounded-b-lg">
+                            <table class="min-w-[560px] w-full text-[11px] text-center">
+                                <thead class="bg-slate-50 text-[10px] font-bold uppercase tracking-wide text-slate-600">
                                     <tr>
-                                        <th class="border px-3 py-2">Installment No</th>
-                                        <th class="border px-3 py-2">Due Date</th>
-                                        <th class="border px-3 py-2">EMI Amount</th>
-                                        <th class="border px-3 py-2">Principal</th>
-                                        <th class="border px-3 py-2">Balance</th>
+                                        <th class="border border-slate-200 px-2.5 py-2">Installment No</th>
+                                        <th class="border border-slate-200 px-2.5 py-2">Due Date</th>
+                                        <th class="border border-slate-200 px-2.5 py-2">EMI Amount</th>
+                                        <th class="border border-slate-200 px-2.5 py-2">Principal</th>
+                                        <th class="border border-slate-200 px-2.5 py-2">Balance</th>
                                     </tr>
                                 </thead>
 
-                                <tbody id="emiScheduleBody"></tbody>
-
+                                <tbody id="emiScheduleBody" class="tabular-nums"></tbody>
                             </table>
                         </div>
-
                     </div>
                     <input type="hidden" id="remaining_balance_hidden">
                     <input type="hidden" id="possession_date_hidden">
 
                     <!-- END: ActionButtons -->
                 </div>
-            </main>
+            </section>
         </div>
     </main>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>

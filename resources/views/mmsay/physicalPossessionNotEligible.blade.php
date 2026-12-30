@@ -10,44 +10,54 @@
         'sector_id' => request('sector_id'),
     ];
 @endphp
-<main class="ml-52 min-h-screen bg-slate-50 px-5 pb-6 pt-20">
-    <div class="mx-auto max-w-[1800px] space-y-4">
-        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
-                <div>
+<main class="ml-52 min-h-screen bg-slate-50 px-3 sm:px-4 pb-4 pt-[72px]">
+    <div class="mx-auto max-w-[1800px] space-y-2.5">
+        <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3.5 py-2.5">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
                     @php
                         $ppSummary = $possessionEligibility ?? \App\Services\PossessionEligibilityService::summary();
                     @endphp
-                    <h1 class="text-lg font-bold text-slate-900">Physical Possession Not Eligible</h1>
-                    {{-- <p class="mt-0.5 text-xs text-slate-500">
-                        Candidates with total received amount below {{ $ppSummary['formatted_amount'] }} (₹{{ number_format($ppSummary['initial_deposit']) }} + {{ $ppSummary['months'] }} months × ₹{{ number_format($ppSummary['monthly_amount']) }}, Oct 2024 – {{ $ppSummary['cutoff_label'] }})
-                    </p> --}}
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
+                        <span class="material-symbols-outlined text-[18px]">person_cancel</span>
+                    </span>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-base font-bold text-slate-900 leading-tight">Physical Possession Not Eligible</h1>
+                            <span class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-500">
+                                <strong class="font-bold text-slate-700">{{ number_format($applications->total()) }}</strong> records
+                            </span>
+                        </div>
+                        {{-- <p class="mt-0.5 text-xs text-slate-500">
+                            Candidates with total received amount below {{ $ppSummary['formatted_amount'] }} (₹{{ number_format($ppSummary['initial_deposit']) }} + {{ $ppSummary['months'] }} months × ₹{{ number_format($ppSummary['monthly_amount']) }}, Oct 2024 – {{ $ppSummary['cutoff_label'] }})
+                        </p> --}}
+                    </div>
                 </div>
 
-                <div class="flex items-center gap-2">
+                <div class="flex shrink-0 items-center gap-1.5">
                     <a href="{{ route('physical.possession.not-eligible.csv', request()->query()) }}"
-                        class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white hover:bg-emerald-700">
-                        <span class="material-symbols-outlined text-[16px]">download</span>
+                        class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-[11px] font-semibold text-white hover:bg-emerald-700 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[15px]">download</span>
                         Excel CSV
                     </a>
                     <a href="{{ route('physical.possession.not-eligible.print', request()->query()) }}" target="_blank"
-                        class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-800 px-3 text-xs font-semibold text-white hover:bg-slate-900">
-                        <span class="material-symbols-outlined text-[16px]">print</span>
+                        class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-slate-800 px-3 text-[11px] font-semibold text-white hover:bg-slate-900 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[15px]">print</span>
                         Print
                     </a>
                 </div>
             </div>
 
             <form method="GET" action="{{ route('physical.possession.not-eligible') }}"
-                class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 xl:grid-cols-12">
+                class="grid grid-cols-1 gap-2 bg-slate-50/50 px-3.5 py-2.5 sm:grid-cols-2 lg:grid-cols-[minmax(190px,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
 
                 <input type="search" name="search" value="{{ $filters['search'] }}"
                     placeholder="Asset, applicant, mobile..."
-                    class="h-10 rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 xl:col-span-4">
+                    class="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
 
                 <select name="district_id" id="district_id"
                     onchange="document.getElementById('city_id').value=''; document.getElementById('sector_id').value=''; this.form.submit();"
-                    class="h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs outline-none focus:border-indigo-400 xl:col-span-2">
+                    class="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] outline-none focus:border-indigo-400">
                     <option value="">All Districts</option>
                     @foreach ($districts as $district)
                         <option value="{{ $district->DistrictId }}" @selected($filters['district_id'] == $district->DistrictId)>
@@ -59,7 +69,7 @@
                 <select name="city_id" id="city_id"
                     onchange="document.getElementById('sector_id').value=''; this.form.submit();"
                     @disabled(!$filters['district_id'])
-                    class="h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs outline-none focus:border-indigo-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 xl:col-span-2">
+                    class="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] outline-none focus:border-indigo-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400">
                     <option value="">
                         {{ $filters['district_id'] ? 'All Cities' : 'Select district first' }}
                     </option>
@@ -72,7 +82,7 @@
 
                 <select name="sector_id" id="sector_id"
                     @disabled(!$filters['city_id'])
-                    class="h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs outline-none focus:border-indigo-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 xl:col-span-2">
+                    class="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] outline-none focus:border-indigo-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400">
                     <option value="">
                         {{ $filters['city_id'] ? 'All Villages / Sectors' : 'Select city first' }}
                     </option>
@@ -83,85 +93,75 @@
                     @endforeach
                 </select>
 
-                <div class="flex gap-2 xl:col-span-2">
-                    <button class="flex h-10 flex-1 items-center justify-center rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">
-                        <span class="material-symbols-outlined text-[18px]">filter_alt</span>
+                <div class="flex gap-1.5 sm:col-span-2 lg:col-span-1">
+                    <button class="flex h-8 flex-1 lg:flex-none items-center justify-center gap-1 rounded-lg bg-indigo-600 px-3.5 text-[11px] font-semibold text-white hover:bg-indigo-700 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[15px]">filter_alt</span>
+                        Filter
                     </button>
                     <a href="{{ route('physical.possession.not-eligible') }}"
-                        class="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50">
-                        <span class="material-symbols-outlined text-[18px]">restart_alt</span>
+                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50">
+                        <span class="material-symbols-outlined text-[16px]">restart_alt</span>
                     </a>
                 </div>
             </form>
-        </section>
 
-        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-                <div>
-                    <h2 class="text-sm font-bold text-slate-800">Not Eligible Candidates</h2>
-                    <p class="mt-0.5 text-[11px] text-slate-500">
-                        {{ number_format($applications->total()) }} filtered records
-                    </p>
-                </div>
-            </div>
-
-            <div class="overflow-x-auto">
-                <table class="w-full min-w-[1120px] text-left">
-                    <thead class="bg-slate-50 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+            <div class="overflow-x-auto border-t border-slate-100">
+                <table class="w-full min-w-[760px] text-left">
+                    <thead class="border-b border-slate-200 bg-slate-50 text-[9.5px] font-bold uppercase tracking-wide text-slate-500">
                         <tr>
-                            <th class="px-4 py-3">ID / Application</th>
-                            <th class="px-4 py-3">Applicant</th>
-                            <th class="px-4 py-3">Property</th>
-                            <th class="px-4 py-3">Location</th>
-                            <th class="px-4 py-3 text-right">Total Cost</th>
-                            <th class="px-4 py-3 text-right">Received</th>
-                            <th class="px-4 py-3 text-right">Pending</th>
+                            <th class="px-2.5 py-2 whitespace-nowrap">ID / App</th>
+                            <th class="px-2.5 py-2 whitespace-nowrap">Applicant</th>
+                            <th class="px-2.5 py-2 whitespace-nowrap">Property</th>
+                            <th class="px-2.5 py-2 whitespace-nowrap">Location</th>
+                            <th class="px-2.5 py-2 text-right whitespace-nowrap">Total Cost</th>
+                            <th class="px-2.5 py-2 text-right whitespace-nowrap">Received</th>
+                            <th class="px-2.5 py-2 text-right whitespace-nowrap">Pending</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100 text-xs">
+                    <tbody class="divide-y divide-slate-100 text-[11px]">
                         @forelse ($applications as $application)
                             <tr class="hover:bg-slate-50/70">
-                                <td class="px-4 py-3">
-                                    <p class="font-semibold text-slate-800">Asset #{{ $application->asset_id }}</p>
-                                    <p class="mt-0.5 text-[10px] text-slate-400">
-                                        Purchaser App:
+                                <td class="px-2.5 py-2 whitespace-nowrap">
+                                    <p class="font-bold text-slate-800 leading-tight">Asset #{{ $application->asset_id }}</p>
+                                    <p class="mt-0.5 text-[9.5px] text-slate-400">
+                                        App:
                                         {{ data_get($application, 'purchaser_application_number')
                                             ?: data_get($application, 'application_number')
                                             ?: '-' }}
                                     </p>
                                 </td>
-                                <td class="px-4 py-3">
-                                    <p class="font-semibold text-slate-800">{{ $application->applicant_name ?: '-' }}</p>
-                                    <p class="mt-0.5 text-[10px] text-slate-400">{{ $application->mobile ?: '-' }}</p>
+                                <td class="px-2.5 py-2">
+                                    <p class="font-semibold text-slate-800 leading-tight">{{ $application->applicant_name ?: '-' }}</p>
+                                    <p class="mt-0.5 text-[9.5px] text-slate-400 whitespace-nowrap">{{ $application->mobile ?: '-' }}</p>
                                 </td>
-                                <td class="px-4 py-3">
-                                    <p class="font-medium text-slate-700">{{ $application->asset_name ?: '-' }}</p>
-                                    <p class="mt-0.5 text-[10px] text-slate-400">
-                                        Asset #{{ $application->asset_id }} · {{ $application->asset_size }} {{ $application->asset_unit }}
+                                <td class="px-2.5 py-2">
+                                    <p class="font-medium text-slate-700 leading-tight">{{ $application->asset_name ?: '-' }}</p>
+                                    <p class="mt-0.5 text-[9.5px] text-slate-400 whitespace-nowrap">
+                                        {{ $application->asset_size }} {{ $application->asset_unit }}
                                     </p>
                                 </td>
-                                <td class="px-4 py-3 text-slate-600">
-                                    {{ $application->district_name ?: '-' }}
-                                    <p class="mt-0.5 text-[10px] text-slate-400">
+                                <td class="px-2.5 py-2 text-slate-600">
+                                    <p class="font-medium text-slate-700 leading-tight">{{ $application->district_name ?: '-' }}</p>
+                                    <p class="mt-0.5 text-[9.5px] text-slate-400 leading-tight">
                                         {{ $application->city_name }} / {{ $application->sector_name }}
                                     </p>
                                 </td>
-                                <td class="px-4 py-3 text-right font-semibold text-slate-700">
+                                <td class="px-2.5 py-2 text-right font-semibold text-slate-700 whitespace-nowrap">
                                     ₹{{ number_format($application->flat_cost ?? 0, 2) }}
                                 </td>
-                                <td class="px-4 py-3 text-right">
+                                <td class="px-2.5 py-2 text-right whitespace-nowrap">
                                     <p class="font-bold text-emerald-600">
                                         ₹{{ number_format($application->received_amount ?? 0, 2) }}
                                     </p>
-                                    <p class="mt-0.5 text-[9px] text-slate-400">Initial + cash receipts</p>
+                                    <p class="mt-0.5 text-[9px] text-slate-400">Initial + receipts</p>
                                 </td>
-                                <td class="px-4 py-3 text-right font-bold text-rose-600">
+                                <td class="px-2.5 py-2 text-right font-bold text-rose-600 whitespace-nowrap">
                                     ₹{{ number_format($application->pending_amount ?? 0, 2) }}
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-5 py-14 text-center text-sm text-slate-400">
+                                <td colspan="7" class="px-4 py-10 text-center text-xs text-slate-400">
                                     No not-eligible candidates found.
                                 </td>
                             </tr>

@@ -13,42 +13,52 @@
         $search = $search ?? request('search', '');
     @endphp
 
-    <main class="ml-52 min-h-screen bg-slate-50 px-5 pb-6 pt-20">
-        <div class="mx-auto max-w-[1800px] space-y-4">
-            <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <main class="ml-52 min-h-screen bg-slate-50 px-3 sm:px-4 pb-4 pt-[72px]">
+        <div class="mx-auto max-w-[1800px] space-y-2.5">
+            <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                 <div
-                    class="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
-                    <div>
-                        <h1 class="text-lg font-bold text-slate-900">Partial Paid Properties</h1>
-                        <p class="mt-0.5 text-xs text-slate-500">
-                            Properties where total received amount is below the plot cost
-                        </p>
+                    class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3.5 py-2.5">
+                    <div class="flex flex-wrap items-center gap-2 min-w-0">
+                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                            <span class="material-symbols-outlined text-[18px]">pending_actions</span>
+                        </span>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h1 class="text-base font-bold text-slate-900 leading-tight">Partial Paid Properties</h1>
+                                <span class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-500">
+                                    <strong class="font-bold text-slate-700">{{ number_format($properties->total()) }}</strong> records
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 leading-tight mt-0.5">
+                                Properties where total received amount is below the plot cost
+                            </p>
+                        </div>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="flex shrink-0 items-center gap-1.5">
                         <a href="{{ route('partial-paid-properties.csv', request()->query()) }}"
-                            class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white transition hover:bg-emerald-700">
-                            <span class="material-symbols-outlined text-[16px]">download</span>
+                            class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-[11px] font-semibold text-white transition hover:bg-emerald-700 whitespace-nowrap">
+                            <span class="material-symbols-outlined text-[15px]">download</span>
                             Excel CSV
                         </a>
 
                         <a href="{{ route('partial-paid-properties.print', request()->query()) }}" target="_blank"
-                            class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-800 px-3 text-xs font-semibold text-white transition hover:bg-slate-900">
-                            <span class="material-symbols-outlined text-[16px]">print</span>
+                            class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-slate-800 px-3 text-[11px] font-semibold text-white transition hover:bg-slate-900 whitespace-nowrap">
+                            <span class="material-symbols-outlined text-[15px]">print</span>
                             Print
                         </a>
                     </div>
                 </div>
 
                 <form method="GET" action="{{ route('partial-paid-properties') }}"
-                    class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 xl:grid-cols-12">
+                    class="grid grid-cols-1 gap-2 bg-slate-50/50 px-3.5 py-2.5 sm:grid-cols-2 lg:grid-cols-[minmax(190px,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
                     <input type="search" name="search" value="{{ request('search', '') }}"
                         placeholder="Asset, applicant, application, mobile..."
-                        class="h-10 rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 xl:col-span-4">
+                        class="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
 
                     <select name="district_id" id="district_id"
                         onchange="document.getElementById('city_id').value=''; document.getElementById('sector_id').value=''; this.form.submit();"
-                        class="h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs outline-none focus:border-indigo-400 xl:col-span-2">
+                        class="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] outline-none focus:border-indigo-400">
                         <option value="">All Districts</option>
                         @foreach ($districts as $district)
                             <option value="{{ $district->DistrictId }}" @selected((string) request('district_id') === (string) $district->DistrictId)>
@@ -60,7 +70,7 @@
                     <select name="city_id" id="city_id"
                         onchange="document.getElementById('sector_id').value=''; this.form.submit();"
                         @disabled(!request()->filled('district_id'))
-                        class="h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs outline-none focus:border-indigo-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 xl:col-span-2">
+                        class="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] outline-none focus:border-indigo-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400">
                         <option value="">
                             {{ request()->filled('district_id') ? 'All Cities' : 'Select district first' }}
                         </option>
@@ -72,7 +82,7 @@
                     </select>
 
                     <select name="sector_id" id="sector_id" @disabled(!request()->filled('city_id'))
-                        class="h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs outline-none focus:border-indigo-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 xl:col-span-2">
+                        class="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] outline-none focus:border-indigo-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400">
                         <option value="">
                             {{ request()->filled('city_id') ? 'All Villages / Sectors' : 'Select city first' }}
                         </option>
@@ -83,44 +93,35 @@
                         @endforeach
                     </select>
 
-                    <div class="flex gap-2 xl:col-span-2">
+                    <div class="flex gap-1.5 sm:col-span-2 lg:col-span-1">
                         <button type="submit"
-                            class="inline-flex h-10 flex-1 items-center justify-center gap-1 rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white transition hover:bg-indigo-700">
-                            <span class="material-symbols-outlined text-[17px]">filter_alt</span>
+                            class="inline-flex h-8 flex-1 lg:flex-none items-center justify-center gap-1 rounded-lg bg-indigo-600 px-3.5 text-[11px] font-semibold text-white transition hover:bg-indigo-700 whitespace-nowrap">
+                            <span class="material-symbols-outlined text-[15px]">filter_alt</span>
                             Apply
                         </button>
                         <a href="{{ route('partial-paid-properties') }}"
-                            class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50">
-                            <span class="material-symbols-outlined text-[18px]">restart_alt</span>
+                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50">
+                            <span class="material-symbols-outlined text-[16px]">restart_alt</span>
                         </a>
                     </div>
                 </form>
-            </section>
 
-            <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div class="border-b border-slate-100 px-5 py-4">
-                    <h2 class="text-sm font-bold text-slate-800">Partial Payment Records</h2>
-                    <p class="mt-0.5 text-[11px] text-slate-500">
-                        {{ number_format($properties->total()) }} filtered records
-                    </p>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full min-w-[1250px] text-left">
-                        <thead class="bg-slate-50 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                <div class="overflow-x-auto border-t border-slate-100">
+                    <table class="w-full min-w-[780px] text-left">
+                        <thead class="border-b border-slate-200 bg-slate-50 text-[9.5px] font-bold uppercase tracking-wide text-slate-500">
                             <tr>
-                                <th class="px-4 py-3">ID / Application</th>
-                                <th class="px-4 py-3">Applicant</th>
-                                <th class="px-4 py-3">Property</th>
-                                <th class="px-4 py-3">Location</th>
-                                <th class="px-4 py-3 text-right">Plot Cost</th>
-                                <th class="px-4 py-3 text-right">Total Paid</th>
-                                <th class="px-4 py-3 text-right">Pending</th>
-                                <th class="px-4 py-3 text-right">Action</th>
+                                <th class="px-2.5 py-2 whitespace-nowrap">ID / App</th>
+                                <th class="px-2.5 py-2 whitespace-nowrap">Applicant</th>
+                                <th class="px-2.5 py-2 whitespace-nowrap">Property</th>
+                                <th class="px-2.5 py-2 whitespace-nowrap">Location</th>
+                                <th class="px-2.5 py-2 text-right whitespace-nowrap">Plot Cost</th>
+                                <th class="px-2.5 py-2 text-right whitespace-nowrap">Total Paid</th>
+                                <th class="px-2.5 py-2 text-right whitespace-nowrap">Pending</th>
+                                <th class="w-20 px-2.5 py-2 text-right whitespace-nowrap">Action</th>
                             </tr>
                         </thead>
 
-                        <tbody class="divide-y divide-slate-100 text-xs">
+                        <tbody class="divide-y divide-slate-100 text-[11px]">
                             @forelse ($properties as $row)
                                 @php
                                     $assetId = data_get($row, 'asset_id') ?? data_get($row, 'AssetId');
@@ -145,48 +146,47 @@
                                 @endphp
 
                                 <tr class="transition hover:bg-slate-50/70">
-                                    <td class="px-4 py-3">
-                                        <p class="font-semibold text-slate-800">Asset #{{ $assetId ?: '-' }}</p>
-                                        <p class="mt-0.5 text-[10px] text-slate-400">App: {{ $applicationNumber ?: '-' }}
-                                        </p>
+                                    <td class="px-2.5 py-2 whitespace-nowrap">
+                                        <p class="font-bold text-slate-800 leading-tight">Asset #{{ $assetId ?: '-' }}</p>
+                                        <p class="mt-0.5 text-[9.5px] text-slate-400">App: {{ $applicationNumber ?: '-' }}</p>
                                     </td>
-                                    <td class="px-4 py-3">
-                                        <p class="font-semibold text-slate-800">{{ $applicantName ?: 'Not allotted' }}</p>
-                                        <p class="mt-0.5 text-[10px] text-slate-400">{{ $mobile ?: '-' }}</p>
+                                    <td class="px-2.5 py-2">
+                                        <p class="font-semibold text-slate-800 leading-tight">{{ $applicantName ?: 'Not allotted' }}</p>
+                                        <p class="mt-0.5 text-[9.5px] text-slate-400 whitespace-nowrap">{{ $mobile ?: '-' }}</p>
                                     </td>
-                                    <td class="px-4 py-3">
-                                        <p class="font-medium text-slate-700">{{ $assetName ?: '-' }}</p>
-                                        <p class="mt-0.5 text-[10px] text-slate-400">
+                                    <td class="px-2.5 py-2">
+                                        <p class="font-medium text-slate-700 leading-tight">{{ $assetName ?: '-' }}</p>
+                                        <p class="mt-0.5 text-[9.5px] text-slate-400 whitespace-nowrap">
                                             {{ $assetSize ?: '-' }} {{ $assetUnit }}
                                         </p>
                                     </td>
-                                    <td class="px-4 py-3 text-slate-600">
-                                        {{ $districtName ?: '-' }}
-                                        <p class="mt-0.5 text-[10px] text-slate-400">
+                                    <td class="px-2.5 py-2 text-slate-600">
+                                        <p class="font-medium text-slate-700 leading-tight">{{ $districtName ?: '-' }}</p>
+                                        <p class="mt-0.5 text-[9.5px] text-slate-400 leading-tight">
                                             {{ $cityName ?: '-' }} / {{ $sectorName ?: '-' }}
                                         </p>
                                     </td>
-                                    <td class="px-4 py-3 text-right font-semibold text-slate-700">
+                                    <td class="px-2.5 py-2 text-right font-semibold text-slate-700 whitespace-nowrap">
                                         ₹{{ number_format($flatCost, 2) }}
                                     </td>
-                                    <td class="px-4 py-3 text-right">
+                                    <td class="px-2.5 py-2 text-right whitespace-nowrap">
                                         <p class="font-bold text-emerald-600">₹{{ number_format($totalPaid, 2) }}</p>
-                                        <p class="mt-0.5 text-[9px] text-slate-400">Initial + cash receipts</p>
+                                        <p class="mt-0.5 text-[9px] text-slate-400">Initial + receipts</p>
                                     </td>
-                                    <td class="px-4 py-3 text-right font-bold text-rose-600">
+                                    <td class="px-2.5 py-2 text-right font-bold text-rose-600 whitespace-nowrap">
                                         ₹{{ number_format($pendingAmount, 2) }}
                                     </td>
-                                    <td class="px-4 py-3 text-right">
+                                    <td class="px-2.5 py-2 text-right whitespace-nowrap">
                                         <a href="{{ route('properties.show', $assetId) }}"
-                                            class="inline-flex h-8 items-center gap-1 rounded-lg bg-indigo-50 px-3 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-100">
-                                            <span class="material-symbols-outlined text-[16px]">visibility</span>
+                                            class="inline-flex h-7 items-center gap-1 rounded-md bg-indigo-50 px-2.5 text-[10px] font-semibold text-indigo-600 transition hover:bg-indigo-100 whitespace-nowrap">
+                                            <span class="material-symbols-outlined text-[14px]">visibility</span>
                                             View
                                         </a>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="px-5 py-14 text-center text-sm text-slate-400">
+                                    <td colspan="8" class="px-4 py-10 text-center text-xs text-slate-400">
                                         No partial paid property found.
                                     </td>
                                 </tr>

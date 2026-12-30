@@ -33,141 +33,148 @@
         };
     @endphp
 
-    <main class="ml-52 min-h-screen bg-slate-50 px-4 pb-6 pt-20">
-        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div class="border-b border-slate-100 p-5">
-                <div class="space-y-4">
-                    <div class="shrink-0">
-                        <h1 class="text-xl font-bold text-slate-900">Property Registration</h1>
-                        <p class="mt-1 text-sm text-slate-400">
-                            {{ number_format($registrations->total()) }} records found
-                        </p>
+    <main class="ml-52 min-h-screen bg-slate-50 px-3 sm:px-4 pb-4 pt-[72px]">
+        <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div class="border-b border-slate-100 px-3.5 py-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <div class="flex flex-wrap items-center gap-2 min-w-0">
+                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                            <span class="material-symbols-outlined text-[18px]">person_add</span>
+                        </span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-base font-bold text-slate-900 leading-tight">Property Registration</h1>
+                            <span class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-500">
+                                <strong class="font-bold text-slate-700">{{ number_format($registrations->total()) }}</strong> records
+                            </span>
+                        </div>
                     </div>
 
-                    <form method="GET" action="{{ route('old-registrations.index') }}"
-                        class="flex w-full flex-wrap items-center gap-2">
-
-                        <div class="relative min-w-[220px] flex-[1.4]">
-                            <span
-                                class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[19px] text-slate-400">search</span>
-                            <input type="search" name="search" value="{{ $filters['search'] }}"
-                                placeholder="Application, name, mobile..."
-                                class="h-11 w-full rounded-xl border border-slate-200 pl-10 pr-3 text-sm outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
-                        </div>
-
-                        <select name="district_id" id="district_id"
-                            class="h-11 min-w-[160px] flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
-                            <option value="">All Districts</option>
-                            @foreach ($districts as $district)
-                                <option value="{{ $district->DistrictId }}" @selected($filters['district_id'] == $district->DistrictId)>
-                                    {{ $district->DistrictName }}
-                                </option>
-                            @endforeach
-                        </select>
-
-                        <select name="city_id" id="city_id" @disabled(!$filters['district_id'])
-                            class="h-11 min-w-[160px] flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
-                            <option value="">{{ $filters['district_id'] ? 'All Cities' : 'Select district first' }}
-                            </option>
-                            @foreach ($cities as $city)
-                                <option value="{{ $city->CityId }}" @selected($filters['city_id'] == $city->CityId)>
-                                    {{ $city->CityName }}
-                                </option>
-                            @endforeach
-                        </select>
-
-                        <select name="sector_id" id="sector_id" @disabled(!$filters['city_id'])
-                            class="h-11 min-w-[160px] flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
-                            <option value="">{{ $filters['city_id'] ? 'All Sectors' : 'Select city first' }}</option>
-                            @foreach ($sectors as $sector)
-                                <option value="{{ $sector->SectorId }}" @selected($filters['sector_id'] == $sector->SectorId)>
-                                    {{ $sector->SectorName }}
-                                </option>
-                            @endforeach
-                        </select>
-
-                        <button type="submit"
-                            class="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700">
-                            <span class="material-symbols-outlined text-[18px]">filter_alt</span> Filter
-                        </button>
-
-                        <a href="{{ route('old-registrations.index') }}" title="Reset"
-                            class="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 px-3 text-slate-500 transition hover:bg-slate-50">
-                            <span class="material-symbols-outlined text-[19px]">restart_alt</span>
-                        </a>
-
+                    <div class="flex shrink-0 items-center gap-1.5">
                         <a href="{{ route('old-registrations.csv', request()->query()) }}"
-                            class="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-teal-600 px-4 text-sm font-semibold text-white transition hover:bg-teal-700">
-                            <span class="material-symbols-outlined text-[18px]">download</span> CSV
+                            class="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg bg-teal-600 px-3 text-[11px] font-semibold text-white transition hover:bg-teal-700 whitespace-nowrap">
+                            <span class="material-symbols-outlined text-[15px]">download</span> CSV
                         </a>
 
                         <a href="{{ route('old-registrations.print', request()->query()) }}" target="_blank"
-                            class="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-slate-800 px-4 text-sm font-semibold text-white transition hover:bg-slate-900">
-                            <span class="material-symbols-outlined text-[18px]">print</span> Print
+                            class="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg bg-slate-800 px-3 text-[11px] font-semibold text-white transition hover:bg-slate-900 whitespace-nowrap">
+                            <span class="material-symbols-outlined text-[15px]">print</span> Print
                         </a>
-                    </form>
+                    </div>
                 </div>
+
+                <form method="GET" action="{{ route('old-registrations.index') }}"
+                    class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(190px,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+
+                    <div class="relative">
+                        <span
+                            class="material-symbols-outlined pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[16px] text-slate-400">search</span>
+                        <input type="search" name="search" value="{{ $filters['search'] }}"
+                            placeholder="Application, name, mobile..."
+                            class="h-8 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-2.5 text-[11px] outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
+                    </div>
+
+                    <select name="district_id" id="district_id"
+                        class="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
+                        <option value="">All Districts</option>
+                        @foreach ($districts as $district)
+                            <option value="{{ $district->DistrictId }}" @selected($filters['district_id'] == $district->DistrictId)>
+                                {{ $district->DistrictName }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                    <select name="city_id" id="city_id" @disabled(!$filters['district_id'])
+                        class="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] outline-none disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
+                        <option value="">{{ $filters['district_id'] ? 'All Cities' : 'Select district first' }}
+                        </option>
+                        @foreach ($cities as $city)
+                            <option value="{{ $city->CityId }}" @selected($filters['city_id'] == $city->CityId)>
+                                {{ $city->CityName }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                    <select name="sector_id" id="sector_id" @disabled(!$filters['city_id'])
+                        class="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] outline-none disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
+                        <option value="">{{ $filters['city_id'] ? 'All Sectors' : 'Select city first' }}</option>
+                        @foreach ($sectors as $sector)
+                            <option value="{{ $sector->SectorId }}" @selected($filters['sector_id'] == $sector->SectorId)>
+                                {{ $sector->SectorName }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                    <div class="flex gap-1.5 sm:col-span-2 lg:col-span-1">
+                        <button type="submit"
+                            class="inline-flex h-8 flex-1 lg:flex-none items-center justify-center gap-1 rounded-lg bg-indigo-600 px-3.5 text-[11px] font-semibold text-white transition hover:bg-indigo-700 whitespace-nowrap">
+                            <span class="material-symbols-outlined text-[15px]">filter_alt</span> Filter
+                        </button>
+
+                        <a href="{{ route('old-registrations.index') }}" title="Reset"
+                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50">
+                            <span class="material-symbols-outlined text-[16px]">restart_alt</span>
+                        </a>
+                    </div>
+                </form>
             </div>
 
             <div class="overflow-x-auto">
-                <table class="min-w-[1120px] w-full text-left text-sm">
+                <table class="min-w-[780px] w-full text-left text-[11px]">
                     <thead
-                        class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                        class="border-b border-slate-200 bg-slate-50 text-[9.5px] font-bold uppercase tracking-wide text-slate-500">
                         <tr>
-                            <th class="w-16 px-3 py-3 text-center">S.No.</th>
-                            <th class="px-5 py-3">ID / Application</th>
-                            <th class="px-4 py-3">Applicant</th>
-                            <th class="px-4 py-3">Location</th>
-                            <th class="px-4 py-3">Family / Member</th>
-                            <th class="px-4 py-3">Profile</th>
-                            <th class="px-5 py-3">Registration</th>
+                            <th class="w-12 px-2 py-2 text-center whitespace-nowrap">#</th>
+                            <th class="px-2.5 py-2 whitespace-nowrap">ID / App</th>
+                            <th class="px-2.5 py-2 whitespace-nowrap">Applicant</th>
+                            <th class="px-2.5 py-2 whitespace-nowrap">Location</th>
+                            <th class="px-2.5 py-2 whitespace-nowrap">Family / Member</th>
+                            <th class="px-2.5 py-2 whitespace-nowrap">Profile</th>
+                            <th class="px-2.5 py-2 whitespace-nowrap">Registered</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($registrations as $row)
                             <tr class="transition hover:bg-indigo-50/30">
-                                <td class="px-3 py-3.5 text-center font-semibold text-slate-500">
+                                <td class="px-2 py-2 text-center font-semibold text-slate-500 whitespace-nowrap">
                                     {{ number_format(($registrations->firstItem() ?? 1) + $loop->index) }}
                                 </td>
-                                <td class="px-5 py-3.5">
-                                    <p class="font-semibold text-slate-900">{{ $row->application_number ?: '-' }}</p>
-                                    <p class="mt-1 text-xs text-slate-400">Record #{{ $row->id }}</p>
+                                <td class="px-2.5 py-2 whitespace-nowrap">
+                                    <p class="font-bold text-slate-900 leading-tight">{{ $row->application_number ?: '-' }}</p>
+                                    <p class="mt-0.5 text-[9.5px] text-slate-400">#{{ $row->id }}</p>
                                 </td>
-                                <td class="px-4 py-3.5">
-                                    <p class="font-semibold text-slate-900">{{ $row->fullName ?: '-' }}</p>
-                                    <p class="mt-1 text-xs text-slate-400">{{ $row->mobileNo ?: '-' }}</p>
-                                    <p class="mt-1 text-[11px] text-slate-400">Father: {{ $row->fatherFullName ?: '-' }}
-                                    </p>
+                                <td class="px-2.5 py-2">
+                                    <p class="font-semibold text-slate-900 leading-tight">{{ $row->fullName ?: '-' }}</p>
+                                    <p class="mt-0.5 text-[9.5px] text-slate-400 whitespace-nowrap">{{ $row->mobileNo ?: '-' }} · Father: {{ $row->fatherFullName ?: '-' }}</p>
                                 </td>
 
-                                <td class="px-4 py-3.5">
-                                    <p class="font-medium text-slate-700">{{ $row->districtName ?: '-' }}</p>
-                                    <p class="mt-1 text-xs text-slate-400">
+                                <td class="px-2.5 py-2">
+                                    <p class="font-medium text-slate-700 leading-tight">{{ $row->districtName ?: '-' }}</p>
+                                    <p class="mt-0.5 text-[9.5px] text-slate-400 leading-tight">
                                         {{ $row->btName ?: '-' }} / {{ $row->wvName ?: '-' }}
                                     </p>
                                 </td>
-                                <td class="px-4 py-3.5">
-                                    <p class="font-medium text-slate-700">Family: {{ $row->family_id ?: '-' }}</p>
-                                    <p class="mt-1 text-xs text-slate-400">Member: {{ $row->memberID ?: '-' }}</p>
+                                <td class="px-2.5 py-2 whitespace-nowrap">
+                                    <p class="font-medium text-slate-700 leading-tight">{{ $row->family_id ?: '-' }}</p>
+                                    <p class="mt-0.5 text-[9.5px] text-slate-400">{{ $row->memberID ?: '-' }}</p>
                                 </td>
-                                <td class="px-4 py-3.5">
-                                    <p class="font-medium text-slate-700">
-                                        {{ $row->gender ?: '-' }} · Age {{ $row->age ?: '-' }}
+                                <td class="px-2.5 py-2">
+                                    <p class="font-medium text-slate-700 leading-tight">
+                                        {{ $row->gender ?: '-' }} · {{ $row->age ?: '-' }}y
                                     </p>
-                                    <p class="mt-1 text-xs text-slate-400">
+                                    <p class="mt-0.5 text-[9.5px] text-slate-400 leading-tight">
                                         {{ $row->casteCategoryName ?: '-' }} · {{ $row->occupationName ?: '-' }}
                                     </p>
                                 </td>
-                                <td class="px-5 py-3.5">
-                                    <p class="font-medium text-slate-700">
+                                <td class="px-2.5 py-2 whitespace-nowrap">
+                                    <p class="font-medium text-slate-700 leading-tight">
                                         {{ $row->created_at ? \Carbon\Carbon::parse($row->created_at)->format('d M Y') : '-' }}
                                     </p>
-                                    <p class="mt-1 text-xs text-slate-400">PIN: {{ $row->pinCode ?: '-' }}</p>
+                                    <p class="mt-0.5 text-[9.5px] text-slate-400">PIN: {{ $row->pinCode ?: '-' }}</p>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="px-5 py-14 text-center text-sm text-slate-400">
+                                <td colspan="7" class="px-4 py-10 text-center text-xs text-slate-400">
                                     No registration record found.
                                 </td>
                             </tr>
