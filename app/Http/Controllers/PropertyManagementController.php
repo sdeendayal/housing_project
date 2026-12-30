@@ -6103,19 +6103,21 @@ class PropertyManagementController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Eligible applications - DISTINCT
+        | Eligible applications - DISTINCT (CAST to UNSIGNED)
         |--------------------------------------------------------------------------
-        | MEB mein same application multiple times ho sakti hai.
-        | Isliye pehle distinct application_number nikal rahe hain.
+        | meb.application_number VARCHAR(100) hai aur ppp.ApplicationNo INT(11).
+        | Direct join par MySQL index/auto_key use nahi kar pata aur BNL full scan
+        | (15k x 12k) lagta hai. UNSIGNED cast karne se key0 (ref lookup, 1 row)
+        | use hota hai — page 90s+ ki jagah ~0.3s me load hota hai.
         |--------------------------------------------------------------------------
         */
         $eligibleApplications = DB::table(
             'mmsay_eligible_beneficiaries'
         )
-            ->select('application_number')
+            ->selectRaw('DISTINCT CAST(application_number AS UNSIGNED) AS application_number')
             ->whereNotNull('application_number')
             ->where('application_number', '!=', '')
-            ->distinct();
+            ->whereRaw("application_number REGEXP '^[0-9]+$'");
 
         /*
         |--------------------------------------------------------------------------
