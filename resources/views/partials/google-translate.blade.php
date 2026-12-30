@@ -41,10 +41,17 @@
                 first.text = 'भाषा (Language)';
             }
 
-            // Hook into change event for instant Home/Scheme/Dept updates
+            // Hook into change event for reliable EN/HI cookie sync + instant UI updates
             sel.addEventListener('change', function () {
+                var picked = sel.value === 'en' ? 'en' : (sel.value === 'hi' ? 'hi' : null);
+                if (picked && typeof window.__gtSetLang === 'function') {
+                    window.__gtSetLang(picked);
+                }
                 [50, 150, 350, 800].forEach(function (ms) {
                     setTimeout(function () {
+                        if (picked && typeof window.__gtSetLang === 'function') {
+                            window.__gtSetLang(picked);
+                        }
                         if (typeof window.fastProtectUI === 'function') {
                             window.fastProtectUI();
                         }
@@ -57,10 +64,10 @@
         return false;
     }
 
-    // Check periodically only until the select appears, then clear immediately
+    // Check periodically until the select appears (allow slower live networks up to ~10s)
     var tries = 0;
     var timer = setInterval(function () {
-        if (tidyWidget() || ++tries > 20) {
+        if (tidyWidget() || ++tries > 80) {
             clearInterval(timer);
         }
     }, 120);

@@ -157,29 +157,66 @@
         if (window.__gtHeadLoaded) return;
         window.__gtHeadLoaded = true;
 
-        // 1. By default language is Hindi across the entire site unless user switched it
-        var hasGoogtrans = document.cookie.split(';').some(function (item) {
-            return item.trim().indexOf('googtrans=') === 0;
-        });
-        if (!hasGoogtrans) {
-            document.cookie = 'googtrans=/en/hi; path=/';
+        // 1. Clean single-cookie management (fixes duplicate domain=.host googtrans bug on live domains)
+        function clearDomainGoogtransCookies() {
             var host = window.location.hostname;
-            if (host && !/^[0-9.]+$/.test(host)) {
-                document.cookie = 'googtrans=/en/hi; path=/; domain=.' + host;
+            if (!host || /^[0-9.]+$/.test(host) || host === 'localhost') {
+                return;
+            }
+            var parts = host.split('.');
+            for (var i = 0; i < parts.length - 1; i++) {
+                var dom = parts.slice(i).join('.');
+                document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=.' + dom;
+                document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=' + dom;
             }
         }
 
-        // Helper to check language and toggle html.lang-hi / html.lang-en immediately
-        function updateLangClass() {
-            var isHindi = true;
+        function readPreferredLang() {
+            try {
+                var stored = localStorage.getItem('hfa_preferred_lang');
+                if (stored === 'en' || stored === 'hi') {
+                    return stored;
+                }
+            } catch (e) {}
+
             var cookies = document.cookie.split(';');
+            var found = null;
             for (var c = 0; c < cookies.length; c++) {
                 var ck = cookies[c].trim();
                 if (ck.indexOf('googtrans=') === 0) {
-                    isHindi = (ck.indexOf('/en/hi') !== -1 || ck.indexOf('/auto/hi') !== -1);
-                    break;
+                    var val = ck.substring('googtrans='.length);
+                    if (val.indexOf('/en/en') !== -1 || val.indexOf('/auto/en') !== -1) {
+                        return 'en';
+                    }
+                    if (val.indexOf('/en/hi') !== -1 || val.indexOf('/auto/hi') !== -1) {
+                        found = 'hi';
+                    }
                 }
             }
+            return found || 'hi';
+        }
+
+        function setPreferredLang(lang) {
+            var normalized = (lang === 'en') ? 'en' : 'hi';
+            try {
+                localStorage.setItem('hfa_preferred_lang', normalized);
+            } catch (e) {}
+            clearDomainGoogtransCookies();
+            var target = (normalized === 'en') ? '/en/en' : '/en/hi';
+            document.cookie = 'googtrans=' + target + '; path=/; SameSite=Lax';
+            return normalized;
+        }
+
+        window.__gtSetLang = setPreferredLang;
+        window.__gtGetLang = readPreferredLang;
+
+        // Always wipe conflicting domain-level googtrans cookies and enforce a single host-only cookie
+        var initialLang = readPreferredLang();
+        setPreferredLang(initialLang);
+
+        // Helper to check language and toggle html.lang-hi / html.lang-en immediately
+        function updateLangClass() {
+            var isHindi = (readPreferredLang() === 'hi');
             if (isHindi) {
                 document.documentElement.classList.add('lang-hi');
                 document.documentElement.classList.remove('lang-en');
