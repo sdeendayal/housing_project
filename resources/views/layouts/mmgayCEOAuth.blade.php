@@ -46,6 +46,22 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
+
+        /* Prevent @tailwindcss/forms default vertical padding from clipping text in compact selects/inputs */
+        select.h-8,
+        select.h-9,
+        input.h-8,
+        input.h-9 {
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            line-height: 1.3 !important;
+        }
+
+        select.h-8,
+        select.h-9 {
+            padding-right: 2rem !important;
+            background-position: right 0.5rem center;
+        }
     </style>
     <!-- Shared Configuration -->
     <script id="tailwind-config">

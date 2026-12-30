@@ -66,365 +66,203 @@
         );
     @endphp
 
-    <main class="mt-[68px] min-h-screen bg-slate-50 p-4
-                 lg:ml-[230px] lg:w-[calc(100%-230px)] lg:p-5">
+    <main class="mt-[68px] min-h-screen bg-slate-50 p-3 lg:ml-[230px] lg:w-[calc(100%-230px)] lg:p-4">
 
-        <div class="mx-auto max-w-[1900px]">
+        <div class="mx-auto max-w-[1900px] space-y-3">
 
-            {{-- Breadcrumb --}}
-            <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-slate-500 print:hidden">
+            {{-- Combined Compact Header + Filters Card --}}
+            <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm print:border-0 print:shadow-none">
 
-                <a href="{{ url('/district-ceo/dashboard/' . ($phase ?? 'all')) }}"
-                    class="font-medium transition hover:text-blue-600">
-                    Dashboard
-                </a>
-
-                <span class="material-symbols-outlined text-[16px]">
-                    chevron_right
-                </span>
-
-                <span class="font-semibold text-slate-800">
-                    Applicants Report
-                </span>
-
-            </div>
-
-            {{-- Header --}}
-            <section
-                class="mb-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm print:border-0 print:shadow-none">
-
-                <div class="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
-
-                    <div class="flex items-start gap-4">
-
-                        <div
-                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 print:hidden">
-
-                            <span class="material-symbols-outlined text-[26px] text-indigo-600">
-                                groups
-                            </span>
-
+                {{-- Top Bar --}}
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 print:hidden">
+                            <span class="material-symbols-outlined text-[19px] text-indigo-600">groups</span>
                         </div>
 
-                        <div>
-                            <h1 class="text-2xl font-bold tracking-tight text-slate-900">
-                                Applicants Report
-                            </h1>
-
-                            <p class="mt-1 text-sm text-slate-500">
-                                Applicant, allotment, approval and registry details
-                            </p>
-
-                            <div class="mt-2 flex flex-wrap gap-2">
-
-                                <span
-                                    class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <h1 class="text-base font-bold tracking-tight text-slate-900 leading-tight">
+                                    Applicants Report
+                                </h1>
+                                <span class="inline-flex items-center rounded-md bg-blue-50 border border-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700 whitespace-nowrap">
                                     {{ ($phase ?? 'all') === 'all' ? 'All Phases' : 'Phase ' . $phase }}
                                 </span>
-
                                 @if (!empty($villageId))
                                     @php
-                                        $selectedVillage = collect($villages ?? [])->firstWhere(
-                                            'VillageId',
-                                            $villageId,
-                                        );
+                                        $selectedVillage = collect($villages ?? [])->firstWhere('VillageId', $villageId);
                                     @endphp
-
                                     @if ($selectedVillage)
-                                        <span
-                                            class="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                                        <span class="inline-flex items-center rounded-md bg-emerald-50 border border-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700 whitespace-nowrap">
                                             {{ $selectedVillage->VillageName }}
                                         </span>
                                     @endif
                                 @endif
-
                             </div>
+                            <p class="mt-0.5 flex flex-wrap items-center gap-1 text-[10.5px] text-slate-500 leading-tight">
+                                <a href="{{ url('/district-ceo/dashboard/' . ($phase ?? 'all')) }}" class="hover:text-blue-600 print:hidden">Dashboard</a>
+                                <span class="print:hidden">&rsaquo;</span>
+                                <span>Applicant, allotment, approval and registry details</span>
+                            </p>
                         </div>
-
                     </div>
 
-                    {{-- Export Buttons --}}
-                    <div class="flex flex-wrap items-center gap-3">
-
+                    {{-- Compact Export Buttons --}}
+                    <div class="flex flex-wrap shrink-0 items-center gap-1.5 print:hidden">
                         <a href="{{ route('district.dashboard.applicants.excel', request()->query()) }}"
-                            class="download-export-link inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 hover:shadow-sm">
-
-                            <span class="material-symbols-outlined text-[19px]">
-                                description
-                            </span>
-
+                            class="download-export-link inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-600 hover:text-white whitespace-nowrap">
+                            <span class="material-symbols-outlined text-[15px]">description</span>
                             <span>Excel</span>
                         </a>
 
                         <a href="{{ route('district.dashboard.applicants.csv', request()->query()) }}"
-                            class="download-export-link inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-100 hover:shadow-sm">
-
-                            <span class="material-symbols-outlined text-[19px]">
-                                table_view
-                            </span>
-
+                            class="download-export-link inline-flex h-8 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-600 hover:text-white whitespace-nowrap">
+                            <span class="material-symbols-outlined text-[15px]">table_view</span>
                             <span>CSV</span>
                         </a>
-                        <div id="exportLoader"
-                            class="fixed inset-0 z-[9999] hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm">
-
-                            <div class="flex min-w-[300px] flex-col items-center rounded-2xl bg-white px-8 py-7 shadow-2xl">
-
-                                <div
-                                    class="h-12 w-12 animate-spin rounded-full border-4 border-slate-200 border-t-indigo-600">
-                                </div>
-
-                                <h3 class="mt-4 text-base font-bold text-slate-800">
-                                    Preparing Download
-                                </h3>
-
-                                <p class="mt-1 text-center text-sm text-slate-500">
-                                    Please wait while your report is being generated.
-                                </p>
-
-                            </div>
-                        </div>
 
                         <a href="{{ route('district.dashboard.applicants.print', $exportFilters) }}" target="_blank"
-                            class="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-100">
-
-                            <span class="material-symbols-outlined text-[19px]">
-                                picture_as_pdf
-                            </span>
-
+                            class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-2.5 text-xs font-semibold text-red-700 transition hover:bg-red-600 hover:text-white whitespace-nowrap">
+                            <span class="material-symbols-outlined text-[15px]">picture_as_pdf</span>
                             PDF
                         </a>
 
+                        <div id="exportLoader"
+                            class="fixed inset-0 z-[9999] hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm">
+                            <div class="flex min-w-[300px] flex-col items-center rounded-2xl bg-white px-8 py-7 shadow-2xl">
+                                <div class="h-12 w-12 animate-spin rounded-full border-4 border-slate-200 border-t-indigo-600"></div>
+                                <h3 class="mt-4 text-base font-bold text-slate-800">Preparing Download</h3>
+                                <p class="mt-1 text-center text-sm text-slate-500">Please wait while your report is being generated.</p>
+                            </div>
+                        </div>
                     </div>
-
                 </div>
 
-            </section>
-
-            {{-- Filters --}}
-            <section class="mb-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm print:hidden">
-
-                <div class="mb-4 flex items-center justify-between gap-3">
-
-                    <div>
-                        <h2 class="font-bold text-slate-900">
-                            Filter Applicants
-                        </h2>
-
-                        <p class="mt-0.5 text-xs text-slate-500">
-                            Select filters and click Apply Filters
-                        </p>
-                    </div>
-
-                    <span class="material-symbols-outlined text-slate-400">
-                        filter_alt
-                    </span>
-
-                </div>
-
+                {{-- Compact Responsive Filters --}}
                 <form id="applicantFilterForm" method="GET"
-                    action="{{ route('district.dashboard.applicants', ['type' => 'applicants']) }}">
+                    action="{{ route('district.dashboard.applicants', ['type' => 'applicants']) }}"
+                    class="bg-slate-50/60 px-4 py-2.5 print:hidden">
 
-                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
+                    <div class="grid grid-cols-1 items-end gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-[minmax(86px,0.7fr)_minmax(115px,1fr)_minmax(115px,1fr)_minmax(90px,0.75fr)_minmax(130px,1.2fr)_minmax(88px,0.7fr)_auto]">
 
                         {{-- Phase --}}
-                        <div>
-                            <label for="phase_filter"
-                                class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <div class="min-w-0">
+                            <label for="phase_filter" class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
                                 Phase
                             </label>
-
                             <select id="phase_filter" name="phase"
-                                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-
-                                <option value="all" @selected(($phase ?? 'all') === 'all')>
-                                    All Phases
-                                </option>
-
+                                class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 pr-8 py-0 text-xs font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                                <option value="all" @selected(($phase ?? 'all') === 'all')>All Phases</option>
                                 @foreach ([1, 2, 3] as $phaseOption)
                                     <option value="{{ $phaseOption }}" @selected((string) ($phase ?? 'all') === (string) $phaseOption)>
                                         Phase {{ $phaseOption }}
                                     </option>
                                 @endforeach
-
                             </select>
                         </div>
 
                         {{-- Village --}}
-                        <div>
-                            <label for="village_filter"
-                                class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <div class="min-w-0">
+                            <label for="village_filter" class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
                                 Village
                             </label>
-
                             <select id="village_filter" name="village_id"
-                                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-
-                                <option value="">
-                                    All Villages
-                                </option>
-
+                                class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 pr-8 py-0 text-xs font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                                <option value="">All Villages</option>
                                 @foreach ($villages ?? [] as $village)
                                     <option value="{{ $village->VillageId }}" data-phase="{{ $village->phase }}"
                                         @selected((string) ($villageId ?? '') === (string) $village->VillageId)>
-
                                         {{ $village->VillageName }}
-
                                         @if (($phase ?? 'all') === 'all')
                                             (Phase {{ $village->phase }})
                                         @endif
                                     </option>
                                 @endforeach
-
                             </select>
                         </div>
 
                         {{-- Status --}}
-                        <div>
-                            <label for="status_filter"
-                                class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <div class="min-w-0">
+                            <label for="status_filter" class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
                                 Status
                             </label>
-
                             <select id="status_filter" name="status"
-                                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-
-                                <option value="all_applicants" @selected(($status ?? 'allotted') === 'all_applicants')>
-                                    All Applicants
-                                </option>
-
-                                <option value="allotted" @selected(($status ?? 'allotted') === 'allotted')>
-                                    Allotted
-                                </option>
-
-                                <option value="approved_paid" @selected(($status ?? '') === 'approved_paid')>
-                                    Approved & Paid
-                                </option>
-
-                                <option value="approved_unpaid" @selected(($status ?? '') === 'approved_unpaid')>
-                                    Approved & Unpaid
-                                </option>
-
-                                <option value="pending" @selected(($status ?? '') === 'pending')>
-                                    Yet to be Approved
-                                </option>
-
-                                <option value="rejected" @selected(($status ?? '') === 'rejected')>
-                                    Rejected
-                                </option>
-
-                                <option value="cancelled" @selected(($status ?? '') === 'cancelled')>
-                                    Cancelled
-                                </option>
-
-                                <option value="registry_allotted" @selected(($status ?? '') === 'registry_allotted')>
-                                    Registry To Be Done
-                                </option>
-
-                                <option value="registry_done" @selected(($status ?? '') === 'registry_done')>
-                                    Registry Done
-                                </option>
-
-                                <option value="registry_pending" @selected(($status ?? '') === 'registry_pending')>
-                                    Registry Pending
-                                </option>
-
+                                class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 pr-8 py-0 text-xs font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                                <option value="all_applicants" @selected(($status ?? 'allotted') === 'all_applicants')>All Applicants</option>
+                                <option value="allotted" @selected(($status ?? 'allotted') === 'allotted')>Allotted</option>
+                                <option value="approved_paid" @selected(($status ?? '') === 'approved_paid')>Approved &amp; Paid</option>
+                                <option value="approved_unpaid" @selected(($status ?? '') === 'approved_unpaid')>Approved &amp; Unpaid</option>
+                                <option value="pending" @selected(($status ?? '') === 'pending')>Yet to be Approved</option>
+                                <option value="rejected" @selected(($status ?? '') === 'rejected')>Rejected</option>
+                                <option value="cancelled" @selected(($status ?? '') === 'cancelled')>Cancelled</option>
+                                <option value="registry_allotted" @selected(($status ?? '') === 'registry_allotted')>Registry To Be Done</option>
+                                <option value="registry_done" @selected(($status ?? '') === 'registry_done')>Registry Done</option>
+                                <option value="registry_pending" @selected(($status ?? '') === 'registry_pending')>Registry Pending</option>
                             </select>
                         </div>
 
                         {{-- Caste --}}
-                        <div>
-                            <label for="caste_filter"
-                                class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                                Caste / Category
+                        <div class="min-w-0">
+                            <label for="caste_filter" class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                                Caste
                             </label>
-
                             <select id="caste_filter" name="caste"
-                                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-
-                                <option value="">All Categories</option>
-
+                                class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 pr-8 py-0 text-xs font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                                <option value="">All</option>
                                 @foreach (['SC', 'Ghumantu', 'Widow', 'Others'] as $casteOption)
                                     <option value="{{ $casteOption }}" @selected(($caste ?? '') === $casteOption)>
                                         {{ $casteOption }}
                                     </option>
                                 @endforeach
-
                             </select>
                         </div>
 
                         {{-- Search --}}
-                        <div>
-                            <label for="search_filter"
-                                class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <div class="min-w-0">
+                            <label for="search_filter" class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
                                 Search
                             </label>
-
                             <div class="relative">
-
-                                <span
-                                    class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[19px] text-slate-400">
+                                <span class="material-symbols-outlined pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[16px] text-slate-400">
                                     search
                                 </span>
-
                                 <input id="search_filter" type="text" name="search" value="{{ $search ?? '' }}"
-                                    placeholder="Name, mobile, registration..."
-                                    class="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-
+                                    placeholder="Name, mobile, reg..."
+                                    class="h-9 w-full rounded-lg border border-slate-300 bg-white py-0 pl-8 pr-2.5 text-xs text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                             </div>
                         </div>
 
                         {{-- Per Page --}}
-                        <div>
-                            <label for="per_page_filter"
-                                class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                                Records Per Page
+                        <div class="min-w-0">
+                            <label for="per_page_filter" class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                                Show
                             </label>
-
                             <select id="per_page_filter" name="per_page"
-                                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-
+                                class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 pr-8 py-0 text-xs font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                 @foreach ([25, 50, 100, 200] as $pageSize)
                                     <option value="{{ $pageSize }}" @selected((int) ($perPage ?? 50) === $pageSize)>
-                                        {{ $pageSize }} Records
+                                        {{ $pageSize }} / pg
                                     </option>
                                 @endforeach
-
                             </select>
                         </div>
 
+                        {{-- Actions --}}
+                        <div class="flex items-center gap-1.5 sm:col-span-2 md:col-span-3 lg:col-span-2 xl:col-span-1">
+                            <button type="submit"
+                                class="inline-flex h-9 flex-1 xl:flex-none items-center justify-center gap-1 rounded-lg bg-blue-600 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 whitespace-nowrap">
+                                <span class="material-symbols-outlined text-[15px]">filter_alt</span>
+                                Apply
+                            </button>
+
+                            <a href="{{ route('district.dashboard.report', ['type' => 'applicants', 'phase' => 'all', 'status' => 'allotted']) }}"
+                                title="Reset Filters"
+                                class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-600">
+                                <span class="material-symbols-outlined text-[17px]">restart_alt</span>
+                            </a>
+                        </div>
                     </div>
-
-                    <div class="mt-5 flex flex-wrap justify-end gap-2">
-
-                        <a href="{{ route('district.dashboard.report', [
-                            'type' => 'applicants',
-                            'phase' => 'all',
-                            'status' => 'allotted',
-                        ]) }}"
-                            class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
-
-                            <span class="material-symbols-outlined text-[19px]">
-                                restart_alt
-                            </span>
-
-                            Reset
-                        </a>
-
-                        <button type="submit"
-                            class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
-
-                            <span class="material-symbols-outlined text-[19px]">
-                                filter_alt
-                            </span>
-
-                            Apply Filters
-                        </button>
-
-                    </div>
-
                 </form>
-
             </section>
 
             {{-- Status Summary Cards --}}
@@ -513,7 +351,7 @@
                 ];
             @endphp
 
-            <section class="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-10 print:hidden">
+            <section class="mb-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-10 print:hidden">
                 @foreach ($summaryCards as $card)
                     @php
                         $cardFilters = array_filter(
@@ -532,188 +370,78 @@
                     @endphp
 
                     <a href="{{ route('district.dashboard.applicants', $cardFilters) }}"
-                        class="group rounded-xl border p-3 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md
+                        class="group flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 shadow-sm transition hover:-translate-y-0.5 hover:shadow
                             {{ $card['classes'] }}
                             {{ $isActive ? 'ring-2 ring-blue-500 ring-offset-1' : '' }}">
-
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0">
-                                <p class="min-h-[30px] text-[10px] font-bold uppercase leading-4 tracking-wide">
-                                    {{ $card['label'] }}
-                                </p>
-
-                                <p class="mt-1 text-xl font-extrabold leading-none">
-                                    {{ number_format((int) $card['count']) }}
-                                </p>
-                            </div>
-
-                            <span
-                                class="material-symbols-outlined flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[18px] {{ $card['icon_classes'] }}">
-                                {{ $card['icon'] }}
-                            </span>
+                        <div class="min-w-0">
+                            <p class="truncate text-[9px] font-bold uppercase tracking-wide leading-tight">
+                                {{ $card['label'] }}
+                            </p>
+                            <p class="mt-0.5 text-base font-extrabold leading-none tabular-nums">
+                                {{ number_format((int) $card['count']) }}
+                            </p>
                         </div>
+
+                        <span class="material-symbols-outlined flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[16px] {{ $card['icon_classes'] }}">
+                            {{ $card['icon'] }}
+                        </span>
                     </a>
                 @endforeach
             </section>
 
-            {{-- Table Header --}}
-            <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-
-                <p class="text-sm text-slate-600">
-
+            {{-- Table Meta --}}
+            <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                <p class="text-[11px] text-slate-600">
                     Showing
-
-                    <span class="font-semibold text-slate-900">
-                        {{ number_format($applicants->firstItem() ?? 0) }}
-                    </span>
-
+                    <span class="font-semibold text-slate-900 tabular-nums">{{ number_format($applicants->firstItem() ?? 0) }}</span>
                     to
-
-                    <span class="font-semibold text-slate-900">
-                        {{ number_format($applicants->lastItem() ?? 0) }}
-                    </span>
-
+                    <span class="font-semibold text-slate-900 tabular-nums">{{ number_format($applicants->lastItem() ?? 0) }}</span>
                     of
-
-                    <span class="font-semibold text-slate-900">
-                        {{ number_format($applicants->total() ?? 0) }}
-                    </span>
-
+                    <span class="font-semibold text-slate-900 tabular-nums">{{ number_format($applicants->total() ?? 0) }}</span>
                     applicants
-
                 </p>
-
-                <p class="text-xs text-slate-500 print:hidden">
-                    Scroll horizontally to view all columns
-                </p>
-
             </div>
 
-            {{-- Applicant Table --}}
-            <section
-                class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm print:border-0 print:shadow-none">
+            {{-- Compact Applicant Table (All data preserved, ~50% tighter width) --}}
+            <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm print:border-0 print:shadow-none">
 
                 <div class="overflow-x-auto">
-
-                    <table id="applicantReportTable" class="w-full min-w-[2900px] border-collapse text-sm">
-
-                        <thead class="bg-slate-800 text-xs uppercase tracking-wide text-white">
-
+                    <table id="applicantReportTable" class="w-full min-w-[1180px] border-collapse text-[11px]">
+                        <thead class="bg-slate-800 text-[9.5px] font-bold uppercase tracking-wide text-white">
                             <tr>
-                                <th class="border-r border-slate-700 px-4 py-4 text-center">
-                                    #
-                                </th>
-
-                                <th class="border-r border-slate-700 px-4 py-4 text-left">
-                                    Registration No.
-                                </th>
-
-                                <th class="border-r border-slate-700 px-4 py-4 text-left">
-                                    Applicant Name
-                                </th>
-
-                                <th class="border-r border-slate-700 px-4 py-4 text-left">
-                                    Relation
-                                </th>
-
-                                <th class="border-r border-slate-700 px-4 py-4 text-left">
-                                    Father / Husband
-                                </th>
-
-                                <th class="border-r border-slate-700 px-4 py-4 text-center">
-                                    Gender
-                                </th>
-
-                                <th class="border-r border-slate-700 px-4 py-4 text-center">
-                                    Caste
-                                </th>
-
-                                <th class="border-r border-slate-700 px-4 py-4 text-left">
-                                    Mobile No.
-                                </th>
-
-                                <th class="border-r border-slate-700 px-4 py-4 text-left">
-                                    PPP ID
-                                </th>
-
-                                <th class="border-r border-slate-700 px-4 py-4 text-left">
-                                    Member ID
-                                </th>
-
-                                <th class="border-r border-slate-700 px-4 py-4 text-center">
-                                    Phase
-                                </th>
-
-                                <th class="border-r border-slate-700 px-4 py-4 text-left">
-                                    Village
-                                </th>
-
-                                <th class="border-r border-slate-700 px-4 py-4 text-center">
-                                    Plot No.
-                                </th>
-
-                                <th class="border-r border-slate-700 px-4 py-4 text-center">
-                                    Allotment
-                                </th>
-
-                                <th class="border-r border-slate-700 px-4 py-4 text-center">
-                                    Applicant Status
-                                </th>
-
-                                <th class="border-r border-slate-700 px-4 py-4 text-center">
-                                    Payment
-                                </th>
-
-                                <th class="border-r border-slate-700 px-4 py-4 text-center">
-                                    Registry
-                                </th>
-
-                                <th class="border-r border-slate-700 px-4 py-4 text-left">
-                                    Remarks
-                                </th>
-
-                                <th class="border-r border-slate-700 px-4 py-4 text-left">
-                                    DC Remarks
-                                </th>
-
-                                <th class="border-r border-slate-700 px-4 py-4 text-left">
-                                    Address
-                                </th>
-
-                                <th class="px-4 py-4 text-center">
-                                    Created Date
-                                </th>
+                                <th class="w-10 border-r border-slate-700 px-2 py-2 text-center">#</th>
+                                <th class="border-r border-slate-700 px-2.5 py-2 text-left whitespace-nowrap">Reg. / Date</th>
+                                <th class="border-r border-slate-700 px-2.5 py-2 text-left whitespace-nowrap">Applicant / Guardian</th>
+                                <th class="border-r border-slate-700 px-2 py-2 text-left whitespace-nowrap">Demo / Caste</th>
+                                <th class="border-r border-slate-700 px-2.5 py-2 text-left whitespace-nowrap">Mobile / PPP / Member</th>
+                                <th class="border-r border-slate-700 px-2.5 py-2 text-left whitespace-nowrap">Village / Phase / Plot</th>
+                                <th class="border-r border-slate-700 px-2 py-2 text-center whitespace-nowrap">Allotment / Status</th>
+                                <th class="border-r border-slate-700 px-2 py-2 text-center whitespace-nowrap">Payment</th>
+                                <th class="border-r border-slate-700 px-2 py-2 text-center whitespace-nowrap">Registry</th>
+                                <th class="border-r border-slate-700 px-2.5 py-2 text-left">Remarks / DC</th>
+                                <th class="px-2.5 py-2 text-left">Address</th>
                             </tr>
-
                         </thead>
 
-                        <tbody class="divide-y divide-slate-200">
-
+                        <tbody class="divide-y divide-slate-100">
                             @forelse ($applicants as $applicant)
-
                                 @php
                                     $applicantStatus = $applicant->ApplicantStatus ?? 'Yet to be Approved';
 
                                     $statusClass = match ($applicantStatus) {
-                                        'Approved & Paid' => 'bg-emerald-100 text-emerald-700',
-
-                                        'Approved & Unpaid' => 'bg-cyan-100 text-cyan-700',
-
-                                        'Rejected' => 'bg-red-100 text-red-700',
-
-                                        'Cancelled' => 'bg-slate-200 text-slate-700',
-
-                                        default => 'bg-amber-100 text-amber-700',
+                                        'Approved & Paid' => 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+                                        'Approved & Unpaid' => 'bg-cyan-50 text-cyan-700 border border-cyan-200',
+                                        'Rejected' => 'bg-red-50 text-red-700 border border-red-200',
+                                        'Cancelled' => 'bg-slate-100 text-slate-700 border border-slate-200',
+                                        default => 'bg-amber-50 text-amber-700 border border-amber-200',
                                     };
 
                                     $registryStatus = $applicant->RegistryStatus ?? 'Not Applicable';
 
                                     $registryClass = match ($registryStatus) {
-                                        'Registry Done' => 'bg-emerald-100 text-emerald-700',
-
-                                        'Registry Pending' => 'bg-orange-100 text-orange-700',
-
-                                        default => 'bg-slate-100 text-slate-600',
+                                        'Registry Done' => 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+                                        'Registry Pending' => 'bg-orange-50 text-orange-700 border border-orange-200',
+                                        default => 'bg-slate-100 text-slate-600 border border-slate-200',
                                     };
 
                                     $paymentStatus =
@@ -724,196 +452,132 @@
                                                 : 'Not Applicable');
 
                                     $paymentClass = match ($paymentStatus) {
-                                        'Paid' => 'bg-emerald-100 text-emerald-700',
-
-                                        'Unpaid' => 'bg-amber-100 text-amber-700',
-
-                                        default => 'bg-slate-100 text-slate-600',
+                                        'Paid' => 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+                                        'Unpaid' => 'bg-amber-50 text-amber-700 border border-amber-200',
+                                        default => 'bg-slate-100 text-slate-600 border border-slate-200',
                                     };
+
+                                    $normalizedCaste = in_array(strtolower(trim((string) $applicant->Caste)), ['sc', 'ghumantu', 'widow'], true)
+                                        ? ucfirst(strtolower(trim((string) $applicant->Caste)))
+                                        : 'Others';
                                 @endphp
 
-                                <tr class="transition hover:bg-blue-50/70">
-
-                                    <td
-                                        class="whitespace-nowrap border-r border-slate-100 px-4 py-3 text-center text-slate-500">
+                                <tr class="bg-white transition hover:bg-blue-50/45 align-top">
+                                    <td class="whitespace-nowrap border-r border-slate-100 px-2 py-1.5 text-center text-slate-500 tabular-nums">
                                         {{ ($applicants->firstItem() ?? 1) + $loop->index }}
                                     </td>
 
-                                    <td
-                                        class="whitespace-nowrap border-r border-slate-100 px-4 py-3 font-semibold text-slate-800">
-                                        {{ $applicant->RegistrationNo ?: '—' }}
+                                    <td class="whitespace-nowrap border-r border-slate-100 px-2.5 py-1.5">
+                                        <p class="font-semibold text-slate-800 leading-tight">{{ $applicant->RegistrationNo ?: '—' }}</p>
+                                        <p class="mt-0.5 text-[10px] text-slate-400 leading-tight tabular-nums">
+                                            {{ !empty($applicant->CreatedDate) ? \Carbon\Carbon::parse($applicant->CreatedDate)->format('d-m-Y') : '—' }}
+                                        </p>
                                     </td>
 
-                                    <td
-                                        class="whitespace-nowrap border-r border-slate-100 px-4 py-3 font-semibold text-slate-900">
-                                        {{ $applicant->OwnerName ?: '—' }}
+                                    <td class="border-r border-slate-100 px-2.5 py-1.5 whitespace-nowrap">
+                                        <p class="font-semibold text-slate-900 leading-tight">{{ $applicant->OwnerName ?: '—' }}</p>
+                                        <p class="mt-0.5 text-[10px] text-slate-500 leading-tight">
+                                            {{ $applicant->Relation ? $applicant->Relation . ': ' : '' }}{{ $applicant->FatherHusbandName ?: '—' }}
+                                        </p>
                                     </td>
 
-                                    <td class="whitespace-nowrap border-r border-slate-100 px-4 py-3 text-slate-700">
-                                        {{ $applicant->Relation ?: '—' }}
+                                    <td class="whitespace-nowrap border-r border-slate-100 px-2 py-1.5">
+                                        <p class="text-[10.5px] text-slate-700 leading-tight">{{ $applicant->Gender ?: '—' }}</p>
+                                        <span class="mt-0.5 inline-flex rounded-full bg-slate-100 px-1.5 py-0.5 text-[9.5px] font-semibold text-slate-700 leading-none">
+                                            {{ $normalizedCaste }}
+                                        </span>
                                     </td>
 
-                                    <td class="whitespace-nowrap border-r border-slate-100 px-4 py-3 text-slate-700">
-                                        {{ $applicant->FatherHusbandName ?: '—' }}
+                                    <td class="whitespace-nowrap border-r border-slate-100 px-2.5 py-1.5 tabular-nums">
+                                        <p class="font-semibold text-slate-800 leading-tight">{{ $applicant->MobileNo ?: '—' }}</p>
+                                        <p class="mt-0.5 text-[9.5px] text-slate-500 leading-tight">
+                                            PPP: {{ $applicant->PPPId ?: '—' }}
+                                            @if ($applicant->MemberId)
+                                                &middot; M: {{ $applicant->MemberId }}
+                                            @endif
+                                        </p>
                                     </td>
 
-                                    <td class="whitespace-nowrap border-r border-slate-100 px-4 py-3 text-center">
-                                        {{ $applicant->Gender ?: '—' }}
+                                    <td class="whitespace-nowrap border-r border-slate-100 px-2.5 py-1.5">
+                                        <p class="font-semibold text-slate-800 leading-tight">{{ $applicant->VillageName ?: '—' }}</p>
+                                        <p class="mt-0.5 flex items-center gap-1 text-[9.5px] leading-tight">
+                                            <span class="font-semibold text-blue-700">{{ $applicant->Phase ? 'Ph ' . $applicant->Phase : '—' }}</span>
+                                            <span class="text-slate-300">|</span>
+                                            <span class="font-bold text-indigo-700">{{ $applicant->FlatNo ?: '—' }}</span>
+                                        </p>
                                     </td>
 
-                                    <td class="whitespace-nowrap border-r border-slate-100 px-4 py-3 text-center">
-                                        {{ in_array(strtolower(trim((string) $applicant->Caste)), ['sc', 'ghumantu', 'widow'], true)
-    ? ucfirst(strtolower(trim((string) $applicant->Caste)))
-    : 'Others' }}
-                                    </td>
-
-                                    <td class="whitespace-nowrap border-r border-slate-100 px-4 py-3">
-                                        {{ $applicant->MobileNo ?: '—' }}
-                                    </td>
-
-                                    <td class="whitespace-nowrap border-r border-slate-100 px-4 py-3">
-                                        {{ $applicant->PPPId ?: '—' }}
-                                    </td>
-
-                                    <td class="whitespace-nowrap border-r border-slate-100 px-4 py-3">
-                                        {{ $applicant->MemberId ?: '—' }}
-                                    </td>
-
-                                    <td
-                                        class="whitespace-nowrap border-r border-slate-100 px-4 py-3 text-center font-semibold text-blue-700">
-                                        {{ $applicant->Phase ? 'Phase ' . $applicant->Phase : '—' }}
-                                    </td>
-
-                                    <td
-                                        class="whitespace-nowrap border-r border-slate-100 px-4 py-3 font-medium text-slate-800">
-                                        {{ $applicant->VillageName ?: '—' }}
-                                    </td>
-
-                                    <td
-                                        class="whitespace-nowrap border-r border-slate-100 px-4 py-3 text-center font-semibold text-indigo-700">
-                                        {{ $applicant->FlatNo ?: '—' }}
-                                    </td>
-
-                                    <td class="whitespace-nowrap border-r border-slate-100 px-4 py-3 text-center">
-                                        {{ $applicant->AllotmentStatus ?? 'Not Allotted' }}
-                                    </td>
-
-                                    <td class="whitespace-nowrap border-r border-slate-100 px-4 py-3 text-center">
-
-                                        <span
-                                            class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold {{ $statusClass }}">
+                                    <td class="whitespace-nowrap border-r border-slate-100 px-2 py-1.5 text-center">
+                                        <span class="inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap {{ $statusClass }}">
                                             {{ $applicantStatus }}
                                         </span>
-
+                                        <p class="mt-0.5 text-[9.5px] text-slate-500 leading-tight">
+                                            {{ $applicant->AllotmentStatus ?? 'Not Allotted' }}
+                                        </p>
                                     </td>
 
-                                    <td class="whitespace-nowrap border-r border-slate-100 px-4 py-3 text-center">
-
-                                        <span
-                                            class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold {{ $paymentClass }}">
+                                    <td class="whitespace-nowrap border-r border-slate-100 px-2 py-1.5 text-center">
+                                        <span class="inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $paymentClass }}">
                                             {{ $paymentStatus }}
                                         </span>
-
                                     </td>
 
-                                    <td class="whitespace-nowrap border-r border-slate-100 px-4 py-3 text-center">
-
-                                        <span
-                                            class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold {{ $registryClass }}">
+                                    <td class="whitespace-nowrap border-r border-slate-100 px-2 py-1.5 text-center">
+                                        <span class="inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $registryClass }}">
                                             {{ $registryStatus }}
                                         </span>
-
                                         @if ($registryStatus === 'Registry Done')
                                             @if (!empty($applicant->RegistaryNumber))
-                                                <div class="mt-2 text-xs font-bold text-slate-800">
-                                                    Reg. No. : {{ $applicant->RegistaryNumber }}
+                                                <div class="mt-0.5 text-[9.5px] font-bold text-slate-700 leading-tight">
+                                                    #{{ $applicant->RegistaryNumber }}
                                                 </div>
                                             @endif
-
                                             @if (!empty($applicant->RegistaryDate))
-                                                <div class="text-[11px] text-slate-500">
+                                                <div class="text-[9px] text-slate-500 leading-tight tabular-nums">
                                                     {{ \Carbon\Carbon::parse($applicant->RegistaryDate)->format('d-m-Y') }}
                                                 </div>
                                             @endif
                                         @endif
-
                                     </td>
 
-                                    <td class="max-w-[320px] border-r border-slate-100 px-4 py-3 text-slate-700">
-
+                                    <td class="min-w-[140px] max-w-[200px] border-r border-slate-100 px-2.5 py-1.5 text-[10px] leading-snug text-slate-600">
                                         <div class="line-clamp-2" title="{{ $applicant->Remarks }}">
-                                            {{ $applicant->Remarks ?: '—' }}
+                                            <span class="font-semibold text-slate-500">R:</span> {{ $applicant->Remarks ?: '—' }}
                                         </div>
-
+                                        @if (!empty($applicant->DCRemarks))
+                                            <div class="mt-0.5 line-clamp-1 text-slate-700" title="{{ $applicant->DCRemarks }}">
+                                                <span class="font-semibold text-slate-500">DC:</span> {{ $applicant->DCRemarks }}
+                                            </div>
+                                        @endif
                                     </td>
 
-                                    <td class="max-w-[320px] border-r border-slate-100 px-4 py-3 text-slate-700">
-
-                                        <div class="line-clamp-2" title="{{ $applicant->DCRemarks }}">
-                                            {{ $applicant->DCRemarks ?: '—' }}
-                                        </div>
-
-                                    </td>
-
-                                    <td class="max-w-[360px] border-r border-slate-100 px-4 py-3 text-slate-600">
-
+                                    <td class="min-w-[140px] max-w-[210px] px-2.5 py-1.5 text-[10px] leading-snug text-slate-600">
                                         <div class="line-clamp-2" title="{{ $applicant->OwnerAddress }}">
                                             {{ $applicant->OwnerAddress ?: '—' }}
                                         </div>
-
                                     </td>
-
-                                    <td class="whitespace-nowrap px-4 py-3 text-center text-slate-600">
-                                        {{ !empty($applicant->CreatedDate) ? \Carbon\Carbon::parse($applicant->CreatedDate)->format('d-m-Y') : '—' }}
-                                    </td>
-
                                 </tr>
-
                             @empty
-
                                 <tr>
-                                    <td colspan="21" class="px-6 py-16 text-center">
-
-                                        <div
-                                            class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100">
-
-                                            <span class="material-symbols-outlined text-[28px] text-slate-400">
-                                                person_search
-                                            </span>
-
+                                    <td colspan="11" class="px-6 py-10 text-center">
+                                        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
+                                            <span class="material-symbols-outlined text-[24px] text-slate-400">person_search</span>
                                         </div>
-
-                                        <h3 class="mt-4 font-semibold text-slate-800">
-                                            No applicants found
-                                        </h3>
-
-                                        <p class="mt-1 text-sm text-slate-500">
-                                            Try changing the selected filters.
-                                        </p>
-
+                                        <h3 class="mt-2.5 text-xs font-semibold text-slate-800">No applicants found</h3>
+                                        <p class="mt-0.5 text-[11px] text-slate-500">Try changing the selected filters.</p>
                                     </td>
                                 </tr>
                             @endforelse
-
                         </tbody>
-
                     </table>
-
                 </div>
 
                 @if ($applicants->hasPages())
-                    <div
-                        class="flex flex-col gap-4 border-t border-slate-200 bg-slate-50 px-5 py-4
-               sm:flex-row sm:items-center sm:justify-between print:hidden">
-
-                        <p class="text-sm text-slate-600">
-
-                        </p>
-
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/60 px-4 py-2 print:hidden">
+                        <p class="text-[11px] text-slate-500"></p>
                         <div class="overflow-x-auto">
                             {{ $applicants->onEachSide(1)->links('pagination::tailwind') }}
                         </div>
-
                     </div>
                 @endif
 

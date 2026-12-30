@@ -45,52 +45,35 @@
            border-r border-slate-200/80
            bg-gradient-to-b from-[#fbfcff] via-[#f7f9fd] to-[#f3f6fb]
            shadow-[8px_0_30px_rgba(15,23,42,0.035)]">
-    <!-- Sidebar Brand -->
-    <div class="border-b border-slate-200/70 bg-white/70 px-4 py-5 backdrop-blur-sm">
-        <div class="flex items-center gap-3">
-
-            <div
-                class="flex h-11 w-11 shrink-0 items-center justify-center
-                       rounded-[14px]
-                       bg-gradient-to-br from-blue-500 to-indigo-600
-                       text-white
-                       shadow-[0_8px_18px_rgba(79,70,229,0.22)]">
-
-                <span
-                    class="material-symbols-outlined text-[23px]"
-                    style="font-variation-settings:'FILL' 1;">
+    <!-- Sidebar Brand (aligned flush with 68px top header) -->
+    <div class="flex h-[68px] shrink-0 items-center border-b border-slate-200/70 bg-white/80 px-3.5 backdrop-blur-sm">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm shadow-indigo-200">
+                <span class="material-symbols-outlined text-[20px]" style="font-variation-settings:'FILL' 1;">
                     home_work
                 </span>
-
             </div>
-
             <div class="min-w-0">
-
-                <h1 class="truncate text-[16px] font-extrabold leading-tight text-slate-900">
+                <h1 class="truncate text-[14px] font-extrabold leading-tight text-slate-900">
                     MMGAY CEO
                 </h1>
-
-                <p
-                    class="mt-1 truncate text-[9px] font-extrabold uppercase
-                           tracking-[0.14em] text-indigo-500">
+                <p class="mt-0.5 truncate text-[8.5px] font-extrabold uppercase tracking-[0.14em] text-indigo-500">
                     Management Portal
                 </p>
-
             </div>
-
         </div>
     </div>
 
-    <!-- Navigation -->
-    <nav class="ceo-sidebar-scroll flex-1 overflow-y-auto bg-transparent px-3 py-4">
+    <!-- Navigation (All sections compact so items fit cleanly on laptop screens) -->
+    <nav class="ceo-sidebar-scroll flex-1 overflow-y-auto bg-transparent px-2 py-2.5">
 
         {{-- ================= Master ================= --}}
-        <div class="mb-5">
-            <p class="mb-2 px-3 text-[10px] font-extrabold uppercase tracking-[0.13em] text-slate-400">
+        <div class="mb-2.5">
+            <p class="mb-1 px-2.5 text-[9px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
                 Master
             </p>
 
-            <div class="space-y-1">
+            <div class="space-y-0.5">
 
                 {{-- Dashboard --}}
                 @php
@@ -98,35 +81,23 @@
                 @endphp
 
                 <a href="{{ route('district.dashboard') }}"
-                    class="group flex items-center gap-3 rounded-[12px]
-                           px-3 py-2.5 text-sm
-                           transition-all duration-200
+                    class="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-[11.5px] transition-all duration-150
                            {{ $dashboardActive
-                               ? 'bg-gradient-to-r from-indigo-500 to-indigo-600 text-white shadow-[0_8px_20px_rgba(79,70,229,.20)]'
+                               ? 'bg-gradient-to-r from-indigo-500 to-indigo-600 text-white shadow-sm shadow-indigo-200'
                                : 'text-slate-600 hover:bg-white hover:text-slate-900 hover:shadow-sm'
                            }}">
-
-                    <span
-                        class="material-symbols-outlined flex h-8 w-8 shrink-0
-                               items-center justify-center rounded-lg text-[20px]
+                    <span class="material-symbols-outlined flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[15px]
                                {{ $dashboardActive
-                                   ? 'bg-white/15 text-white'
+                                   ? 'bg-white/20 text-white'
                                    : 'bg-[#eef3f8] text-slate-500 group-hover:bg-indigo-50 group-hover:text-indigo-600'
                                }}"
                         style="font-variation-settings:'FILL' 1;">
-
                         dashboard
-
                     </span>
-
-                    <span class="flex-1 font-semibold">
-                        Dashboard
-                    </span>
-
+                    <span class="flex-1 truncate font-semibold leading-tight">Dashboard</span>
                     @if ($dashboardActive)
-                        <span class="h-2 w-2 shrink-0 rounded-full bg-white"></span>
+                        <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-white"></span>
                     @endif
-
                 </a>
 
                 {{-- Village Report --}}
@@ -135,24 +106,18 @@
                 @endphp
 
                 <a href="{{ route('district.dashboard.report', array_merge($sidebarCommonFilters, ['type' => 'villages'])) }}"
-                    class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200
+                    class="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-[11.5px] transition-all duration-150
                     {{ $sidebarItemClass(
                         $villageReportActive,
                         'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100 shadow-sm',
                     ) }}">
-
-                    <span
-                        class="material-symbols-outlined flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[20px]
+                    <span class="material-symbols-outlined flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[15px]
                         {{ $sidebarIconClass($villageReportActive, 'bg-blue-600 text-white') }}">
                         holiday_village
                     </span>
-
-                    <span class="flex-1 font-medium">
-                        Village Report
-                    </span>
-
+                    <span class="flex-1 truncate font-medium leading-tight">Village Report</span>
                     @if ($villageReportActive)
-                        <span class="h-2 w-2 shrink-0 rounded-full bg-blue-600"></span>
+                        <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600"></span>
                     @endif
                 </a>
 
@@ -162,24 +127,18 @@
                 @endphp
 
                 <a href="{{ $sidebarApplicantUrl('all_applicants') }}"
-                    class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200
+                    class="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-[11.5px] transition-all duration-150
                     {{ $sidebarItemClass(
                         $allApplicantsActive,
                         'bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-100 shadow-sm',
                     ) }}">
-
-                    <span
-                        class="material-symbols-outlined flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[20px]
+                    <span class="material-symbols-outlined flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[15px]
                         {{ $sidebarIconClass($allApplicantsActive, 'bg-indigo-600 text-white') }}">
                         groups
                     </span>
-
-                    <span class="flex-1 font-medium">
-                        Applicants Report
-                    </span>
-
+                    <span class="flex-1 truncate font-medium leading-tight">Applicants Report</span>
                     @if ($allApplicantsActive)
-                        <span class="h-2 w-2 shrink-0 rounded-full bg-indigo-600"></span>
+                        <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-600"></span>
                     @endif
                 </a>
 
@@ -187,12 +146,12 @@
         </div>
 
         {{-- ================= Allotment ================= --}}
-        <div class="mb-5">
-            <p class="mb-2 px-3 text-[10px] font-extrabold uppercase tracking-[0.13em] text-slate-400">
+        <div class="mb-2.5">
+            <p class="mb-1 px-2.5 text-[9px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
                 Allotment
             </p>
 
-            <div class="space-y-1">
+            <div class="space-y-0.5">
 
                 @php
                     $allotmentLinks = [
@@ -208,8 +167,7 @@
                             'status' => 'approved_paid',
                             'label' => 'Approved & Paid',
                             'icon' => 'paid',
-                            'active_item' =>
-                                'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-100 shadow-sm',
+                            'active_item' => 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-100 shadow-sm',
                             'active_icon' => 'bg-emerald-600 text-white',
                             'dot' => 'bg-emerald-600',
                         ],
@@ -254,21 +212,15 @@
                     @endphp
 
                     <a href="{{ $sidebarApplicantUrl($item['status']) }}"
-                        class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200
+                        class="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-[11.5px] transition-all duration-150
                         {{ $sidebarItemClass($active, $item['active_item']) }}">
-
-                        <span
-                            class="material-symbols-outlined flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[20px]
+                        <span class="material-symbols-outlined flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[15px]
                             {{ $sidebarIconClass($active, $item['active_icon']) }}">
                             {{ $item['icon'] }}
                         </span>
-
-                        <span class="flex-1 font-medium">
-                            {{ $item['label'] }}
-                        </span>
-
+                        <span class="flex-1 truncate font-medium leading-tight">{{ $item['label'] }}</span>
                         @if ($active)
-                            <span class="h-2 w-2 shrink-0 rounded-full {{ $item['dot'] }}"></span>
+                            <span class="h-1.5 w-1.5 shrink-0 rounded-full {{ $item['dot'] }}"></span>
                         @endif
                     </a>
                 @endforeach
@@ -277,12 +229,12 @@
         </div>
 
         {{-- ================= Registration ================= --}}
-        <div class="mb-5">
-            <p class="mb-2 px-3 text-[10px] font-extrabold uppercase tracking-[0.13em] text-slate-400">
+        <div class="mb-2.5">
+            <p class="mb-1 px-2.5 text-[9px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
                 Registration
             </p>
 
-            <div class="space-y-1">
+            <div class="space-y-0.5">
 
                 @php
                     $registrationLinks = [
@@ -304,7 +256,7 @@
                         ],
                         [
                             'status' => 'registry_pending',
-                            'label' => 'Registry Yet to Be Done',
+                            'label' => 'Registry Pending',
                             'icon' => 'link_off',
                             'active_item' => 'bg-orange-50 text-orange-700 ring-1 ring-inset ring-orange-100 shadow-sm',
                             'active_icon' => 'bg-orange-600 text-white',
@@ -319,21 +271,15 @@
                     @endphp
 
                     <a href="{{ $sidebarApplicantUrl($item['status']) }}"
-                        class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200
+                        class="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-[11.5px] transition-all duration-150
                         {{ $sidebarItemClass($active, $item['active_item']) }}">
-
-                        <span
-                            class="material-symbols-outlined flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[20px]
+                        <span class="material-symbols-outlined flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[15px]
                             {{ $sidebarIconClass($active, $item['active_icon']) }}">
                             {{ $item['icon'] }}
                         </span>
-
-                        <span class="flex-1 font-medium">
-                            {{ $item['label'] }}
-                        </span>
-
+                        <span class="flex-1 truncate font-medium leading-tight">{{ $item['label'] }}</span>
                         @if ($active)
-                            <span class="h-2 w-2 shrink-0 rounded-full {{ $item['dot'] }}"></span>
+                            <span class="h-1.5 w-1.5 shrink-0 rounded-full {{ $item['dot'] }}"></span>
                         @endif
                     </a>
                 @endforeach
@@ -343,11 +289,11 @@
 
         {{-- ================= Possession ================= --}}
         <div>
-            <p class="mb-2 px-3 text-[10px] font-extrabold uppercase tracking-[0.13em] text-slate-400">
+            <p class="mb-1 px-2.5 text-[9px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
                 Possession
             </p>
 
-            <div class="space-y-1">
+            <div class="space-y-0.5">
                 @php
                     $possessionReportActive = request()->routeIs('district.possession.list');
 
@@ -362,28 +308,22 @@
                 @endphp
 
                 <a href="{{ route('district.possession.list', $sidebarPossessionParams) }}"
-                    class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200
+                    class="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-[11.5px] transition-all duration-150
                     {{ $possessionReportActive
-                        ? 'bg-gradient-to-r from-violet-500 to-purple-600 text-white shadow-[0_8px_20px_rgba(124,58,237,.20)]'
-                        : 'text-slate-600 hover:bg-white hover:text-slate-900 hover:shadow-[0_4px_14px_rgba(15,23,42,.05)]'
+                        ? 'bg-gradient-to-r from-violet-500 to-purple-600 text-white shadow-sm shadow-violet-200'
+                        : 'text-slate-600 hover:bg-white hover:text-slate-900 hover:shadow-sm'
                     }}">
-
-                    <span
-                        class="material-symbols-outlined flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[20px]
+                    <span class="material-symbols-outlined flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[15px]
                         {{ $possessionReportActive
-                            ? 'bg-white/15 text-white'
+                            ? 'bg-white/20 text-white'
                             : 'bg-[#eef3f8] text-slate-500 group-hover:bg-violet-50 group-hover:text-violet-600'
                         }}"
                         style="font-variation-settings:'FILL' 1;">
                         key
                     </span>
-
-                    <span class="flex-1 font-medium">
-                        Possession Report
-                    </span>
-
+                    <span class="flex-1 truncate font-medium leading-tight">Possession Report</span>
                     @if ($possessionReportActive)
-                        <span class="h-2 w-2 shrink-0 rounded-full bg-white"></span>
+                        <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-white"></span>
                     @endif
                 </a>
             </div>
@@ -392,53 +332,32 @@
     </nav>
 
     <!-- Footer -->
-    <div class="mt-auto border-t border-slate-200/80 bg-white/40 p-3 backdrop-blur-sm">
-
-        <div
-            class="rounded-[14px] border border-slate-200
-                   bg-white/90 p-3
-                   shadow-[0_5px_18px_rgba(15,23,42,.045)]">
-
-            <div class="flex items-center gap-3">
-
-                <div
-                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-blue-600 text-[12px] font-bold text-white">
+    <div class="mt-auto border-t border-slate-200/80 bg-white/50 p-2.5 backdrop-blur-sm">
+        <div class="rounded-xl border border-slate-200/90 bg-white px-2.5 py-2 shadow-sm">
+            <div class="flex items-center gap-2.5">
+                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-blue-600 text-[10px] font-bold text-white">
                     CEO
                 </div>
-
                 <div class="min-w-0">
-
-                    <p class="truncate text-sm font-bold text-slate-800">
+                    <p class="truncate text-xs font-bold text-slate-800 leading-tight">
                         {{ Auth::user()->name ?? 'District CEO' }}
                     </p>
-
-                    <p class="mt-0.5 flex items-center gap-1 truncate text-[10px] font-medium text-slate-500">
-                        <span class="material-symbols-outlined text-[12px]">
-                            location_on
-                        </span>
-
+                    <p class="mt-0.5 flex items-center gap-0.5 truncate text-[9.5px] font-medium text-slate-500 leading-tight">
+                        <span class="material-symbols-outlined text-[11px]">location_on</span>
                         {{ Auth::user()->district_name ?? 'District Office' }}
                     </p>
-
                 </div>
-
             </div>
-
         </div>
 
-        <form action="{{ route('mmgay.logout') }}" method="POST" class="mt-2.5">
+        <form action="{{ route('mmgay.logout') }}" method="POST" class="mt-2">
             @csrf
-
             <button type="submit"
-                class="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-100">
-                <span class="material-symbols-outlined text-[19px]">
-                    logout
-                </span>
-
+                class="flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-red-50 text-xs font-semibold text-red-600 transition hover:bg-red-100">
+                <span class="material-symbols-outlined text-[16px]">logout</span>
                 Logout
             </button>
         </form>
-
     </div>
 </aside>
 

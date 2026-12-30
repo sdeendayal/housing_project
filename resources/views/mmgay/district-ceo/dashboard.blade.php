@@ -242,36 +242,154 @@
 
         @media (max-width: 1280px) {
             .ceo-main-number {
-                font-size: 24px !important;
+                font-size: 22px !important;
             }
+        }
+
+        /* ============================================================
+           EXECUTIVE COMPACT CARD POLISH (Visual-only override)
+        ============================================================ */
+        .ceo-panel {
+            border-radius: 14px !important;
+            border-color: #e2e8f0 !important;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, .04), 0 1px 2px rgba(15, 23, 42, .025) !important;
+        }
+
+        .ceo-filter-select {
+            height: 36px !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            padding-left: 36px !important;
+            padding-right: 32px !important;
+            line-height: 1.3 !important;
+            border-radius: 9px !important;
+            font-size: 11.5px !important;
+        }
+
+        .ceo-filter-icon {
+            left: 6px !important;
+            bottom: 6px !important;
+            width: 24px !important;
+            height: 24px !important;
+            border-radius: 7px !important;
+        }
+
+        .ceo-filter-icon .material-symbols-outlined {
+            font-size: 15px !important;
+        }
+
+        /* Master Overview Cards - full-width gradient top accent */
+        .ceo-stat-card {
+            min-height: 76px !important;
+            padding: 11px 13px !important;
+            border-radius: 12px !important;
+            border: 1px solid #e2e8f0 !important;
+            background: linear-gradient(180deg, #ffffff 0%, #fafcff 100%) !important;
+            box-shadow: 0 1px 6px rgba(15, 23, 42, .035) !important;
+            transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease !important;
+        }
+
+        .ceo-stat-card::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 3px;
+        }
+
+        .ceo-stat-card::after {
+            width: 96px !important;
+            height: 96px !important;
+            right: -34px !important;
+            top: -38px !important;
+            bottom: auto !important;
+            border-radius: 50% !important;
+            opacity: .42 !important;
+        }
+
+        .ceo-card-blue::before { background: linear-gradient(90deg, #2563eb, #60a5fa); }
+        .ceo-card-green::before { background: linear-gradient(90deg, #059669, #34d399); }
+        .ceo-card-purple::before { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+        .ceo-card-orange::before { background: linear-gradient(90deg, #ea580c, #fb923c); }
+
+        .ceo-card-blue:hover { border-color: #bfdbfe !important; box-shadow: 0 8px 20px rgba(37, 99, 235, .12) !important; }
+        .ceo-card-green:hover { border-color: #a7f3d0 !important; box-shadow: 0 8px 20px rgba(5, 150, 105, .12) !important; }
+        .ceo-card-purple:hover { border-color: #ddd6fe !important; box-shadow: 0 8px 20px rgba(124, 58, 237, .12) !important; }
+        .ceo-card-orange:hover { border-color: #fed7aa !important; box-shadow: 0 8px 20px rgba(234, 88, 12, .12) !important; }
+
+        .ceo-stat-card .ceo-icon-box {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 10px !important;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, .055);
+        }
+
+        .ceo-stat-card .ceo-icon-box .material-symbols-outlined {
+            font-size: 20px !important;
+        }
+
+        .ceo-main-number,
+        .ceo-status-card h3 {
+            font-variant-numeric: tabular-nums !important;
+            letter-spacing: -0.02em !important;
+        }
+
+        /* Allotment Status Cards - colored 3px left accent */
+        .ceo-status-card {
+            min-height: 76px !important;
+            padding: 10px 12px !important;
+            border-radius: 12px !important;
+            border-left-width: 3px !important;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, .03) !important;
+            transition: transform .18s ease, box-shadow .18s ease !important;
+        }
+
+        #approvedPaidReportLink { border-left-color: #10b981 !important; background: linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%) !important; }
+        #approvedUnpaidReportLink { border-left-color: #06b6d4 !important; background: linear-gradient(135deg, #ffffff 0%, #ecfeff 100%) !important; }
+        #pendingApplicantsReportLink { border-left-color: #f59e0b !important; background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%) !important; }
+        #rejectedApplicantsReportLink { border-left-color: #f43f5e !important; background: linear-gradient(135deg, #ffffff 0%, #fff1f2 100%) !important; }
+        #cancelledApplicantsReportLink { border-left-color: #64748b !important; background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important; }
+
+        #approvedPaidReportLink:hover { box-shadow: 0 8px 18px rgba(16, 185, 129, .12) !important; }
+        #approvedUnpaidReportLink:hover { box-shadow: 0 8px 18px rgba(6, 182, 212, .12) !important; }
+        #pendingApplicantsReportLink:hover { box-shadow: 0 8px 18px rgba(245, 158, 11, .12) !important; }
+        #rejectedApplicantsReportLink:hover { box-shadow: 0 8px 18px rgba(244, 63, 94, .12) !important; }
+        #cancelledApplicantsReportLink:hover { box-shadow: 0 8px 18px rgba(100, 116, 139, .12) !important; }
+
+        .ceo-reg-card {
+            min-height: 92px !important;
+            padding: 12px 14px !important;
         }
     </style>
 
-    <main class="ceo-shell mt-[68px] min-h-screen p-4 lg:ml-[230px] lg:w-[calc(100%-230px)] lg:p-5">
+    <main class="ceo-shell mt-[68px] min-h-screen p-3 lg:ml-[230px] lg:w-[calc(100%-230px)] lg:p-4">
 
         {{-- ================================================================ --}}
         {{-- Dashboard Filters --}}
         {{-- ================================================================ --}}
         <section class="ceo-panel overflow-hidden">
-            <div class="border-b border-slate-100 px-5 py-3.5">
-                <h2 class="ceo-section-title text-[15px]">
-                    Dashboard Filters
-                </h2>
-                <p class="ceo-muted mt-0.5 text-[10px] font-medium">
-                    Filter statistics by phase and village
-                </p>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-2">
+                <div>
+                    <h2 class="ceo-section-title text-[13.5px] leading-tight">
+                        Dashboard Filters
+                    </h2>
+                    <p class="ceo-muted text-[10px] font-medium leading-tight mt-0.5">
+                        Filter statistics by phase, block and village
+                    </p>
+                </div>
             </div>
 
-            <div class="px-5 py-4">
-                <div class="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end">
+            <div class="bg-slate-50/50 px-4 py-2.5">
+                <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end">
 
-                    <div class="ceo-filter-wrap md:col-span-3">
+                    <div class="ceo-filter-wrap min-w-0">
                         <label for="phase_filter"
-                            class="mb-1.5 block text-[9px] font-extrabold uppercase tracking-[.08em] text-slate-600">
+                            class="mb-1 block text-[9px] font-extrabold uppercase tracking-[.08em] text-slate-600">
                             Phase
                         </label>
                         <span class="ceo-filter-icon">
-                            <span class="material-symbols-outlined text-[16px]">filter_alt</span>
+                            <span class="material-symbols-outlined">filter_alt</span>
                         </span>
                         <select id="phase_filter" class="ceo-filter-select">
                             <option value="all" {{ $phase === 'all' ? 'selected' : '' }}>All Phases</option>
@@ -281,13 +399,13 @@
                         </select>
                     </div>
 
-                    <div class="ceo-filter-wrap md:col-span-3">
+                    <div class="ceo-filter-wrap min-w-0">
                         <label for="block_filter"
-                            class="mb-1.5 block text-[9px] font-extrabold uppercase tracking-[.08em] text-slate-600">
+                            class="mb-1 block text-[9px] font-extrabold uppercase tracking-[.08em] text-slate-600">
                             Block
                         </label>
                         <span class="ceo-filter-icon">
-                            <span class="material-symbols-outlined text-[16px]">account_tree</span>
+                            <span class="material-symbols-outlined">account_tree</span>
                         </span>
                         <select id="block_filter" class="ceo-filter-select">
                             <option value="">All Blocks</option>
@@ -300,13 +418,13 @@
                         </select>
                     </div>
 
-                    <div class="ceo-filter-wrap md:col-span-3">
+                    <div class="ceo-filter-wrap min-w-0">
                         <label for="village_filter"
-                            class="mb-1.5 block text-[9px] font-extrabold uppercase tracking-[.08em] text-slate-600">
+                            class="mb-1 block text-[9px] font-extrabold uppercase tracking-[.08em] text-slate-600">
                             Village
                         </label>
                         <span class="ceo-filter-icon">
-                            <span class="material-symbols-outlined text-[16px]">holiday_village</span>
+                            <span class="material-symbols-outlined">holiday_village</span>
                         </span>
                         <select id="village_filter" class="ceo-filter-select">
                             <option value="">All Villages</option>
@@ -319,34 +437,26 @@
                         </select>
                     </div>
 
-                    <div class="flex gap-2 md:col-span-3">
+                    <div class="flex items-center gap-1.5 sm:col-span-2 lg:col-span-1">
                         <button type="button" id="applyFilters"
-                            class="inline-flex h-[42px] flex-1 items-center justify-center
-           gap-2 rounded-[10px] bg-gradient-to-r from-blue-600
-           to-indigo-600 px-4 text-xs font-extrabold text-white
-           shadow-[0_7px_16px_rgba(37,99,235,.18)]
-           transition hover:-translate-y-0.5
-           disabled:cursor-not-allowed disabled:opacity-70">
-                            <span class="material-symbols-outlined apply-filter-icon text-[17px]">
+                            class="inline-flex h-9 flex-1 lg:flex-none items-center justify-center gap-1.5 rounded-[9px] bg-gradient-to-r from-blue-600 to-indigo-600 px-5 text-xs font-extrabold text-white shadow-[0_4px_12px_rgba(37,99,235,.20)] transition hover:from-blue-700 hover:to-indigo-700 disabled:cursor-not-allowed disabled:opacity-70 whitespace-nowrap">
+                            <span class="material-symbols-outlined apply-filter-icon text-[16px]">
                                 filter_alt
                             </span>
 
-                            <svg class="apply-filter-spinner hidden h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg"
+                            <svg class="apply-filter-spinner hidden h-3.5 w-3.5 animate-spin" xmlns="http://www.w3.org/2000/svg"
                                 fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
                                     stroke-width="4"></circle>
-
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
                             </svg>
 
-                            <span class="apply-filter-text">
-                                Apply
-                            </span>
+                            <span class="apply-filter-text">Apply</span>
                         </button>
 
-                        <button type="button" id="resetFilters"
-                            class="inline-flex h-[42px] items-center justify-center gap-1.5 rounded-[10px] border border-red-200 bg-white px-4 text-xs font-extrabold text-red-500 transition hover:bg-red-50">
-                            <span class="material-symbols-outlined text-[17px]">restart_alt</span>
+                        <button type="button" id="resetFilters" title="Reset Filters"
+                            class="inline-flex h-9 items-center justify-center gap-1 rounded-[9px] border border-red-200 bg-white px-3 text-xs font-extrabold text-red-500 transition hover:bg-red-50 whitespace-nowrap">
+                            <span class="material-symbols-outlined text-[16px]">restart_alt</span>
                             Reset
                         </button>
                     </div>
@@ -359,13 +469,15 @@
         {{-- ================================================================ --}}
         {{-- Master Overview --}}
         {{-- ================================================================ --}}
-        <section class="ceo-panel mt-4 overflow-hidden">
-            <div class="border-b border-slate-100 px-5 py-3.5">
-                <h2 class="ceo-section-title text-[15px]">Master Overview</h2>
-                <p class="ceo-muted mt-0.5 text-[10px] font-medium">Overall project statistics</p>
+        <section class="ceo-panel mt-3 overflow-hidden">
+            <div class="flex items-center justify-between border-b border-slate-100 px-4 py-2">
+                <div>
+                    <h2 class="ceo-section-title text-[13.5px] leading-tight">Master Overview</h2>
+                    <p class="ceo-muted mt-0.5 text-[10px] font-medium leading-tight">Overall project statistics</p>
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="grid grid-cols-1 gap-2.5 p-3 sm:grid-cols-2 xl:grid-cols-4">
 
                 <a id="villagesReportLink"
                     href="{{ route('district.dashboard.report', [
@@ -374,33 +486,33 @@
                         'village_id' => $villageId ?? null,
                     ]) }}"
                     class="ceo-stat-card ceo-card-blue group">
-                    <div class="relative z-10 flex items-center gap-4">
+                    <div class="relative z-10 flex items-center gap-3">
                         <div class="ceo-icon-box bg-blue-50 text-blue-600">
-                            <span class="material-symbols-outlined text-[24px]">holiday_village</span>
+                            <span class="material-symbols-outlined">holiday_village</span>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <p class="text-[9px] font-extrabold uppercase tracking-[.07em] text-slate-500">Villages</p>
                             <h3 id="totalVillages"
-                                class="ceo-main-number mt-0.5 text-[27px] font-black leading-none text-slate-950">
+                                class="ceo-main-number mt-0.5 text-[23px] font-black leading-none text-slate-950">
                                 {{ number_format($totals['totalVillages'] ?? 0) }}
                             </h3>
-                            <p class="mt-1.5 text-[9px] font-semibold text-slate-500">Total Villages</p>
+                            <p class="mt-1 text-[9px] font-semibold text-slate-500">Total Villages</p>
                         </div>
                     </div>
                 </a>
 
                 <div class="ceo-stat-card ceo-card-green">
-                    <div class="relative z-10 flex items-center gap-4">
+                    <div class="relative z-10 flex items-center gap-3">
                         <div class="ceo-icon-box bg-emerald-50 text-emerald-600">
-                            <span class="material-symbols-outlined text-[24px]">grid_view</span>
+                            <span class="material-symbols-outlined">grid_view</span>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <p class="text-[9px] font-extrabold uppercase tracking-[.07em] text-slate-500">Plots</p>
                             <h3 id="totalPlots"
-                                class="ceo-main-number mt-0.5 text-[27px] font-black leading-none text-slate-950">
+                                class="ceo-main-number mt-0.5 text-[23px] font-black leading-none text-slate-950">
                                 {{ number_format($totals['totalPlots'] ?? 0) }}
                             </h3>
-                            <p class="mt-1.5 text-[9px] font-semibold text-slate-500">Total Plots</p>
+                            <p class="mt-1 text-[9px] font-semibold text-slate-500">Total Plots</p>
                         </div>
                     </div>
                 </div>
@@ -408,17 +520,17 @@
                 <a id="applicantsReportLink" data-status=""
                     href="{{ route('district.dashboard.applicants', $dashboardApplicantParams) }}"
                     class="applicant-report-link ceo-stat-card ceo-card-purple group">
-                    <div class="relative z-10 flex items-center gap-4">
+                    <div class="relative z-10 flex items-center gap-3">
                         <div class="ceo-icon-box bg-violet-50 text-violet-600">
-                            <span class="material-symbols-outlined text-[24px]">groups</span>
+                            <span class="material-symbols-outlined">groups</span>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <p class="text-[9px] font-extrabold uppercase tracking-[.07em] text-slate-500">Applicants</p>
                             <h3 id="totalApplicants"
-                                class="ceo-main-number mt-0.5 text-[27px] font-black leading-none text-slate-950">
+                                class="ceo-main-number mt-0.5 text-[23px] font-black leading-none text-slate-950">
                                 {{ number_format($totals['totalApplicants'] ?? 0) }}
                             </h3>
-                            <p class="mt-1.5 text-[9px] font-semibold text-slate-500">Total Applicants</p>
+                            <p class="mt-1 text-[9px] font-semibold text-slate-500">Total Applicants</p>
                         </div>
                     </div>
                 </a>
@@ -426,17 +538,17 @@
                 <a id="allottedApplicantsLink" data-status="allotted"
                     href="{{ route('district.dashboard.applicants', array_merge($dashboardApplicantParams, ['status' => 'allotted'])) }}"
                     class="applicant-report-link ceo-stat-card ceo-card-orange group">
-                    <div class="relative z-10 flex items-center gap-4">
+                    <div class="relative z-10 flex items-center gap-3">
                         <div class="ceo-icon-box bg-orange-50 text-orange-500">
-                            <span class="material-symbols-outlined text-[24px]">real_estate_agent</span>
+                            <span class="material-symbols-outlined">real_estate_agent</span>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <p class="text-[9px] font-extrabold uppercase tracking-[.07em] text-slate-500">Allotment</p>
                             <h3 id="totalAllotment"
-                                class="ceo-main-number mt-0.5 text-[27px] font-black leading-none text-slate-950">
+                                class="ceo-main-number mt-0.5 text-[23px] font-black leading-none text-slate-950">
                                 {{ number_format($totals['totalAllotment'] ?? 0) }}
                             </h3>
-                            <p class="mt-1.5 text-[9px] font-semibold text-slate-500">Total Allotments</p>
+                            <p class="mt-1 text-[9px] font-semibold text-slate-500">Total Allotments</p>
                         </div>
                     </div>
                 </a>
@@ -448,105 +560,107 @@
         {{-- ================================================================ --}}
         {{-- Allotment Status --}}
         {{-- ================================================================ --}}
-        <section class="ceo-panel mt-4 overflow-hidden">
-            <div class="border-b border-slate-100 px-5 py-3.5">
-                <h2 class="ceo-section-title text-[15px]">Allotment Status</h2>
-                <p class="ceo-muted mt-0.5 text-[10px] font-medium">Current beneficiary approval and payment status</p>
+        <section class="ceo-panel mt-3 overflow-hidden">
+            <div class="flex items-center justify-between border-b border-slate-100 px-4 py-2">
+                <div>
+                    <h2 class="ceo-section-title text-[13.5px] leading-tight">Allotment Status</h2>
+                    <p class="ceo-muted mt-0.5 text-[10px] font-medium leading-tight">Current beneficiary approval and payment status</p>
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div class="grid grid-cols-1 gap-2.5 p-3 sm:grid-cols-2 lg:grid-cols-5">
 
                 <a id="approvedPaidReportLink" data-status="approved_paid"
                     href="{{ route('district.dashboard.applicants', array_merge($dashboardApplicantParams, ['status' => 'approved_paid'])) }}"
-                    class="applicant-report-link ceo-status-card border-emerald-100 bg-emerald-50/30">
-                    <div class="flex h-full items-center justify-between gap-3">
-                        <div>
-                            <p class="text-[9px] font-bold text-slate-500">Approved & Paid</p>
-                            <h3 id="approvedPaid" class="mt-1 text-[24px] font-black leading-none text-emerald-700">
+                    class="applicant-report-link ceo-status-card border-emerald-100">
+                    <div class="flex h-full items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-[9.5px] font-bold text-slate-500 truncate">Approved &amp; Paid</p>
+                            <h3 id="approvedPaid" class="mt-1 text-[21px] font-black leading-none text-emerald-700">
                                 {{ number_format($totals['totalPaid'] ?? 0) }}
                             </h3>
                             <p id="approvedPaidPercent"
-                                class="status-percent-text mt-2 text-[9px] font-extrabold text-emerald-600">
+                                class="status-percent-text mt-1.5 text-[9px] font-extrabold text-emerald-600">
                                 {{ number_format($paidPercent, 2) }}% of total</p>
                         </div>
-                        <div class="ceo-icon-box !h-9 !w-9 bg-emerald-100 text-emerald-600">
-                            <span class="material-symbols-outlined text-[20px]">check_circle</span>
+                        <div class="ceo-icon-box !h-8 !w-8 bg-emerald-100 text-emerald-600">
+                            <span class="material-symbols-outlined text-[18px]">check_circle</span>
                         </div>
                     </div>
                 </a>
 
                 <a id="approvedUnpaidReportLink" data-status="approved_unpaid"
                     href="{{ route('district.dashboard.applicants', array_merge($dashboardApplicantParams, ['status' => 'approved_unpaid'])) }}"
-                    class="applicant-report-link ceo-status-card border-cyan-100 bg-cyan-50/30">
-                    <div class="flex h-full items-center justify-between gap-3">
-                        <div>
-                            <p class="text-[9px] font-bold text-slate-500">Approved & Unpaid</p>
-                            <h3 id="approvedUnpaid" class="mt-1 text-[24px] font-black leading-none text-cyan-700">
+                    class="applicant-report-link ceo-status-card border-cyan-100">
+                    <div class="flex h-full items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-[9.5px] font-bold text-slate-500 truncate">Approved &amp; Unpaid</p>
+                            <h3 id="approvedUnpaid" class="mt-1 text-[21px] font-black leading-none text-cyan-700">
                                 {{ number_format($totals['totalApprovedUnpaid'] ?? 0) }}
                             </h3>
                             <p id="approvedUnpaidPercent"
-                                class="status-percent-text mt-2 text-[9px] font-extrabold text-cyan-600">
+                                class="status-percent-text mt-1.5 text-[9px] font-extrabold text-cyan-600">
                                 {{ number_format($unpaidPercent, 2) }}% of total</p>
                         </div>
-                        <div class="ceo-icon-box !h-9 !w-9 bg-cyan-100 text-cyan-600">
-                            <span class="material-symbols-outlined text-[20px]">pending_actions</span>
+                        <div class="ceo-icon-box !h-8 !w-8 bg-cyan-100 text-cyan-600">
+                            <span class="material-symbols-outlined text-[18px]">pending_actions</span>
                         </div>
                     </div>
                 </a>
 
                 <a id="pendingApplicantsReportLink" data-status="pending"
                     href="{{ route('district.dashboard.applicants', array_merge($dashboardApplicantParams, ['status' => 'pending'])) }}"
-                    class="applicant-report-link ceo-status-card border-amber-100 bg-amber-50/40">
-                    <div class="flex h-full items-center justify-between gap-3">
-                        <div>
-                            <p class="text-[9px] font-bold text-slate-500">Yet to be Approved</p>
-                            <h3 id="yetToBeApproved" class="mt-1 text-[24px] font-black leading-none text-amber-700">
+                    class="applicant-report-link ceo-status-card border-amber-100">
+                    <div class="flex h-full items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-[9.5px] font-bold text-slate-500 truncate">Yet to be Approved</p>
+                            <h3 id="yetToBeApproved" class="mt-1 text-[21px] font-black leading-none text-amber-700">
                                 {{ number_format($totals['totalPending'] ?? 0) }}
                             </h3>
                             <p id="yetToBeApprovedPercent"
-                                class="status-percent-text mt-2 text-[9px] font-extrabold text-amber-600">
+                                class="status-percent-text mt-1.5 text-[9px] font-extrabold text-amber-600">
                                 {{ number_format($pendingPercent, 2) }}% of total</p>
                         </div>
-                        <div class="ceo-icon-box !h-9 !w-9 bg-amber-100 text-amber-600">
-                            <span class="material-symbols-outlined text-[20px]">hourglass_top</span>
+                        <div class="ceo-icon-box !h-8 !w-8 bg-amber-100 text-amber-600">
+                            <span class="material-symbols-outlined text-[18px]">hourglass_top</span>
                         </div>
                     </div>
                 </a>
 
                 <a id="rejectedApplicantsReportLink" data-status="rejected"
                     href="{{ route('district.dashboard.applicants', array_merge($dashboardApplicantParams, ['status' => 'rejected'])) }}"
-                    class="applicant-report-link ceo-status-card border-rose-100 bg-rose-50/40">
-                    <div class="flex h-full items-center justify-between gap-3">
-                        <div>
-                            <p class="text-[9px] font-bold text-slate-500">Rejected</p>
-                            <h3 id="rejected" class="mt-1 text-[24px] font-black leading-none text-rose-700">
+                    class="applicant-report-link ceo-status-card border-rose-100">
+                    <div class="flex h-full items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-[9.5px] font-bold text-slate-500 truncate">Rejected</p>
+                            <h3 id="rejected" class="mt-1 text-[21px] font-black leading-none text-rose-700">
                                 {{ number_format($totals['totalRejected'] ?? 0) }}
                             </h3>
                             <p id="rejectedPercent"
-                                class="status-percent-text mt-2 text-[9px] font-extrabold text-rose-600">
+                                class="status-percent-text mt-1.5 text-[9px] font-extrabold text-rose-600">
                                 {{ number_format($rejectedPercent, 2) }}% of total</p>
                         </div>
-                        <div class="ceo-icon-box !h-9 !w-9 bg-rose-100 text-rose-600">
-                            <span class="material-symbols-outlined text-[20px]">cancel</span>
+                        <div class="ceo-icon-box !h-8 !w-8 bg-rose-100 text-rose-600">
+                            <span class="material-symbols-outlined text-[18px]">cancel</span>
                         </div>
                     </div>
                 </a>
 
                 <a id="cancelledApplicantsReportLink" data-status="cancelled"
                     href="{{ route('district.dashboard.applicants', array_merge($dashboardApplicantParams, ['status' => 'cancelled'])) }}"
-                    class="applicant-report-link ceo-status-card bg-slate-50">
-                    <div class="flex h-full items-center justify-between gap-3">
-                        <div>
-                            <p class="text-[9px] font-bold text-slate-500">Cancelled</p>
-                            <h3 id="cancelled" class="mt-1 text-[24px] font-black leading-none text-slate-700">
+                    class="applicant-report-link ceo-status-card border-slate-200">
+                    <div class="flex h-full items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-[9.5px] font-bold text-slate-500 truncate">Cancelled</p>
+                            <h3 id="cancelled" class="mt-1 text-[21px] font-black leading-none text-slate-700">
                                 {{ number_format($totals['totalCancelled'] ?? 0) }}
                             </h3>
                             <p id="cancelledPercent"
-                                class="status-percent-text mt-2 text-[9px] font-extrabold text-slate-500">
+                                class="status-percent-text mt-1.5 text-[9px] font-extrabold text-slate-500">
                                 {{ number_format($cancelledPercent, 2) }}% of total</p>
                         </div>
-                        <div class="ceo-icon-box !h-9 !w-9 bg-slate-200 text-slate-600">
-                            <span class="material-symbols-outlined text-[20px]">block</span>
+                        <div class="ceo-icon-box !h-8 !w-8 bg-slate-200 text-slate-600">
+                            <span class="material-symbols-outlined text-[18px]">block</span>
                         </div>
                     </div>
                 </a>

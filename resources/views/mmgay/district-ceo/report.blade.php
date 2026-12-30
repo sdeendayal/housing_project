@@ -4,389 +4,175 @@
 
 @section('content')
 
-    <main class="mt-[68px] min-h-screen bg-slate-50 p-4 lg:ml-[230px] lg:w-[calc(100%-230px)] lg:p-5">
+    <main class="mt-[68px] min-h-screen bg-slate-50 p-3 lg:ml-[230px] lg:w-[calc(100%-230px)] lg:p-4">
 
-        {{-- Page Header --}}
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        {{-- Compact Combined Header + Filters Card --}}
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
 
-            <div
-                class="flex flex-col gap-4 border-b border-slate-200 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
-
-                <div class="flex items-center gap-3">
-
-                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100">
-
-                        <span class="material-symbols-outlined text-[24px] text-blue-700">
-                            table_view
-                        </span>
-
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+                        <span class="material-symbols-outlined text-[18px]">table_view</span>
                     </div>
-
-                    <div>
-                        <h1 class="text-xl font-bold text-slate-800">
-                            Village Wise Consolidated Report
-                        </h1>
-
-                        <p class="mt-1 text-sm text-slate-500">
-                            {{ $phase === 'all' ? 'All Phases' : 'Phase ' . $phase }}
-                            village status report
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-base font-bold text-slate-800 leading-tight">
+                                Village Wise Consolidated Report
+                            </h1>
+                            <span class="inline-flex items-center rounded-md border border-blue-100 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700 tabular-nums whitespace-nowrap">
+                                {{ number_format($reportData->count()) }} Records
+                            </span>
+                        </div>
+                        <p class="mt-0.5 text-[11px] text-slate-500 leading-tight">
+                            {{ $phase === 'all' ? 'All Phases' : 'Phase ' . $phase }} village status report
                         </p>
                     </div>
-
                 </div>
 
                 <a href="{{ route('district.dashboard', ['phase' => $phase]) }}"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
-
-                    <span class="material-symbols-outlined text-[19px]">
-                        arrow_back
-                    </span>
-
-                    Back to Dashboard
+                    class="inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 whitespace-nowrap">
+                    <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+                    Dashboard
                 </a>
-
             </div>
 
-            {{-- Filters --}}
+            {{-- Compact Single-Row Filters --}}
             <form method="GET" action="{{ route('district.dashboard.report', ['type' => 'villages']) }}"
-                class="bg-slate-50/70 p-5">
+                class="bg-slate-50/60 px-4 py-2.5">
 
-                <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12">
+                <div class="grid grid-cols-1 items-end gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(100px,0.75fr)_minmax(130px,1.1fr)_minmax(130px,1.1fr)_minmax(105px,0.8fr)_auto]">
 
                     {{-- Phase --}}
-                    <div class="xl:col-span-2">
-
-                        <label class="mb-2 block text-sm font-semibold text-slate-700">
+                    <div class="min-w-0">
+                        <label class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
                             Phase
                         </label>
-
                         <select name="phase"
-                            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100">
-
-                            <option value="all" {{ $phase === 'all' ? 'selected' : '' }}>
-                                All Phases
-                            </option>
-
-                            <option value="1" {{ (string) $phase === '1' ? 'selected' : '' }}>
-                                Phase 1
-                            </option>
-
-                            <option value="2" {{ (string) $phase === '2' ? 'selected' : '' }}>
-                                Phase 2
-                            </option>
-
-                            <option value="3" {{ (string) $phase === '3' ? 'selected' : '' }}>
-                                Phase 3
-                            </option>
-
+                            class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 pr-8 py-0 text-xs font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                            <option value="all" {{ $phase === 'all' ? 'selected' : '' }}>All Phases</option>
+                            <option value="1" {{ (string) $phase === '1' ? 'selected' : '' }}>Phase 1</option>
+                            <option value="2" {{ (string) $phase === '2' ? 'selected' : '' }}>Phase 2</option>
+                            <option value="3" {{ (string) $phase === '3' ? 'selected' : '' }}>Phase 3</option>
                         </select>
-
                     </div>
 
                     {{-- Village --}}
-                    <div class="xl:col-span-3">
-
-                        <label class="mb-2 block text-sm font-semibold text-slate-700">
+                    <div class="min-w-0">
+                        <label class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
                             Village
                         </label>
-
                         <select name="village_id"
-                            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100">
-
-                            <option value="">
-                                All Villages
-                            </option>
-
+                            class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 pr-8 py-0 text-xs font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                            <option value="">All Villages</option>
                             @foreach ($villages as $village)
                                 <option value="{{ $village->VillageId }}"
                                     {{ (string) $villageId === (string) $village->VillageId ? 'selected' : '' }}>
-
                                     {{ $village->VillageName }}
-
                                     @if ($phase === 'all')
                                         (Phase {{ $village->phase }})
                                     @endif
-
                                 </option>
                             @endforeach
-
                         </select>
-
                     </div>
 
                     {{-- Status --}}
-                    <div class="xl:col-span-3">
-
-                        <label class="mb-2 block text-sm font-semibold text-slate-700">
+                    <div class="min-w-0">
+                        <label class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
                             Status
                         </label>
-
                         <select name="status"
-                            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100">
-
-                            <option value="">
-                                All Statuses
-                            </option>
-
-                            <option value="approved_paid" {{ $status === 'approved_paid' ? 'selected' : '' }}>
-                                Approved & Paid
-                            </option>
-
-                            <option value="approved_unpaid" {{ $status === 'approved_unpaid' ? 'selected' : '' }}>
-                                Approved & Unpaid
-                            </option>
-
-                            <option value="pending" {{ $status === 'pending' ? 'selected' : '' }}>
-                                Yet to be Approved
-                            </option>
-
-                            <option value="rejected" {{ $status === 'rejected' ? 'selected' : '' }}>
-                                Rejected
-                            </option>
-
-                            <option value="cancelled" {{ $status === 'cancelled' ? 'selected' : '' }}>
-                                Cancelled
-                            </option>
-
-                            <option value="registry_done" {{ $status === 'registry_done' ? 'selected' : '' }}>
-                                Registry Done
-                            </option>
-
-                            <option value="registry_pending" {{ $status === 'registry_pending' ? 'selected' : '' }}>
-                                Registry Yet to be Done
-                            </option>
-
+                            class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 pr-8 py-0 text-xs font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                            <option value="">All Statuses</option>
+                            <option value="approved_paid" {{ $status === 'approved_paid' ? 'selected' : '' }}>Approved &amp; Paid</option>
+                            <option value="approved_unpaid" {{ $status === 'approved_unpaid' ? 'selected' : '' }}>Approved &amp; Unpaid</option>
+                            <option value="pending" {{ $status === 'pending' ? 'selected' : '' }}>Yet to be Approved</option>
+                            <option value="rejected" {{ $status === 'rejected' ? 'selected' : '' }}>Rejected</option>
+                            <option value="cancelled" {{ $status === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                            <option value="registry_done" {{ $status === 'registry_done' ? 'selected' : '' }}>Registry Done</option>
+                            <option value="registry_pending" {{ $status === 'registry_pending' ? 'selected' : '' }}>Registry Yet to be Done</option>
                         </select>
-
                     </div>
 
                     {{-- Caste --}}
-                    <div class="xl:col-span-2">
-
-                        <label class="mb-2 block text-sm font-semibold text-slate-700">
+                    <div class="min-w-0">
+                        <label class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
                             Caste
                         </label>
-
                         <select name="caste"
-                            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100">
-
-                            <option value="">
-                                All Castes
-                            </option>
-
-                            <option value="SC" {{ $caste === 'SC' ? 'selected' : '' }}>
-                                SC
-                            </option>
-
-                            <option value="Ghumantu" {{ $caste === 'Ghumantu' ? 'selected' : '' }}>
-                                Ghumantu
-                            </option>
-
-                            <option value="Widow" {{ $caste === 'Widow' ? 'selected' : '' }}>
-                                Widow
-                            </option>
-
-                            <option value="General" {{ $caste === 'General' ? 'selected' : '' }}>
-                                General
-                            </option>
-
-                            <option value="Others" {{ $caste === 'Others' ? 'selected' : '' }}>
-                                Others
-                            </option>
-
+                            class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 pr-8 py-0 text-xs font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                            <option value="">All Castes</option>
+                            <option value="SC" {{ $caste === 'SC' ? 'selected' : '' }}>SC</option>
+                            <option value="Ghumantu" {{ $caste === 'Ghumantu' ? 'selected' : '' }}>Ghumantu</option>
+                            <option value="Widow" {{ $caste === 'Widow' ? 'selected' : '' }}>Widow</option>
+                            <option value="General" {{ $caste === 'General' ? 'selected' : '' }}>General</option>
+                            <option value="Others" {{ $caste === 'Others' ? 'selected' : '' }}>Others</option>
                         </select>
-
                     </div>
 
                     {{-- Buttons --}}
-                    <div class="flex items-end gap-2 xl:col-span-2">
-
+                    <div class="flex items-center gap-1.5 sm:col-span-2 lg:col-span-1">
                         <button type="submit"
-                            class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
-
-                            <span class="material-symbols-outlined text-[19px]">
-                                filter_alt
-                            </span>
-
+                            class="inline-flex h-9 flex-1 lg:flex-none items-center justify-center gap-1 rounded-lg bg-blue-600 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 whitespace-nowrap">
+                            <span class="material-symbols-outlined text-[16px]">filter_alt</span>
                             Apply
                         </button>
 
                         <a href="{{ route('district.dashboard.report', ['type' => 'villages']) }}"
-                            class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-slate-600 transition hover:bg-slate-100"
+                            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-600"
                             title="Reset Filters">
-
-                            <span class="material-symbols-outlined text-[19px]">
-                                restart_alt
-                            </span>
-
+                            <span class="material-symbols-outlined text-[17px]">restart_alt</span>
                         </a>
-
                     </div>
-
                 </div>
-
             </form>
-
         </div>
 
-       
         {{-- Report Table --}}
-        <section class="mt-5 overflow-hidden rounded-2xl border
-           border-slate-200 bg-white shadow-sm">
-
+        <section class="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
             {{-- Header --}}
-            <div
-                class="flex flex-col gap-4 border-b border-slate-200
-               px-5 py-4 sm:flex-row sm:items-center
-               sm:justify-between">
-
-                <div class="flex items-center gap-3">
-
-                    <div
-                        class="flex h-11 w-11 items-center justify-center
-                       rounded-xl bg-blue-100 text-blue-700">
-
-                        <span class="material-symbols-outlined text-[24px]">
-                            table_chart
-                        </span>
-                    </div>
-
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-2">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px] text-blue-700">table_chart</span>
                     <div>
-                        <h2 class="text-lg font-bold text-slate-800">
+                        <h2 class="text-xs font-bold text-slate-800 leading-tight">
                             Village Wise Summary
                         </h2>
-
-                        <p class="mt-0.5 text-xs text-slate-500">
+                        <p class="text-[10px] text-slate-500 leading-tight">
                             {{ $phase === 'all' ? 'All Phases Village Statistics' : 'Phase ' . $phase . ' Village Statistics' }}
                         </p>
                     </div>
-
                 </div>
-
-                <span
-                    class="inline-flex w-fit items-center rounded-full
-                   bg-blue-100 px-3 py-1 text-xs font-semibold
-                   text-blue-700">
-
-                    {{ number_format($reportData->count()) }} Records
-                </span>
-
             </div>
 
             <div class="overflow-x-auto">
-
-                <table class="min-w-[1750px] w-full text-sm">
-
+                <style>
+                    .ceo-village-tbl td { padding: 6px 5px !important; }
+                    .ceo-village-tbl td a[class*="min-w-"] { min-width: 34px !important; padding: 3px 6px !important; font-size: 10.5px !important; }
+                    .ceo-village-tbl .siteDevelopmentBtn { width: 28px !important; height: 28px !important; }
+                    .ceo-village-tbl .villageMapBtn { height: 28px !important; padding: 0 7px !important; font-size: 10.5px !important; }
+                </style>
+                <table class="ceo-village-tbl w-full min-w-[1060px] text-[11px] tabular-nums">
                     <thead>
-                        <tr class="bg-slate-800 text-white">
-
-                            <th class="w-14 px-3 py-3 text-left
-                               text-xs font-semibold">
-                                #
-                            </th>
-
-                            <th
-                                class="min-w-[250px] px-3 py-3 text-left
-                               text-xs font-semibold">
-                                Village
-                            </th>
-
-                            <th
-                                class="min-w-[85px] px-3 py-3 text-center
-                               text-xs font-semibold">
-                                Phase
-                            </th>
-
-                            <th
-                                class="min-w-[90px] px-3 py-3 text-center
-                               text-xs font-semibold">
-                                Total<br>Plots
-                            </th>
-
-                            <th
-                                class="min-w-[105px] px-3 py-3 text-center
-                               text-xs font-semibold">
-                                Applicants
-                            </th>
-
-                            <th
-                                class="min-w-[100px] px-3 py-3 text-center
-                               text-xs font-semibold">
-                                Allotted
-                            </th>
-
-                            <th
-                                class="min-w-[115px] px-3 py-3 text-center
-                               text-xs font-semibold leading-4">
-                                Approved<br>Paid
-                            </th>
-
-                            <th
-                                class="min-w-[120px] px-3 py-3 text-center
-                               text-xs font-semibold leading-4">
-                                Approved<br>Unpaid
-                            </th>
-
-                            <th
-                                class="min-w-[130px] px-3 py-3 text-center
-                               text-xs font-semibold leading-4">
-                                Yet to be<br>Approved
-                            </th>
-
-                            <th
-                                class="min-w-[95px] px-3 py-3 text-center
-                               text-xs font-semibold">
-                                Rejected
-                            </th>
-
-                            <th
-                                class="min-w-[95px] px-3 py-3 text-center
-                               text-xs font-semibold">
-                                Cancelled
-                            </th>
-
-                            <th
-                                class="min-w-[110px] px-3 py-3 text-center
-                               text-xs font-semibold leading-4">
-                                Registry<br>Done
-                            </th>
-
-                            <th
-                                class="min-w-[130px] px-3 py-3 text-center
-                               text-xs font-semibold leading-4">
-                                Registry<br>Pending
-                            </th>
-
-                            <th
-                                class="min-w-[125px] px-3 py-3 text-center
-                               text-xs font-semibold leading-4">
-                                Possession<br>Eligible
-                            </th>
-
-                            <th
-                                class="min-w-[75px] px-3 py-3 text-center
-                               text-xs font-semibold">
-                                SC
-                            </th>
-
-                            <th
-                                class="min-w-[90px] px-3 py-3 text-center
-                               text-xs font-semibold">
-                                Ghumantu
-                            </th>
-
-                            <th
-                                class="min-w-[80px] px-3 py-3 text-center
-                               text-xs font-semibold">
-                                Widow
-                            </th>
-
-                            <th
-                                class="min-w-[80px] px-3 py-3 text-center
-                               text-xs font-semibold">
-                                Others
-                            </th>
-
+                        <tr class="bg-slate-800 text-[9.5px] font-bold uppercase tracking-wide text-white">
+                            <th class="w-9 px-1.5 py-2 text-center">#</th>
+                            <th class="min-w-[190px] px-2 py-2 text-left">Village</th>
+                            <th class="px-1.5 py-2 text-center">Ph</th>
+                            <th class="px-1.5 py-2 text-center leading-tight">Total<br>Plots</th>
+                            <th class="px-1.5 py-2 text-center">Apps</th>
+                            <th class="px-1.5 py-2 text-center">Allot</th>
+                            <th class="px-1.5 py-2 text-center leading-tight">Appr.<br>Paid</th>
+                            <th class="px-1.5 py-2 text-center leading-tight">Appr.<br>Unpaid</th>
+                            <th class="px-1.5 py-2 text-center leading-tight">Yet to<br>Appr.</th>
+                            <th class="px-1.5 py-2 text-center">Rej.</th>
+                            <th class="px-1.5 py-2 text-center">Canc.</th>
+                            <th class="px-1.5 py-2 text-center leading-tight">Reg.<br>Done</th>
+                            <th class="px-1.5 py-2 text-center leading-tight">Reg.<br>Pend.</th>
+                            <th class="px-1.5 py-2 text-center leading-tight">Poss.<br>Elig.</th>
+                            <th class="px-1.5 py-2 text-center">SC</th>
+                            <th class="px-1.5 py-2 text-center">Ghum.</th>
+                            <th class="px-1.5 py-2 text-center">Widow</th>
+                            <th class="px-1.5 py-2 text-center">Others</th>
                         </tr>
                     </thead>
 
