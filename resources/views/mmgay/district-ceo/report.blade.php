@@ -147,8 +147,8 @@
 
             <div class="overflow-x-auto">
                 <style>
-                    .ceo-village-tbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-                    .ceo-village-tbl thead th { padding: 8px 6px !important; font-size: 9px !important; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; vertical-align: middle; }
+                    .ceo-village-tbl { width: 100%; table-layout: fixed; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+                    .ceo-village-tbl thead th { padding: 8px 4px !important; font-size: 9px !important; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; vertical-align: middle; }
                     .ceo-village-tbl tbody tr:nth-child(even) { background-color: #f8fafc; }
                     .ceo-village-tbl tbody tr:hover { background-color: #eff6ff !important; }
                     .ceo-village-tbl tbody td { padding: 6px 5px !important; vertical-align: middle; }
@@ -183,48 +183,48 @@
                 <table class="ceo-village-tbl w-full text-[11px]">
                     <thead>
                         <tr class="bg-gradient-to-r from-slate-900 to-slate-800 text-white">
-                            <th class="w-8 text-center">#</th>
-                            <th class="min-w-[165px] text-left">Village</th>
-                            <th class="text-center leading-tight">
+                            <th class="w-[3.5%] text-center">#</th>
+                            <th class="w-[22%] text-left">Village</th>
+                            <th class="w-[9.5%] text-center leading-tight">
                                 <div class="flex flex-col items-center gap-0.5">
                                     <span class="text-slate-300">Plots</span>
                                     <span class="text-blue-300">Applicants</span>
                                 </div>
                             </th>
-                            <th class="text-center leading-tight">
+                            <th class="w-[9.5%] text-center leading-tight">
                                 <div class="flex flex-col items-center gap-0.5">
                                     <span class="text-cyan-300">Allotted</span>
                                     <span class="text-emerald-300">Paid</span>
                                 </div>
                             </th>
-                            <th class="text-center leading-tight">
+                            <th class="w-[9.5%] text-center leading-tight">
                                 <div class="flex flex-col items-center gap-0.5">
                                     <span class="text-sky-300">Unpaid</span>
                                     <span class="text-amber-300">Pending</span>
                                 </div>
                             </th>
-                            <th class="text-center leading-tight">
+                            <th class="w-[9.5%] text-center leading-tight">
                                 <div class="flex flex-col items-center gap-0.5">
                                     <span class="text-rose-300">Rejected</span>
                                     <span class="text-slate-300">Cancelled</span>
                                 </div>
                             </th>
-                            <th class="text-center leading-tight">
+                            <th class="w-[9.5%] text-center leading-tight">
                                 <div class="flex flex-col items-center gap-0.5">
                                     <span class="text-green-300">Reg. Done</span>
                                     <span class="text-orange-300">Reg. Pend.</span>
                                 </div>
                             </th>
-                            <th class="text-center text-violet-300 leading-tight">
+                            <th class="w-[9%] text-center text-violet-300 leading-tight">
                                 Possession<br>Eligible
                             </th>
-                            <th class="text-center leading-tight">
+                            <th class="w-[9%] text-center leading-tight">
                                 <div class="flex flex-col items-center gap-0.5">
                                     <span class="text-indigo-300">SC</span>
                                     <span class="text-purple-300">Ghumantu</span>
                                 </div>
                             </th>
-                            <th class="text-center leading-tight">
+                            <th class="w-[9%] text-center leading-tight">
                                 <div class="flex flex-col items-center gap-0.5">
                                     <span class="text-pink-300">Widow</span>
                                     <span class="text-yellow-300">Others</span>
