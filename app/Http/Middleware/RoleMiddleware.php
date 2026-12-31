@@ -66,7 +66,12 @@ class RoleMiddleware
                 return response()->json(['success' => false, 'message' => 'Unauthorized access.'], 403);
             }
 
-            if (in_array($userRole, ['citizen', 'villager', 'mmgav_bdeo', 'district_officer', 'district_ceo', 'dc', 'department', 'departmental', 'admin', 'director', 'state_officer', 'super_admin'], true)) {
+            if (in_array($userRole, [
+                'citizen', 'villager', 'mmgav_bdeo',
+                'district_officer', 'district_ceo', 'dc',
+                'department', 'departmental', 'admin', 'director', 'state_officer', 'super_admin',
+                'ews_user', 'ews_developer', 'developer', 'ews_stp', 'stp', 'ews_tcp', 'tcp', 'ews_department',
+            ], true)) {
                 $ownDashboard = $user->dashboardRoute();
                 if ($request->fullUrl() !== $ownDashboard && $request->url() !== $ownDashboard) {
                     return redirect($ownDashboard)->with('error', 'Unauthorized access. Redirected to your dashboard.');
@@ -91,7 +96,9 @@ class RoleMiddleware
             'district_officer' => route('pp.department.login'),
             'department', 'departmental' => route('login'),
             'ews_user' => route('ews.citizen.login'),
-            'ews_developer', 'ews_stp', 'stp' => route('ews.developer.login'),
+            'ews_developer', 'developer' => route('ews.developer.login'),
+            'ews_stp', 'stp' => route('ews.stp.login'),
+            'ews_tcp', 'tcp' => route('ews.tcp.login'),
             'ews_department' => route('ews.department.login'),
             'mmgay-dtp' => route('pp.dtp.login'),
             default => route('login'),

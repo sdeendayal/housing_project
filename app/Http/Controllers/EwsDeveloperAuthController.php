@@ -29,7 +29,7 @@ class EwsDeveloperAuthController extends Controller
     public function showAuth(Request $request): View|RedirectResponse
     {
         if (Auth::check()) {
-            return redirect()->intended(Auth::user()->dashboardRoute());
+            return redirect(Auth::user()->dashboardRoute());
         }
 
         $activeTab = $request->query('tab', session('active_tab', 'login'));
@@ -139,12 +139,12 @@ class EwsDeveloperAuthController extends Controller
             return back()->with('error', $result['message'] ?? 'Invalid OTP code. Please enter the correct code.');
         }
 
-        session()->forget(['ews_dev_login_mobile', 'ews_dev_login_user_id']);
+        session()->forget(['ews_dev_login_mobile', 'ews_dev_login_user_id', 'url.intended']);
 
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('ews.developer.dashboard'))->with('success', 'Welcome back! Logged in successfully.');
+        return redirect()->route('ews.developer.dashboard')->with('success', 'Welcome back! Logged in successfully.');
     }
 
     /**
