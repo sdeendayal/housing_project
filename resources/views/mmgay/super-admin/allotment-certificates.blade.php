@@ -111,7 +111,7 @@
     pt-[76px]
     sm:px-5
 ">
-        <div class="mx-auto max-w-5xl space-y-3">
+        <div class="w-full space-y-3">
 
             {{-- Compact Combined Header + District Picker Card --}}
             <section class="ai-panel overflow-hidden">

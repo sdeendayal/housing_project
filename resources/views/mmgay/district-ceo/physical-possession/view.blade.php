@@ -7,7 +7,7 @@
     {{-- Yahan lg:pl-[272px] add kiya hai jo content ko sidebar ke piche jaane se rokega --}}
     <main class="min-h-screen bg-slate-100 p-4 md:p-6 lg:pl-[272px] pt-20 w-full overflow-x-hidden">
 
-        <div class="max-w-full xl:max-w-[1400px] mx-auto">
+        <div class="w-full">
             <br><br>
             {{-- Header --}}
             <div
