@@ -83,42 +83,62 @@
     }
 </style>
 <script>
-    const logoSlider = document.getElementById('logoSlider');
+    (function () {
+        const logoSlider = document.getElementById('logoSlider');
+        const logoNext = document.getElementById('logoNext');
+        const logoPrev = document.getElementById('logoPrev');
+        if (!logoSlider || !logoSlider.parentElement) return;
 
-    let logoIndex = 0;
+        let logoOffset = 0;
 
-    function moveLogos() {
-        logoSlider.style.transform = `translateX(-${logoIndex * 140}px)`;
-    }
-
-    document.getElementById('logoNext').addEventListener('click', () => {
-        const maxScroll = logoSlider.children.length - 4;
-
-        if (logoIndex < maxScroll) {
-            logoIndex++;
-            moveLogos();
-        }
-    });
-
-    document.getElementById('logoPrev').addEventListener('click', () => {
-        if (logoIndex > 0) {
-            logoIndex--;
-            moveLogos();
-        }
-    });
-
-    // Auto Slide
-    setInterval(() => {
-        const maxScroll = logoSlider.children.length - 4;
-
-        if (logoIndex >= maxScroll) {
-            logoIndex = 0;
-        } else {
-            logoIndex++;
+        function getStep() {
+            const firstItem = logoSlider.children[0];
+            if (!firstItem) return 200;
+            const style = window.getComputedStyle(logoSlider);
+            const gap = parseFloat(style.gap || style.columnGap || '24') || 24;
+            return firstItem.getBoundingClientRect().width + gap;
         }
 
-        moveLogos();
-    }, 2500);
+        function getMaxOffset() {
+            const wrapperWidth = logoSlider.parentElement.getBoundingClientRect().width;
+            return Math.max(0, logoSlider.scrollWidth - wrapperWidth);
+        }
+
+        function applyOffset() {
+            const maxOffset = getMaxOffset();
+            if (logoOffset > maxOffset) logoOffset = maxOffset;
+            if (logoOffset < 0) logoOffset = 0;
+            logoSlider.style.transform = `translateX(-${logoOffset}px)`;
+        }
+
+        logoNext?.addEventListener('click', () => {
+            const maxOffset = getMaxOffset();
+            if (maxOffset <= 0) return;
+            logoOffset = logoOffset + getStep() >= maxOffset ? maxOffset : logoOffset + getStep();
+            applyOffset();
+        });
+
+        logoPrev?.addEventListener('click', () => {
+            if (getMaxOffset() <= 0) return;
+            logoOffset = Math.max(0, logoOffset - getStep());
+            applyOffset();
+        });
+
+        window.addEventListener('resize', applyOffset);
+
+        // Auto Slide
+        setInterval(() => {
+            const maxOffset = getMaxOffset();
+            if (maxOffset <= 0) {
+                logoOffset = 0;
+            } else if (logoOffset >= maxOffset - 2) {
+                logoOffset = 0;
+            } else {
+                logoOffset = Math.min(maxOffset, logoOffset + getStep());
+            }
+            applyOffset();
+        }, 2500);
+    })();
 </script>
 <script>
     $(document).ready(function() {

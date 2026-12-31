@@ -1,6 +1,6 @@
  <section class="bg-white border-t border-slate-200 py-6">
 
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative">
+    <div class="w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12 relative">
 
         <!-- Left Button -->
         <button id="logoPrev"

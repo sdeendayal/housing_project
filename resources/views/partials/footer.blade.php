@@ -10,7 +10,7 @@
         style="background: linear-gradient(90deg, #f97316 0%, #f97316 33.33%, #ffffff 33.33%, #ffffff 66.66%, #16a34a 66.66%, #16a34a 100%);"></div>
 
     <!-- Main Footer Grid -->
-    <div class="relative max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10">
+    <div class="relative w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12 pt-12 pb-10">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
 
             <!-- Brand & Official Tag -->
@@ -205,7 +205,7 @@
 
     <!-- Bottom Copyright Bar -->
     <div class="relative bg-black/45 border-t border-white/10">
-        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-3 text-center md:text-left">
+        <div class="w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12 py-4 flex flex-col md:flex-row items-center justify-between gap-3 text-center md:text-left">
             <p class="text-xs text-slate-400 notranslate" translate="no">
                 &copy; 2026
                 <span class="text-white font-semibold">

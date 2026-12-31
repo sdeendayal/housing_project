@@ -1,6 +1,6 @@
-<nav class="bg-white border-b border-slate-200 shadow-sm relative z-40">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-wrap items-center justify-center md:justify-start space-x-1 md:space-x-4 py-2 text-center">
+<nav class="hidden lg:block w-full bg-white border-b border-slate-200 shadow-sm relative z-40">
+    <div class="w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12">
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-1.5 sm:gap-2 lg:gap-3 py-2 text-center">
 
             {{-- Home --}}
             <a href="{{ route('home') }}"
@@ -25,7 +25,7 @@
                     </span>
                 </button>
 
-                <div class="absolute left-0 mt-1 w-64 bg-white border border-slate-200 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 overflow-hidden notranslate" translate="no">
+                <div class="absolute left-0 mt-1 w-64 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 overflow-hidden notranslate text-left" translate="no">
 
                     <a href="{{ route('introduction') }}"
                         class="flex items-center gap-3 px-5 py-3 text-sm border-l-4 transition
@@ -96,7 +96,7 @@
                     </span>
                 </button>
 
-                <div class="absolute left-0 sm:right-0 sm:left-auto mt-1 w-72 bg-white border border-slate-200 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 overflow-hidden text-left">
+                <div class="absolute left-1/2 -translate-x-1/2 sm:translate-x-0 sm:left-auto sm:right-0 mt-1 w-72 max-w-[calc(100vw-1.5rem)] bg-white border border-slate-200 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 overflow-hidden text-left">
                     <div class="px-4 py-2.5 bg-gradient-to-r from-sky-600 to-blue-700 text-white text-[11px] font-bold uppercase tracking-wider flex items-center justify-between">
                         <span>PMAY Central Portals</span>
                         <span class="text-[9px] bg-white/20 px-1.5 py-0.5 rounded font-semibold">MoHUA / MoRD</span>
