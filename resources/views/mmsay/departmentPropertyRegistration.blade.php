@@ -3,8 +3,8 @@
 @section('title', 'MMSAY Department Property Registration')
 
 @section('content')
-    <main class="ml-52 min-h-screen px-3 sm:px-4 pb-4 pt-[72px]">
-        <div class="mx-auto max-w-container-max space-y-2.5">
+    <main class="ml-52 min-h-screen px-3 sm:px-4 lg:px-6 pb-5 pt-[72px]">
+        <div class="w-full space-y-2.5">
 
             {{-- Listing --}}
             <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">

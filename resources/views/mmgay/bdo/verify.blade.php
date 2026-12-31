@@ -7,7 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <main class="ml-[260px] mt-14 min-h-screen bg-[#f3f6fc] p-4 flex-1">
-    <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-4">
         
         <!-- Sidebar Beneficiary Details - High Density -->
         <div class="md:col-span-1 bg-white rounded-xl shadow-sm border border-slate-100 p-4 self-start">

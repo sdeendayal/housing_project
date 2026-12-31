@@ -47,35 +47,27 @@
 <style>
     @keyframes newsScroll {
         0% {
-            transform: translateY(0);
+            transform: translate3d(0, 0, 0);
         }
 
         100% {
-            transform: translateY(-50%);
+            transform: translate3d(0, -50%, 0);
         }
     }
 
     .animate-news-scroll {
-        animation: newsScroll 18s linear infinite;
-    }
-</style>
-<style>
-    @keyframes newsScroll {
-        0% {
-            transform: translateY(0);
-        }
-
-        100% {
-            transform: translateY(-50%);
-        }
-    }
-
-    .animate-news-scroll {
-        animation: newsScroll 18s linear infinite;
+        animation: newsScroll var(--news-scroll-duration, 22s) linear infinite;
+        will-change: transform;
     }
 
     .animate-news-scroll:hover {
         animation-play-state: paused;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .animate-news-scroll {
+            animation: none;
+        }
     }
 
     a {
@@ -83,42 +75,137 @@
     }
 </style>
 <script>
-    const logoSlider = document.getElementById('logoSlider');
-
-    let logoIndex = 0;
-
-    function moveLogos() {
-        logoSlider.style.transform = `translateX(-${logoIndex * 140}px)`;
-    }
-
-    document.getElementById('logoNext').addEventListener('click', () => {
-        const maxScroll = logoSlider.children.length - 4;
-
-        if (logoIndex < maxScroll) {
-            logoIndex++;
-            moveLogos();
+    (function () {
+        function makeSpacer() {
+            const spacer = document.createElement('li');
+            spacer.setAttribute('aria-hidden', 'true');
+            spacer.className = 'h-8 bg-transparent pointer-events-none flex items-center justify-center !border-t-0';
+            spacer.innerHTML = '<span class="block w-12 h-0.5 rounded-full bg-slate-200"></span>';
+            return spacer;
         }
-    });
 
-    document.getElementById('logoPrev').addEventListener('click', () => {
-        if (logoIndex > 0) {
-            logoIndex--;
-            moveLogos();
+        function cloneNodeList(nodes) {
+            const frag = document.createDocumentFragment();
+            nodes.forEach(function (node) {
+                const clone = node.cloneNode(true);
+                clone.setAttribute('aria-hidden', 'true');
+                clone.querySelectorAll('a, button').forEach(function (el) {
+                    el.setAttribute('tabindex', '-1');
+                });
+                frag.appendChild(clone);
+            });
+            return frag;
         }
-    });
 
-    // Auto Slide
-    setInterval(() => {
-        const maxScroll = logoSlider.children.length - 4;
+        function initSeamlessScroller(ul) {
+            if (!ul || ul.dataset.seamlessInit === '1') return;
+            const container = ul.parentElement;
+            if (!container) return;
 
-        if (logoIndex >= maxScroll) {
-            logoIndex = 0;
+            const originals = Array.from(ul.children);
+            if (!originals.length) return;
+
+            ul.dataset.seamlessInit = '1';
+            ul.style.animation = 'none';
+
+            // 1. Add subtle visual gap/divider after the first cycle
+            ul.appendChild(makeSpacer());
+            const oneCycle = Array.from(ul.children);
+
+            // 2. Ensure first half is always taller than visible box (even on 32-inch screens)
+            const containerHeight = Math.max(container.clientHeight || 0, 360);
+            let repeats = 1;
+            while (ul.scrollHeight < containerHeight + 60 && repeats < 8) {
+                ul.appendChild(cloneNodeList(oneCycle));
+                repeats++;
+            }
+
+            const firstHalfNodes = Array.from(ul.children);
+            const halfHeight = ul.scrollHeight;
+
+            // 3. Duplicate the entire first half once so translate3d(0,-50%,0) loops seamlessly with ZERO gap
+            ul.appendChild(cloneNodeList(firstHalfNodes));
+
+            const speed = parseFloat(ul.dataset.scrollSpeed || '32') || 32; // px/sec
+            const duration = Math.max(12, Math.round(halfHeight / speed));
+            ul.style.setProperty('--news-scroll-duration', duration + 's');
+            // Force reflow so animation starts smoothly from 0%
+            void ul.offsetHeight;
+            ul.style.animation = '';
+        }
+
+        function initAllSeamlessScrollers() {
+            document.querySelectorAll('ul[data-seamless-scroll]').forEach(initSeamlessScroller);
+        }
+
+        // Wait until window load so CSS heights & layout are finalized
+        if (document.readyState === 'complete') {
+            initAllSeamlessScrollers();
         } else {
-            logoIndex++;
+            window.addEventListener('load', initAllSeamlessScrollers);
+            document.addEventListener('DOMContentLoaded', function () {
+                setTimeout(initAllSeamlessScrollers, 150);
+            });
+        }
+    })();
+</script>
+<script>
+    (function () {
+        const logoSlider = document.getElementById('logoSlider');
+        const logoNext = document.getElementById('logoNext');
+        const logoPrev = document.getElementById('logoPrev');
+        if (!logoSlider || !logoSlider.parentElement) return;
+
+        let logoOffset = 0;
+
+        function getStep() {
+            const firstItem = logoSlider.children[0];
+            if (!firstItem) return 200;
+            const style = window.getComputedStyle(logoSlider);
+            const gap = parseFloat(style.gap || style.columnGap || '24') || 24;
+            return firstItem.getBoundingClientRect().width + gap;
         }
 
-        moveLogos();
-    }, 2500);
+        function getMaxOffset() {
+            const wrapperWidth = logoSlider.parentElement.getBoundingClientRect().width;
+            return Math.max(0, logoSlider.scrollWidth - wrapperWidth);
+        }
+
+        function applyOffset() {
+            const maxOffset = getMaxOffset();
+            if (logoOffset > maxOffset) logoOffset = maxOffset;
+            if (logoOffset < 0) logoOffset = 0;
+            logoSlider.style.transform = `translateX(-${logoOffset}px)`;
+        }
+
+        logoNext?.addEventListener('click', () => {
+            const maxOffset = getMaxOffset();
+            if (maxOffset <= 0) return;
+            logoOffset = logoOffset + getStep() >= maxOffset ? maxOffset : logoOffset + getStep();
+            applyOffset();
+        });
+
+        logoPrev?.addEventListener('click', () => {
+            if (getMaxOffset() <= 0) return;
+            logoOffset = Math.max(0, logoOffset - getStep());
+            applyOffset();
+        });
+
+        window.addEventListener('resize', applyOffset);
+
+        // Auto Slide
+        setInterval(() => {
+            const maxOffset = getMaxOffset();
+            if (maxOffset <= 0) {
+                logoOffset = 0;
+            } else if (logoOffset >= maxOffset - 2) {
+                logoOffset = 0;
+            } else {
+                logoOffset = Math.min(maxOffset, logoOffset + getStep());
+            }
+            applyOffset();
+        }, 2500);
+    })();
 </script>
 <script>
     $(document).ready(function() {

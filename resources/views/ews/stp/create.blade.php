@@ -113,7 +113,7 @@
         <!-- Form Workspace -->
         <div class="flex-1 overflow-y-auto p-6">
             
-            <div class="w-full max-w-4xl mx-auto">
+            <div class="w-full">
                 
                 <!-- Form Card -->
                 <div class="bg-white border border-slate-200 rounded-xl shadow-sm dev-shadow overflow-hidden">

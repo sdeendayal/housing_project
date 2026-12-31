@@ -109,8 +109,8 @@
             {{ session('success') }}
         </div>
     @endif
-    <main class="ml-52 pt-[72px] px-3 sm:px-4 pb-4 min-h-screen">
-        <div class="max-w-container-max mx-auto space-y-2.5">
+    <main class="ml-52 pt-[72px] px-3 sm:px-4 lg:px-6 pb-5 min-h-screen">
+        <div class="w-full space-y-2.5">
             {{-- Compact Dashboard Filters --}}
             <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                 <form method="GET" action="{{ url()->current() }}" id="dashboardFilterForm" class="px-3 py-2.5">

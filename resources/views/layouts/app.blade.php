@@ -82,7 +82,7 @@
     <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
 </head>
 
-<body class="bg-slate-50 text-slate-800 antialiased font-[Poppins]"> 
+<body class="bg-slate-50 text-slate-800 antialiased font-[Poppins] overflow-x-clip"> 
     {{-- Header --}}
     @include('partials.header')
 

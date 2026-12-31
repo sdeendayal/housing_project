@@ -11,7 +11,7 @@
     $fileDocuments = $returnedDocuments->whereNotIn('document_type', $otpDocTypes);
 @endphp
 
-<div class="max-w-4xl mx-auto space-y-2">
+<div class="w-full space-y-2">
     <div class="citizen-card border-amber-200 bg-amber-50">
         <div class="p-3">
             <div class="flex items-start gap-2">

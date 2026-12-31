@@ -6,8 +6,8 @@
     {{-- Left Sidebar --}}
     {{-- Main Content --}}
     <main class="w-full">
-        <section class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-6 lg:pt-6 lg:pb-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+        <section class="w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12 pt-5 pb-6 lg:pt-6 lg:pb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 sm:gap-5 xl:gap-6 items-stretch">
             <!-- LEFT SIDEBAR -->
             <aside class="md:col-span-1 lg:col-span-3 order-2 lg:order-1 flex flex-col">
                 <!-- Panel: Latest News -->
@@ -34,6 +34,8 @@
                     <div class="relative flex-1 min-h-[300px] lg:min-h-0 overflow-hidden">
 
                         <ul id="newsScroller"
+                            data-seamless-scroll="news"
+                            data-scroll-speed="34"
                             class="divide-y divide-slate-100 text-sm absolute inset-x-0 top-0 animate-news-scroll hover:[animation-play-state:paused]">
 
                             <li class="p-3 hover:bg-slate-50">
@@ -581,13 +583,13 @@
 
                             <!-- Slide 1 -->
                             @forelse ($banners as $banner)
-                                <div class="min-w-full aspect-[16/9] flex items-center justify-center bg-slate-50">
+                                <div class="min-w-full aspect-[16/9] max-h-[540px] flex items-center justify-center bg-slate-50">
                                     <img src="{{ !empty($banner->image) ? asset('uploads/banner/' . $banner->image) : asset('banner.jpeg') }}"
                                         class="w-full h-full rounded-xl object-contain transition-transform duration-500 hover:scale-[1.01]"
                                         alt="{{ $banner->title ?? 'Banner' }}">
                                 </div>
                             @empty
-                                <div class="min-w-full aspect-[16/9] flex items-center justify-center bg-slate-50">
+                                <div class="min-w-full aspect-[16/9] max-h-[540px] flex items-center justify-center bg-slate-50">
                                     <img src="{{ asset('banner.jpeg') }}"
                                         class="w-full h-full rounded-xl object-contain transition-transform duration-500 hover:scale-[1.01]"
                                         alt="Default Banner">
@@ -642,7 +644,10 @@
                     <!-- Scroll Container -->
                     <div class="relative flex-1 min-h-[300px] lg:min-h-0 overflow-hidden">
 
-                        <ul class="divide-y divide-slate-100 text-sm absolute inset-x-0 top-0 animate-news-scroll hover:[animation-play-state:paused]">
+                        <ul id="policyScroller"
+                            data-seamless-scroll="policy"
+                            data-scroll-speed="30"
+                            class="divide-y divide-slate-100 text-sm absolute inset-x-0 top-0 animate-news-scroll hover:[animation-play-state:paused]">
 
                             <li class="p-3 hover:bg-slate-50">
                                 <a class="flex items-center space-x-3 no-underline" href="{{ asset('docs/news/_Hindi_ARHC_Scheme_Guideline.pdf') }}" target="_blank" rel="noopener noreferrer">
@@ -777,7 +782,7 @@
         </section>
 
         <!-- Full-Width What's New Section -->
-        <section class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-8 lg:pb-10">
+        <section class="w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12 pb-8 lg:pb-10">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
                 <div class="px-4 sm:px-6 py-3 bg-gradient-to-r from-slate-50 via-blue-50/50 to-slate-50 border-b border-slate-200/80 flex flex-wrap justify-between items-center gap-2">
                     <div class="flex items-center gap-2.5">
@@ -833,7 +838,7 @@
 
         <section class="py-10 lg:py-14 bg-gradient-to-b from-slate-50 to-white border-t border-slate-100">
 
-            <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12">
 
                 <!-- Top Badge -->
                 <div class="text-center mb-5">
@@ -898,7 +903,7 @@
 
         <section class="py-10 lg:py-14 bg-slate-50 border-t border-slate-200/60">
 
-            <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12">
 
                 <div class="flex flex-wrap justify-between items-end gap-3 mb-6 sm:mb-8">
 

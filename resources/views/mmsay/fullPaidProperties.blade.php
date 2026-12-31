@@ -2,8 +2,8 @@
 @section('title', 'MMSAY - Full Paid Properties')
 
 @section('content')
-    <main class="ml-52 min-h-screen bg-slate-50 px-3 sm:px-4 pb-4 pt-[72px]">
-        <div class="mx-auto max-w-[1800px] space-y-2.5">
+    <main class="ml-52 min-h-screen bg-slate-50 px-3 sm:px-4 lg:px-6 pb-5 pt-[72px]">
+        <div class="w-full space-y-2.5">
             <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                 <div
                     class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3.5 py-2.5">

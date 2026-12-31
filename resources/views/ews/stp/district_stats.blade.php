@@ -59,7 +59,7 @@
         <!-- Main Content Workspace -->
         <div class="flex-1 overflow-y-auto p-6 space-y-4">
             
-            <section class="bg-white border border-slate-200/80 rounded-xl shadow-sm dev-shadow overflow-hidden max-w-4xl mx-auto">
+            <section class="bg-white border border-slate-200/80 rounded-xl shadow-sm dev-shadow overflow-hidden w-full">
                 <div class="px-5 py-4 border-b border-slate-150 bg-slate-50/50 flex justify-between items-center">
                     <div>
                         <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">

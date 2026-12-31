@@ -74,7 +74,7 @@
 
         <!-- Main Body (High Information Density Layout) -->
         <main class="flex-1 overflow-y-auto p-4 custom-scroll">
-            <div class="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+            <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
                 
                 <!-- LEFT COLUMN: Dense Information & Property Summary (5 Columns) -->
                 <div class="lg:col-span-5 space-y-3">

@@ -23,7 +23,7 @@
     <div id="mainContentWrapper" class="flex-1 flex flex-col md:ml-[228px] min-h-screen">
 
         <header class="header-v2 sticky top-0 z-50">
-            <div class="flex justify-between items-center px-2.5 sm:px-4 h-[46px] max-w-[1280px] mx-auto w-full">
+            <div class="flex justify-between items-center px-3 sm:px-5 lg:px-6 h-[46px] w-full">
                 <div class="flex items-center gap-2 min-w-0">
                     <button id="menuToggle" type="button" class="md:hidden p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 shrink-0">
                         <span class="material-symbols-outlined text-[20px]">menu</span>
@@ -46,12 +46,12 @@
             </div>
         </header>
 
-        <main class="main-v2 flex-1 px-2 py-2 sm:px-3 md:px-4 max-w-[1280px] mx-auto w-full pb-3 space-y-2">
+        <main class="main-v2 flex-1 px-2.5 py-2.5 sm:px-4 lg:px-6 w-full pb-4 space-y-2.5">
             @yield('content')
         </main>
 
         <footer class="footer-v2 py-2 px-2.5 sm:px-4">
-            <div class="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-center sm:text-left">
+            <div class="w-full flex flex-col sm:flex-row items-center justify-between gap-1 text-center sm:text-left">
                 <p class="text-[10px] font-bold text-slate-600"><span class="notranslate" translate="no">Housing For All</span> · Govt. of Haryana</p>
                 <p class="text-[10.5px] font-semibold text-slate-600 flex items-center justify-center sm:justify-end gap-1.5">
                     <span>Designed &amp; Developed by</span>

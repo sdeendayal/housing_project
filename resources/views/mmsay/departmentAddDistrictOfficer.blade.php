@@ -1,8 +1,8 @@
 @extends('layouts.mmsayDepartmentAuth')
 @section('title', 'MMSAY Department Dashboard')
 @section('content')
-    <main class="ml-52 min-h-screen bg-slate-50 px-3 sm:px-4 pb-4 pt-[72px]">
-        <div class="mx-auto max-w-4xl space-y-2.5">
+    <main class="ml-52 min-h-screen bg-slate-50 px-3 sm:px-4 lg:px-6 pb-5 pt-[72px]">
+        <div class="w-full space-y-2.5">
             <!-- Compact Top Bar -->
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <!-- Breadcrumb -->

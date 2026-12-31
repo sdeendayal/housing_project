@@ -69,7 +69,7 @@
         <!-- Form Workspace -->
         <div class="flex-1 overflow-y-auto p-4 sm:p-6 custom-scroll">
             
-            <div class="w-full max-w-4xl mx-auto space-y-4">
+            <div class="w-full space-y-4">
                 
                 @if(session('error'))
                     <div class="p-3.5 bg-rose-50 border border-rose-300 rounded-xl text-rose-800 text-xs font-bold flex items-center gap-2 shadow-xs">

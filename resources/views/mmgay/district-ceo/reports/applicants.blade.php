@@ -68,7 +68,7 @@
 
     <main class="mt-[68px] min-h-screen bg-slate-50 p-3 lg:ml-[230px] lg:w-[calc(100%-230px)] lg:p-4">
 
-        <div class="mx-auto max-w-[1900px] space-y-3">
+        <div class="w-full space-y-3">
 
             {{-- Combined Compact Header + Filters Card --}}
             <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm print:border-0 print:shadow-none">

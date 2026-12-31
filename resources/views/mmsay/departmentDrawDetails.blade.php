@@ -1,9 +1,9 @@
 @extends('layouts.mmsayDepartmentAuth')
 @section('title', 'MMSAY Department Dashboard')
 @section('content')
-    <main class="ml-52 pt-20 px-5 pb-5 min-h-screen">
+    <main class="ml-52 pt-20 px-4 sm:px-5 lg:px-6 pb-5 min-h-screen">
 
-        <div class="max-w-6xl mx-auto space-y-4">
+        <div class="w-full space-y-4">
 
             <div class="flex items-center justify-between mb-4">
 
