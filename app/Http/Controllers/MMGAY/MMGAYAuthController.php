@@ -21,9 +21,15 @@ class MMGAYAuthController extends Controller
                 return redirect()->route('mmgav.villager.dashboard');
             }
 
-            if ($user->scheme === 'MMGAY') {
-                return redirect()->intended($user->dashboardRoute());
+            if ($user->scheme === 'MMGAY' && $user->roleSlug() === 'mmgav_bdeo') {
+                return redirect()->route('mmgay.bdo.dashboard');
             }
+
+            if ($user->scheme === 'MMGAY') {
+                return redirect($user->dashboardRoute());
+            }
+
+            return redirect($user->dashboardRoute());
         }
 
         $captcha = rand(1000, 9999);
@@ -82,6 +88,7 @@ class MMGAYAuthController extends Controller
         }
 
         $request->session()->regenerate();
+        $request->session()->forget('url.intended');
 
         $user = Auth::user();
 
@@ -96,7 +103,15 @@ class MMGAYAuthController extends Controller
         }
 
         $roleSlug = $user->roleSlug();
-        // District CEO (Existing - Don't Change)
+
+        // BDPO Dashboard
+        if ($roleSlug === 'mmgav_bdeo') {
+            return redirect()
+                ->route('mmgay.bdo.dashboard')
+                ->with('success', 'Welcome ' . $user->name);
+        }
+
+        // District CEO
         if ($roleSlug === 'district_ceo') {
             return redirect()
                 ->route('district.dashboard')
@@ -118,8 +133,7 @@ class MMGAYAuthController extends Controller
         }
 
         // Fallback
-        return redirect()
-            ->intended($user->dashboardRoute())
+        return redirect($user->dashboardRoute())
             ->with('success', 'Welcome ' . $user->name);
     }
 

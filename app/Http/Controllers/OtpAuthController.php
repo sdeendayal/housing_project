@@ -312,6 +312,11 @@ class OtpAuthController extends Controller
 
         session()->forget('url.intended');
 
+        if ($context === 'mmgav_villager' && $user->roleSlug() === 'villager') {
+            return redirect()->route('mmgav.villager.dashboard')
+                ->with('success', 'Login successful! Welcome back.');
+        }
+
         if ($context === 'citizen' && $user->roleSlug() === 'citizen') {
             return redirect()->route('citizen.dashboard')
                 ->with('success', 'Login successful! Welcome back.');

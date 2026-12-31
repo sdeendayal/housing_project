@@ -66,7 +66,7 @@ class RoleMiddleware
                 return response()->json(['success' => false, 'message' => 'Unauthorized access.'], 403);
             }
 
-            if (in_array($userRole, ['citizen', 'district_officer', 'department', 'departmental', 'admin', 'director', 'state_officer', 'super_admin'], true)) {
+            if (in_array($userRole, ['citizen', 'villager', 'mmgav_bdeo', 'district_officer', 'district_ceo', 'dc', 'department', 'departmental', 'admin', 'director', 'state_officer', 'super_admin'], true)) {
                 $ownDashboard = $user->dashboardRoute();
                 if ($request->fullUrl() !== $ownDashboard && $request->url() !== $ownDashboard) {
                     return redirect($ownDashboard)->with('error', 'Unauthorized access. Redirected to your dashboard.');
@@ -86,6 +86,8 @@ class RoleMiddleware
         return match ($role) {
             'citizen' => route('citizen.login'),
             'villager' => route('mmgav.villager.login'),
+            'mmgav_bdeo' => route('mmgay.bdo.login'),
+            'district_ceo', 'dc', 'super_admin' => route('mmgay.login'),
             'district_officer' => route('pp.department.login'),
             'department', 'departmental' => route('login'),
             'ews_user' => route('ews.citizen.login'),

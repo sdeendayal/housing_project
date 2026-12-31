@@ -84,6 +84,15 @@ class User extends Authenticatable
         if ($roleSlug === 'super_admin' || $this->role === 'super_admin') {
             return route('admin.dashboard');
         }
+        if ($roleSlug === 'mmgav_bdeo' || $this->role === 'mmgav_bdeo') {
+            return route('mmgay.bdo.dashboard');
+        }
+        if ($roleSlug === 'dc' || $this->role === 'dc') {
+            return route('dc.dashboard');
+        }
+        if ($roleSlug === 'district_ceo' || $this->role === 'district_ceo') {
+            return route('district.dashboard');
+        }
         if ($this->scheme === 'MMGAY' && in_array($roleSlug, ['admin', 'department', 'director'], true)) {
             return route('admin.dashboard');
         }
@@ -110,7 +119,9 @@ class User extends Authenticatable
             'super_admin' => route('admin.dashboard'),
             'villager' => route('mmgav.villager.dashboard'),
             'citizen' => ($this->scheme === 'MMGAY') ? route('mmgav.villager.dashboard') : route('citizen.dashboard'),
-            'district_ceo', 'dc' => route('district.dashboard'),
+            'district_ceo' => route('district.dashboard'),
+            'dc' => route('dc.dashboard'),
+            'mmgav_bdeo' => route('mmgay.bdo.dashboard'),
             'district_officer' => route('pp.officer.dashboard'),
             'department', 'admin', 'director', 'departmental', 'state_officer' => route('mmsay.dashboard'),
             'ews_department' => route('ews.department.dashboard'),
