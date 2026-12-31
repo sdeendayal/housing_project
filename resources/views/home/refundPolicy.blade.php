@@ -95,8 +95,8 @@
                                 <div class="flex items-center gap-2 min-w-0">
                                     <span class="material-symbols-outlined notranslate text-[17px] text-[#067fd0] shrink-0" translate="no">mail</span>
                                     <span class="text-xs text-slate-500 font-semibold shrink-0">Email:</span>
-                                    <a href="mailto:admin-hfa@hry.gov.in" class="text-xs font-bold text-[#003358] hover:underline truncate">
-                                        admin-hfa@hry.gov.in
+                                    <a href="mailto:director-hfa@hry.gov.in" class="text-xs font-bold text-[#003358] hover:underline truncate">
+                                        director-hfa@hry.gov.in
                                     </a>
                                 </div>
                                 <div class="flex items-center gap-2 min-w-0">
@@ -184,8 +184,8 @@
                                         </span>
                                         <div class="min-w-0">
                                             <div class="text-[10px] font-bold uppercase tracking-wider text-sky-700">Official Email</div>
-                                            <a href="mailto:admin-hfa@hry.gov.in" id="policyEmailText" class="text-xs sm:text-[13px] font-bold text-[#003358] hover:underline truncate block">
-                                                admin-hfa@hry.gov.in
+                                            <a href="mailto:director-hfa@hry.gov.in" id="policyEmailText" class="text-xs sm:text-[13px] font-bold text-[#003358] hover:underline truncate block">
+                                                director-hfa@hry.gov.in
                                             </a>
                                         </div>
                                     </div>
@@ -247,7 +247,7 @@
 
                             <!-- Compact Actions -->
                             <div class="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100 print:hidden">
-                                <a href="mailto:admin-hfa@hry.gov.in"
+                                <a href="mailto:director-hfa@hry.gov.in"
                                     class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-gradient-to-r from-[#067fd0] to-[#003358] hover:from-[#056fb7] hover:to-[#002847] text-white text-xs font-bold shadow-sm transition">
                                     <span class="material-symbols-outlined notranslate text-[15px]" translate="no">send</span>
                                     Email Us
@@ -299,7 +299,7 @@
 @push('scripts')
 <script>
     function copyPolicyEmail(btn) {
-        const email = 'admin-hfa@hry.gov.in';
+        const email = 'director-hfa@hry.gov.in';
         const label = btn ? btn.querySelector('.copy-label') : null;
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(email).then(function () {

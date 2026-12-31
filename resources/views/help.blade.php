@@ -356,12 +356,12 @@
                         <div class="w-10 h-[2px] bg-[#0f75c8] mx-auto my-3"></div>
 
                         <p class="text-[13px] text-slate-600 leading-6 mb-5">
-                            admin-hfa[at]<br>
+                            director-hfa[at]<br>
                             hry[dot]gov[dot]in
                         </p>
 
                         <!-- Button -->
-                        <a href="mailto:admin-hfa@hry.gov.in"
+                        <a href="mailto:director-hfa@hry.gov.in"
                             class="inline-flex items-center gap-2 bg-gradient-to-r from-[#0f75c8] to-[#0b3c74] text-white px-5 py-2 rounded-full text-[13px] font-medium shadow-md hover:scale-105 transition duration-300">
 
                             <span class="material-symbols-outlined text-[18px]">
