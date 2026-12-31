@@ -200,6 +200,10 @@
                 <span class="material-symbols-outlined notranslate text-[15px] text-emerald-400/90" translate="no">gavel</span>
                 Terms &amp; Conditions
             </a>
+            <a href="{{ route('refund.policy') }}" class="hover:text-white transition-colors inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined notranslate text-[15px] text-emerald-400/90" translate="no">currency_rupee</span>
+                Chargeback &amp; Dispute Policy
+            </a>
         </div>
     </div>
 
