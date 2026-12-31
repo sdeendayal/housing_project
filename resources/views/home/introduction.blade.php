@@ -5,7 +5,7 @@
 @section('content')
 <main class="lg:col-span-2">
     <section class="bg-[#eef3f9] py-4">
-        <div class="max-w-7xl mx-auto px-4 space-y-4">
+        <div class="w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12 space-y-4">
 
             {{-- English content --}}
             <div data-about-language="en" class="space-y-4">

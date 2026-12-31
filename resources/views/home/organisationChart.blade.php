@@ -67,12 +67,13 @@ $branches = [
 
 .org-chart-section {
     background: #fff;
-    padding: 20px 20px 32px;
+    padding: 24px clamp(12px, 2vw, 48px) 36px;
     overflow-x: auto;
 }
 
 .org-chart {
-    width: 1100px;
+    width: 100%;
+    min-width: 960px;
     margin: auto;
     display: flex;
     flex-direction: column;
@@ -152,9 +153,9 @@ $branches = [
 
 .org-branch .org-box {
     width: 100%;
-    max-width: 145px;
-    min-height: 42px;
-    padding: 8px 5px;
+    max-width: 220px;
+    min-height: 44px;
+    padding: 9px 10px;
 }
 
 /* Downward arrows */

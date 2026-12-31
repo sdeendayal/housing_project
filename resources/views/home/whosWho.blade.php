@@ -25,7 +25,7 @@ $officers = [
 
 <main class="lg:col-span-2">
     <section class="bg-[#eef3f9] py-4">
-        <div class="max-w-7xl mx-auto px-4">
+        <div class="w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12">
 
             {{-- Table Card --}}
             <div class="bg-white rounded-[26px] shadow-lg border border-slate-200 px-4 md:px-6 py-6">
