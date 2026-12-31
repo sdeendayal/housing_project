@@ -34,6 +34,8 @@
                     <div class="relative flex-1 min-h-[300px] lg:min-h-0 overflow-hidden">
 
                         <ul id="newsScroller"
+                            data-seamless-scroll="news"
+                            data-scroll-speed="34"
                             class="divide-y divide-slate-100 text-sm absolute inset-x-0 top-0 animate-news-scroll hover:[animation-play-state:paused]">
 
                             <li class="p-3 hover:bg-slate-50">
@@ -642,7 +644,10 @@
                     <!-- Scroll Container -->
                     <div class="relative flex-1 min-h-[300px] lg:min-h-0 overflow-hidden">
 
-                        <ul class="divide-y divide-slate-100 text-sm absolute inset-x-0 top-0 animate-news-scroll hover:[animation-play-state:paused]">
+                        <ul id="policyScroller"
+                            data-seamless-scroll="policy"
+                            data-scroll-speed="30"
+                            class="divide-y divide-slate-100 text-sm absolute inset-x-0 top-0 animate-news-scroll hover:[animation-play-state:paused]">
 
                             <li class="p-3 hover:bg-slate-50">
                                 <a class="flex items-center space-x-3 no-underline" href="{{ asset('docs/news/_Hindi_ARHC_Scheme_Guideline.pdf') }}" target="_blank" rel="noopener noreferrer">
