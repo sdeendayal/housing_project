@@ -22,7 +22,9 @@
       font-family: 'Inter', system-ui, sans-serif;
       overflow: hidden !important;
    }
-   body.bg-bg-subtle header .max-w-7xl {
+   body.bg-bg-subtle header > div {
+      width: 100% !important;
+      max-width: none !important;
       padding-top: 0.25rem !important;
       padding-bottom: 0.25rem !important;
    }

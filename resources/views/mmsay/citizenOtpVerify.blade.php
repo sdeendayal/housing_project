@@ -9,7 +9,9 @@
    body.page-citizen-login {
       font-family: 'Inter', system-ui, sans-serif;
    }
-   body.page-citizen-login header .max-w-7xl {
+   body.page-citizen-login header > div {
+      width: 100% !important;
+      max-width: none !important;
       padding-top: 0.375rem !important;
       padding-bottom: 0.375rem !important;
    }

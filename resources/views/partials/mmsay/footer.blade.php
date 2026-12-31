@@ -1,6 +1,6 @@
-<footer class="bg-slate-900 border-t border-slate-700 text-slate-300 py-5">
+<footer class="w-full bg-slate-900 border-t border-slate-700 text-slate-300 py-5">
 
-    <div class="max-w-7xl mx-auto px-4">
+    <div class="w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12">
 
         <!-- TOP: Menu (Centered) -->
         {{-- <div class="pb-4 border-b border-slate-700 flex flex-wrap justify-center gap-4 text-sm text-slate-400">
