@@ -1,8 +1,8 @@
 @extends('layouts.mmsayDepartmentAuth')
 @section('title', 'MMSAY Department Property Registration')
 @section('content')
-    <main class="ml-52 pt-20 px-5 pb-5 min-h-screen">
-        <div class="max-w-container-max mx-auto space-y-md">
+    <main class="ml-52 pt-20 px-4 sm:px-5 lg:px-6 pb-5 min-h-screen">
+        <div class="w-full space-y-md">
             <!-- Header Section -->
 
 

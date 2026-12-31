@@ -1,8 +1,8 @@
 @extends('layouts.mmsayDepartmentAuth')
 @section('title', 'MMSAY - Physical Letter')
 @section('content')
-    <main class="ml-52 pt-20 px-5 pb-5 min-h-screen">
-        <div class="max-w-container-max mx-auto space-y-md">
+    <main class="ml-52 pt-20 px-4 sm:px-5 lg:px-6 pb-5 min-h-screen">
+        <div class="w-full space-y-md">
 
             <style data-purpose="custom-typography">
                 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap');

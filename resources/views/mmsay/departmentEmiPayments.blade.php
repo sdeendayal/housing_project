@@ -6,7 +6,7 @@
     <main class="ml-52 pt-20 px-6 pb-6 min-h-screen bg-slate-50">
 
         <!-- Header -->
-        <div class="max-w-7xl mx-auto mb-6">
+        <div class="w-full mb-6">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
                 <h2 class="text-2xl font-bold text-slate-800">
                     EMI Payments
@@ -18,7 +18,7 @@
         </div>
 
         <!-- Table Card -->
-        <div class="max-w-7xl mx-auto">
+        <div class="w-full">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
 
                 <div class="px-6 py-4 border-b bg-gradient-to-r from-indigo-600 to-blue-600">

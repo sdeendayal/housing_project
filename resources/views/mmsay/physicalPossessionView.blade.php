@@ -3,9 +3,9 @@
 @section('content')
 
 
-    <main class="ml-52 pt-20 px-5 pb-5 min-h-screen">
-        <div class="max-w-container-max mx-auto space-y-md">
-            <div class="max-w-7xl mx-auto p-6">
+    <main class="ml-52 pt-20 px-4 sm:px-5 lg:px-6 pb-5 min-h-screen">
+        <div class="w-full space-y-md">
+            <div class="w-full p-4 sm:p-6">
 
                 {{-- Header --}}
                 <div class="mb-6">

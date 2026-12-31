@@ -3,8 +3,8 @@
 @section('title', 'Property Details')
 
 @section('content')
-    <main class="ml-52 min-h-screen bg-slate-50 px-5 pb-8 pt-20">
-        <div class="mx-auto max-w-container-max space-y-5">
+    <main class="ml-52 min-h-screen bg-slate-50 px-4 sm:px-5 lg:px-6 pb-8 pt-20">
+        <div class="w-full space-y-5">
 
             {{-- Header --}}
             <div class="flex flex-wrap items-center justify-between gap-3">

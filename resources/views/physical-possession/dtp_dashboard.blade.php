@@ -22,7 +22,7 @@
 
     <!-- Navbar Header -->
     <header class="bg-slate-900 text-white shadow-md border-b border-orange-500 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
+        <div class="w-full px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center border border-orange-500/30">
                     <span class="material-symbols-outlined text-orange-500 text-2xl">architecture</span>
@@ -54,7 +54,7 @@
     </header>
 
     <!-- Main Dashboard Area -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full space-y-6">
+    <main class="w-full px-4 sm:px-6 lg:px-8 py-6 flex-grow space-y-6">
 
         <!-- Top Banner -->
         <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-orange-950 rounded-2xl p-4 text-white shadow-sm border border-slate-700/50 flex justify-between items-center">

@@ -4,7 +4,7 @@
 
 <div class="min-h-screen bg-slate-50">
 
-    <div class="mx-auto max-w-[1800px] px-4 py-6 sm:px-6 lg:px-8">
+    <div class="w-full px-4 py-6 sm:px-6 lg:px-8">
 
         {{-- Header --}}
         <div class="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
