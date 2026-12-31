@@ -1,6 +1,20 @@
 @extends('layouts.auth')
 @section('title', 'MMSAY - Department Login')
 @section('content')
+    @include('partials.executive-auth-loader', [
+        'loaderAccent' => 'sapphire',
+        'loaderBadge' => 'MMSAY • Department Portal',
+        'openTitle' => 'Department Command Portal',
+        'openSubtitle' => 'Initializing authorized Haryana Housing console...',
+        'submitTitle' => 'Authenticating Department Access',
+        'submitSubtitle' => 'Verifying official credentials & loading dashboard...',
+        'step1' => 'Verify',
+        'step2' => 'Encrypt',
+        'step3' => 'Launch',
+        'showOnLoad' => true,
+        'openMinMs' => 700,
+        'openMaxMs' => 1500,
+    ])
     <style>
         .page-loader {
             position: fixed;
@@ -947,20 +961,6 @@
 
         </div>
     </div>
-    @include('partials.executive-auth-loader', [
-        'loaderAccent' => 'sapphire',
-        'loaderBadge' => 'MMSAY • Department Portal',
-        'openTitle' => 'Department Command Portal',
-        'openSubtitle' => 'Initializing authorized Haryana Housing console...',
-        'submitTitle' => 'Authenticating Department Access',
-        'submitSubtitle' => 'Verifying official credentials & loading dashboard...',
-        'step1' => 'Verify',
-        'step2' => 'Encrypt',
-        'step3' => 'Launch',
-        'showOnLoad' => true,
-        'openMinMs' => 950,
-        'openMaxMs' => 1500,
-    ])
 @endsection
 @push('scripts')
     <script>

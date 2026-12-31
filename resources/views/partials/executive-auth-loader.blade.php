@@ -68,9 +68,15 @@
     }
 
     .exec-loader.is-leaving .exec-loader__card {
-        transform: translate3d(0, -10px, 0) scale(1.045);
+        transform: translate3d(0, -10px, 0) scale(1.03);
         opacity: 0;
-        filter: blur(6px);
+    }
+
+    /* Seamless zero-jhatka handoff when coming from a clicked login link */
+    .exec-loader.is-handoff .exec-loader__card {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: translate3d(0, 0, 0) scale(1) !important;
     }
 
     /* Deep volumetric aurora canvas */
@@ -156,8 +162,8 @@
             inset 0 1px 0 rgba(255, 255, 255, 0.28),
             inset 0 -1px 0 rgba(255, 255, 255, 0.04);
         overflow: hidden;
-        transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease, filter 0.4s ease;
-        animation: execCardEnter 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+        transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease;
+        animation: execCardEnter 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     /* Animated tricolor top light-rail */
@@ -501,8 +507,8 @@
 
     /* Keyframes */
     @keyframes execCardEnter {
-        from { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.93); filter: blur(8px); }
-        to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+        from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.965); }
+        to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
     @keyframes execAuroraFloat {
         0% { transform: translate3d(-2%, -1%, 0) scale(1); }
@@ -625,7 +631,7 @@
             <div class="exec-loader__ring exec-loader__ring--gyro"></div>
             <div class="exec-loader__core-glow"></div>
             <div class="exec-loader__emblem">
-                <img src="{{ asset('Haryana_emblem.png') }}" alt="Government of Haryana">
+                <img src="{{ asset('Haryana_emblem.png') }}" alt="Government of Haryana" loading="eager" decoding="sync">
             </div>
         </div>
 
@@ -674,10 +680,48 @@
 
         var titleEl = document.getElementById('execAuthLoaderTitle');
         var subEl = document.getElementById('execAuthLoaderSub');
+        var badgeElRef = document.getElementById('execAuthLoaderBadge');
         var steps = Array.from(loader.querySelectorAll('[data-exec-step]'));
         var stepTimer = null;
         var hideTimer = null;
         var currentStep = 0;
+        var HANDOFF_KEY = 'hfa_exec_loader_handoff';
+
+        function readHandoff() {
+            try {
+                var raw = sessionStorage.getItem(HANDOFF_KEY);
+                sessionStorage.removeItem(HANDOFF_KEY);
+                if (!raw) return null;
+                var data = JSON.parse(raw);
+                if (!data || !data.at) return null;
+                if (Date.now() - data.at > 10000) return null;
+                return data;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function saveHandoff(title, subtitle, badge) {
+            try {
+                sessionStorage.setItem(HANDOFF_KEY, JSON.stringify({
+                    at: Date.now(),
+                    title: title || '',
+                    subtitle: subtitle || '',
+                    badge: badge || ''
+                }));
+            } catch (_) {}
+        }
+
+        function syncRingPhase(elapsedMs) {
+            var ringOuter = loader.querySelector('.exec-loader__ring--outer');
+            var ringMid = loader.querySelector('.exec-loader__ring--mid');
+            var ringGyro = loader.querySelector('.exec-loader__ring--gyro');
+            var bar = loader.querySelector('.exec-loader__bar');
+            if (ringOuter) ringOuter.style.animationDelay = '-' + (elapsedMs % 1150) + 'ms';
+            if (ringMid) ringMid.style.animationDelay = '-' + (elapsedMs % 2200) + 'ms';
+            if (ringGyro) ringGyro.style.animationDelay = '-' + (elapsedMs % 3200) + 'ms';
+            if (bar) bar.style.animationDelay = '-' + (elapsedMs % 1250) + 'ms';
+        }
 
         function paintStep(idx) {
             steps.forEach(function (el, i) {
@@ -742,12 +786,30 @@
 
         // Graceful signature reveal when opening the login page
         @if($execShowOnLoad)
+            var handoff = readHandoff();
+            var startAt = Date.now();
             var minDelay = {{ $execMinMs }};
             var maxDelay = {{ $execMaxMs }};
-            var startAt = Date.now();
             var finished = false;
             document.body.style.overflow = 'hidden';
-            startStepCycle(Math.max(260, Math.floor(minDelay / 3)));
+
+            if (handoff) {
+                // Seamless continuation from clicked login link — ZERO blink/restart/jhatka!
+                var prevElapsed = Math.max(0, startAt - handoff.at);
+                loader.classList.add('is-handoff');
+                if (badgeElRef && handoff.badge) badgeElRef.textContent = handoff.badge;
+                if (titleEl && handoff.title) titleEl.textContent = handoff.title;
+                if (subEl && handoff.subtitle) subEl.textContent = handoff.subtitle;
+                syncRingPhase(prevElapsed);
+                paintStep(1);
+                minDelay = Math.max(160, Math.min(480, 900 - prevElapsed));
+                maxDelay = 1200;
+                stepTimer = setTimeout(function () {
+                    if (!finished) paintStep(2);
+                }, Math.max(80, Math.floor(minDelay * 0.5)));
+            } else {
+                startStepCycle(Math.max(240, Math.floor(minDelay / 3)));
+            }
 
             function dismissOnOpen() {
                 if (finished) return;
@@ -810,6 +872,7 @@
                 else if (p.indexOf('physical-possession') !== -1) badgeEl.textContent = 'Site Engineer • Officer Portal';
             }
 
+            saveHandoff(title, subtitle, badgeEl ? badgeEl.textContent : '');
             window.execShowLoader(title, subtitle);
         });
 

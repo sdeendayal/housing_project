@@ -37,6 +37,20 @@
 </head>
 <body class="hfa-login-shell overflow-x-hidden text-slate-800 relative"
       style="background: radial-gradient(circle at 86% 12%, rgba(6, 127, 208, 0.14), transparent 44%), radial-gradient(circle at 75% 88%, rgba(22, 163, 74, 0.10), transparent 42%), linear-gradient(155deg, #f4f8fc 0%, #eef3f9 55%, #e7eff8 100%);">
+    @include('partials.executive-auth-loader', [
+        'loaderAccent' => 'emerald',
+        'loaderBadge' => request()->routeIs('ews.tcp.*') ? 'EWS • TCP Official Portal' : 'EWS • Department Official Portal',
+        'openTitle' => request()->routeIs('ews.tcp.*') ? 'TCP Official Gateway' : 'EWS Department Gateway',
+        'openSubtitle' => request()->routeIs('ews.tcp.*') ? 'Preparing Town & Country Planning portal...' : 'Initializing Housing Department console...',
+        'submitTitle' => request()->routeIs('ews.tcp.*') ? 'Authenticating TCP Account' : 'Authenticating Department Account',
+        'submitSubtitle' => request()->routeIs('ews.tcp.*') ? 'Verifying official credentials & loading EWS TCP Portal...' : 'Verifying official credentials & loading EWS Department Portal...',
+        'step1' => 'Verify',
+        'step2' => 'Encrypt',
+        'step3' => 'Launch',
+        'showOnLoad' => true,
+        'openMinMs' => 700,
+        'openMaxMs' => 1500,
+    ])
     @include('partials.login-home-button')
 
     <!-- Subtle Dot Grid on Right / Mobile Background -->
@@ -311,21 +325,6 @@
         </div>
 
     </div>
-
-    @include('partials.executive-auth-loader', [
-        'loaderAccent' => 'emerald',
-        'loaderBadge' => request()->routeIs('ews.tcp.*') ? 'EWS • TCP Official Portal' : 'EWS • Department Official Portal',
-        'openTitle' => request()->routeIs('ews.tcp.*') ? 'TCP Official Gateway' : 'EWS Department Gateway',
-        'openSubtitle' => request()->routeIs('ews.tcp.*') ? 'Preparing Town & Country Planning portal...' : 'Initializing Housing Department console...',
-        'submitTitle' => request()->routeIs('ews.tcp.*') ? 'Authenticating TCP Account' : 'Authenticating Department Account',
-        'submitSubtitle' => request()->routeIs('ews.tcp.*') ? 'Verifying official credentials & loading EWS TCP Portal...' : 'Verifying official credentials & loading EWS Department Portal...',
-        'step1' => 'Verify',
-        'step2' => 'Encrypt',
-        'step3' => 'Launch',
-        'showOnLoad' => true,
-        'openMinMs' => 950,
-        'openMaxMs' => 1500,
-    ])
 
     @include('partials.global-toast')
 </body>
