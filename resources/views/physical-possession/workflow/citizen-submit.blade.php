@@ -4,7 +4,7 @@
 ])
 
 @section('content')
-<div class="container max-w-[960px] py-4">
+<div class="w-full py-3">
     <a href="{{ route('citizen.dashboard') }}" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500 no-underline hover:text-slate-700 mb-3 transition-colors">
         <span class="material-symbols-outlined text-[15px]">arrow_back</span>
         Back to Dashboard

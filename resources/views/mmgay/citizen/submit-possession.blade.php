@@ -64,7 +64,7 @@
     </header>
 
     <!-- Main Container -->
-    <main class="flex-grow max-w-[800px] w-full mx-auto px-6 py-8">
+    <main class="flex-grow w-full px-4 sm:px-6 lg:px-8 py-6">
         <a href="{{ route('mmgay.citizen.dashboard') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-[#0058bc] mb-6 transition">
             <span class="material-symbols-outlined text-[16px]">arrow_back</span>
             Back to Dashboard

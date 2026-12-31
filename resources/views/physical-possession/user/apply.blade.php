@@ -17,7 +17,7 @@
         : null;
 @endphp
 
-<div class="max-w-4xl mx-auto">
+<div class="w-full">
     <div class="citizen-card">
         <div class="px-3 py-2 border-b border-slate-100 bg-slate-50 flex items-center justify-between gap-2">
             <h2 class="text-[11px] font-extrabold text-slate-800 m-0">Upload Documents</h2>
