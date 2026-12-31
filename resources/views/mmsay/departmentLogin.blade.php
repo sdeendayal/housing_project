@@ -697,7 +697,8 @@
 
                 <!-- Hero Section -->
                 <div class="hero-section">
-                    <h1 class="hero-title">Mukhyamantri Shehri Awas Yojana <span class="badge-scheme notranslate" translate="no">MMSAY</span></h1>
+                    <h1 class="hero-title">Mukhyamantri Shehri Awas Yojana <span class="badge-scheme notranslate"
+                            translate="no">MMSAY</span></h1>
                     <p class="hero-desc">Building affordable, secure, and sustainable homes for every citizen of Haryana.
                         Access official records, approve registrations, and manage scheme allotments.</p>
 
@@ -725,23 +726,25 @@
                             <p class="portal-group-label notranslate" translate="no">MMSAY</p>
                             <div class="portal-link-list">
                                 <a href="{{ url('mmsay-citizen-login') }}" class="portal-login-link">
-                                    <span class="portal-link-icon"><span
-                                            class="material-symbols-outlined notranslate" translate="no">person</span></span>
+                                    <span class="portal-link-icon"><span class="material-symbols-outlined notranslate"
+                                            translate="no">person</span></span>
                                     <span class="portal-link-copy">
                                         <span class="portal-link-name">Citizen Login</span>
                                         <span class="portal-link-scheme">MMSAY Portal</span>
                                     </span>
-                                    <span class="material-symbols-outlined notranslate portal-arrow" translate="no">arrow_forward</span>
+                                    <span class="material-symbols-outlined notranslate portal-arrow"
+                                        translate="no">arrow_forward</span>
                                 </a>
 
                                 <a href="{{ url('physical-possession/department/login') }}" class="portal-login-link">
-                                    <span class="portal-link-icon"><span
-                                            class="material-symbols-outlined notranslate" translate="no">engineering</span></span>
+                                    <span class="portal-link-icon"><span class="material-symbols-outlined notranslate"
+                                            translate="no">engineering</span></span>
                                     <span class="portal-link-copy">
                                         <span class="portal-link-name">Site Engineer Login</span>
                                         <span class="portal-link-scheme">Physical Possession</span>
                                     </span>
-                                    <span class="material-symbols-outlined notranslate portal-arrow" translate="no">arrow_forward</span>
+                                    <span class="material-symbols-outlined notranslate portal-arrow"
+                                        translate="no">arrow_forward</span>
                                 </a>
                             </div>
                         </div>
@@ -750,27 +753,30 @@
                             <p class="portal-group-label notranslate" translate="no">MMGAY</p>
                             <div class="portal-link-list">
                                 <a href="{{ url('mmgav/login') }}" class="portal-login-link">
-                                    <span class="portal-link-icon"><span
-                                            class="material-symbols-outlined notranslate" translate="no">how_to_reg</span></span>
+                                    <span class="portal-link-icon"><span class="material-symbols-outlined notranslate"
+                                            translate="no">how_to_reg</span></span>
                                     <span class="portal-link-copy"><span class="portal-link-name">Applicant
                                             Login</span><span class="portal-link-scheme">MMGAY Portal</span></span>
-                                    <span class="material-symbols-outlined notranslate portal-arrow" translate="no">arrow_forward</span>
+                                    <span class="material-symbols-outlined notranslate portal-arrow"
+                                        translate="no">arrow_forward</span>
                                 </a>
 
                                 <a href="{{ url('mmgay/login') }}" class="portal-login-link">
-                                    <span class="portal-link-icon"><span
-                                            class="material-symbols-outlined notranslate" translate="no">badge</span></span>
+                                    <span class="portal-link-icon"><span class="material-symbols-outlined notranslate"
+                                            translate="no">badge</span></span>
                                     <span class="portal-link-copy"><span class="portal-link-name">Officer Login</span><span
                                             class="portal-link-scheme">MMGAY Portal</span></span>
-                                    <span class="material-symbols-outlined notranslate portal-arrow" translate="no">arrow_forward</span>
+                                    <span class="material-symbols-outlined notranslate portal-arrow"
+                                        translate="no">arrow_forward</span>
                                 </a>
 
                                 <a href="{{ url('mmgay/bdo/login') }}" class="portal-login-link">
-                                    <span class="portal-link-icon"><span
-                                            class="material-symbols-outlined notranslate" translate="no">admin_panel_settings</span></span>
+                                    <span class="portal-link-icon"><span class="material-symbols-outlined notranslate"
+                                            translate="no">admin_panel_settings</span></span>
                                     <span class="portal-link-copy"><span class="portal-link-name">BDPO Login</span><span
                                             class="portal-link-scheme">MMGAY Portal</span></span>
-                                    <span class="material-symbols-outlined notranslate portal-arrow" translate="no">arrow_forward</span>
+                                    <span class="material-symbols-outlined notranslate portal-arrow"
+                                        translate="no">arrow_forward</span>
                                 </a>
                             </div>
                         </div>
@@ -779,27 +785,30 @@
                             <p class="portal-group-label notranslate" translate="no">EWS</p>
                             <div class="portal-link-list">
                                 <a href="{{ url('ews/citizen/login') }}" class="portal-login-link">
-                                    <span class="portal-link-icon"><span
-                                            class="material-symbols-outlined notranslate" translate="no">person</span></span>
-                                    <span class="portal-link-copy"><span class="portal-link-name">Citizen Login</span><span
-                                            class="portal-link-scheme">EWS Portal</span></span>
-                                    <span class="material-symbols-outlined notranslate portal-arrow" translate="no">arrow_forward</span>
+                                    <span class="portal-link-icon"><span class="material-symbols-outlined notranslate"
+                                            translate="no">person</span></span>
+                                    <span class="portal-link-copy"><span class="portal-link-name">Citizen
+                                            Login</span><span class="portal-link-scheme">EWS Portal</span></span>
+                                    <span class="material-symbols-outlined notranslate portal-arrow"
+                                        translate="no">arrow_forward</span>
                                 </a>
 
                                 <a href="{{ url('ews/developer/login') }}" class="portal-login-link">
-                                    <span class="portal-link-icon"><span
-                                            class="material-symbols-outlined notranslate" translate="no">developer_mode</span></span>
+                                    <span class="portal-link-icon"><span class="material-symbols-outlined notranslate"
+                                            translate="no">developer_mode</span></span>
                                     <span class="portal-link-copy"><span class="portal-link-name">DTP
                                             Login</span><span class="portal-link-scheme">EWS Portal</span></span>
-                                    <span class="material-symbols-outlined notranslate portal-arrow" translate="no">arrow_forward</span>
+                                    <span class="material-symbols-outlined notranslate portal-arrow"
+                                        translate="no">arrow_forward</span>
                                 </a>
 
                                 <a href="{{ url('ews/department/login') }}" class="portal-login-link">
-                                    <span class="portal-link-icon"><span
-                                            class="material-symbols-outlined notranslate" translate="no">apartment</span></span>
+                                    <span class="portal-link-icon"><span class="material-symbols-outlined notranslate"
+                                            translate="no">apartment</span></span>
                                     <span class="portal-link-copy"><span class="portal-link-name">Department
                                             Login</span><span class="portal-link-scheme">EWS Portal</span></span>
-                                    <span class="material-symbols-outlined notranslate portal-arrow" translate="no">arrow_forward</span>
+                                    <span class="material-symbols-outlined notranslate portal-arrow"
+                                        translate="no">arrow_forward</span>
                                 </a>
                             </div>
                         </div>
@@ -809,7 +818,7 @@
                 <!-- Simple Left Footer -->
                 <div class="left-footer">
                     <p class="notranslate" translate="no">
-                        © 2026 
+                        © 2026
                         <span class="lang-show-en">Department of Housing For All, Haryana. Designed by DITECH.</span>
                         <span class="lang-show-hi">हाउसिंग फॉर ऑल विभाग, हरियाणा। Designed by DITECH.</span>
                     </p>
@@ -841,6 +850,26 @@
 
             <div class="login-card-container">
                 <!-- Header -->
+
+                @if (session('error'))
+                    <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                        {{ session('error') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
+
+                @if (session('success'))
+                    <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                        {{ session('success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
+
+                @if ($errors->any())
+                    <div class="alert alert-danger mb-3">
+                        {{ $errors->first() }}
+                    </div>
+                @endif
                 <div class="login-header">
                     <div class="login-badge-icon">
                         <span class="material-symbols-outlined notranslate" translate="no">admin_panel_settings</span>

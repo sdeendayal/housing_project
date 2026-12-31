@@ -27,12 +27,13 @@ class AuthController extends Controller
         return view('mmsay.departmentLogin', compact('captcha'));
     }
 
+
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email'    => ['required', 'string'],
+            'email' => ['required', 'string'],
             'password' => ['required', 'string'],
-            'captcha'  => ['required'],
+            'captcha' => ['required'],
         ]);
 
         if ((string) $credentials['captcha'] !== (string) session('captcha')) {
@@ -43,47 +44,32 @@ class AuthController extends Controller
 
         $login = trim($credentials['email']);
 
+        // Sirf department role ka user search hoga
         $user = User::query()
-            ->where('email', $login)
-            ->orWhere('mobile', $login)
+            ->where('role', 'department')
+            ->where(function ($query) use ($login) {
+                $query->where('email', $login)
+                    ->orWhere('mobile', $login);
+            })
             ->first();
 
-        if (!$user) {
+        // Other roles, invalid username aur invalid password:
+        // sabko same error message milega.
+        if (!$user || !Hash::check($credentials['password'], $user->password)) {
             return back()
                 ->withInput($request->only('email'))
-                ->with('error', '❌ User does not exist');
+                ->with('error', '❌ Invalid username or password');
         }
 
-        if (!Hash::check($credentials['password'], $user->password)) {
-            return back()
-                ->withInput($request->only('email'))
-                ->with('error', '❌ Invalid password');
-        }
-
-        // Existing user directly login hoga; loginUsingId ki extra DB query bachegi.
         Auth::login($user);
 
         $request->session()->regenerate();
         $request->session()->forget('captcha');
 
-        if ($user->role === 'department') {
-            return redirect('/mmsay-department-dashboard')
-                ->with('success', 'Login Successful');
-        }
-
-        if ($user->role === 'ews_department') {
-            return redirect('/ews/department/dashboard')
-                ->with('success', 'Login Successful');
-        }
-
-        try {
-            return redirect($user->dashboardRoute())
-                ->with('success', 'Login Successful');
-        } catch (\Throwable $e) {
-            return redirect('/mmsay-department-dashboard')
-                ->with('success', 'Login Successful');
-        }
+        return redirect('/mmsay-department-dashboard')
+            ->with('success', 'Login Successful');
     }
+
 
     public function logout(Request $request)
     {

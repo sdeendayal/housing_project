@@ -130,41 +130,58 @@
                                         <div class="flex justify-center gap-2">
 
                                             <!-- Edit -->
-                                            <button
+                                            {{-- <button
                                                 onclick="openEditModal(
-'{{ $officer->id }}',
-'{{ $officer->name }}',
-'{{ $officer->email }}',
-'{{ $officer->mobile }}'
-)"
+                                                    '{{ $officer->id }}',
+                                                    '{{ $officer->name }}',
+                                                    '{{ $officer->email }}',
+                                                    '{{ $officer->mobile }}'
+                                                    )"
                                                 class="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-100 transition">
 
                                                 <span class="material-symbols-outlined text-[20px]">
                                                     edit
                                                 </span>
 
-                                            </button>
+                                            </button> --}}
                                             <!-- Transfer -->
-                                            <button
+                                            {{-- <button
                                                 onclick="openTransferModal(
-'{{ $officer->id }}',
-'{{ $officer->name }}',
-'{{ $officer->district_id }}'
-)"
+                                                    '{{ $officer->id }}',
+                                                    '{{ $officer->name }}',
+                                                    '{{ $officer->district_id }}'
+                                                    )"
                                                 class="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center hover:bg-amber-100 transition">
 
                                                 <span class="material-symbols-outlined text-[20px]">
                                                     swap_horiz
                                                 </span>
 
-                                            </button>
+                                            </button> --}}
 
                                             <!-- Delete -->
-                                            <button onclick="deleteOfficer({{ $officer->id }})"
+                                            {{-- <button onclick="deleteOfficer({{ $officer->id }})"
                                                 class="w-9 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 transition">
 
                                                 <span class="material-symbols-outlined text-[20px]">
                                                     delete
+                                                </span>
+
+                                            </button> --}}
+
+                                            <!-- Activate / Deactivate -->
+                                            <button
+                                                onclick="toggleOfficerStatus(
+                                                    {{ $officer->id }},
+                                                    {{ $officer->Is_Active }}
+                                                )"
+                                                class="w-9 h-9 rounded-lg flex items-center justify-center transition
+                                                {{ $officer->Is_Active == 1
+                                                    ? 'bg-orange-50 text-orange-600 hover:bg-orange-100'
+                                                    : 'bg-green-50 text-green-600 hover:bg-green-100' }}">
+
+                                                <span class="material-symbols-outlined text-[20px]">
+                                                    {{ $officer->Is_Active == 1 ? 'person_off' : 'person_check' }}
                                                 </span>
 
                                             </button>
@@ -597,6 +614,77 @@ Update Officer
                 }
 
             });
+        }
+    </script>
+
+    <script>
+        function toggleOfficerStatus(id, currentStatus) {
+
+            let action = currentStatus == 1 ? 'Deactivate' : 'Activate';
+
+            Swal.fire({
+                title: action + ' Officer?',
+                text: 'Are you sure you want to ' + action.toLowerCase() + ' this officer?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: currentStatus == 1 ? '#ea580c' : '#16a34a',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'Yes, ' + action,
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+
+                if (result.isConfirmed) {
+
+                    fetch("{{ route('mmsay.officer.toggle-status') }}", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "X-CSRF-TOKEN": "{{ csrf_token() }}"
+                            },
+                            body: JSON.stringify({
+                                user_id: id
+                            })
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+
+                            if (data.status) {
+
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Success',
+                                    text: data.message,
+                                    timer: 2000,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    location.reload();
+                                });
+
+                            } else {
+
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: data.message
+                                });
+
+                            }
+
+                        })
+                        .catch(error => {
+
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'Something went wrong.'
+                            });
+
+                        });
+
+                }
+
+            });
+
         }
     </script>
 

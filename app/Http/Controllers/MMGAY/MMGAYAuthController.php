@@ -43,6 +43,7 @@ class MMGAYAuthController extends Controller
         ]);
     }
 
+
     public function login(Request $request): RedirectResponse
     {
         $login = trim((string) $request->input('email', ''));
@@ -59,69 +60,55 @@ class MMGAYAuthController extends Controller
 
         if ($request->captcha != session('captcha')) {
             return back()
-                ->withInput()
+                ->withInput($request->only('email'))
                 ->with('error', 'Invalid captcha.');
         }
 
-        $credentials = [
-            'email' => $login,
-            'password' => $request->password,
-            'scheme' => 'MMGAY',
-            'Is_Active' => '1',
-            'Is_Deleted' => '0',
-        ];
+        // Is login page par sirf super_admin aur district_ceo allowed hain.
+        $user = User::query()
+            ->where('email', $login)
+            ->where('scheme', 'MMGAY')
+            ->whereIn('role', ['super_admin', 'district_ceo'])
+            ->where('Is_Active', '1')
+            ->where('Is_Deleted', '0')
+            ->first();
 
-        if (!Auth::attempt($credentials)) {
-            if ($redirect = $this->redirectVillagerToOtpPortal($login)) {
-                return $redirect;
-            }
-
+        if (
+            !$user || !\Illuminate\Support\Facades\Hash::check(
+                $request->password,
+                $user->password
+            )
+        ) {
             return back()
-                ->withInput()
+                ->withInput($request->only('email'))
                 ->with('error', 'Invalid login credentials.');
         }
 
+        Auth::login($user);
+
         $request->session()->regenerate();
-
-        $user = Auth::user();
-
-        if ($user->roleSlug() === 'villager') {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
-            return redirect()
-                ->route('mmgav.villager.login')
-                ->with('info', 'Villager accounts must use Mobile OTP login.');
-        }
+        $request->session()->forget('captcha');
 
         $roleSlug = $user->roleSlug();
-        // District CEO (Existing - Don't Change)
+
+        // District CEO
         if ($roleSlug === 'district_ceo') {
             return redirect()
                 ->route('district.dashboard')
                 ->with('success', 'Welcome ' . $user->name);
         }
 
-        // DC Dashboard
-        if ($roleSlug === 'dc') {
-            return redirect()
-                ->route('dc.dashboard')
-                ->with('success', 'Welcome ' . $user->name);
-        }
-
-        // Admin / Department Dashboard
-        if (in_array($roleSlug, ['super_admin', 'admin', 'department', 'director'], true)) {
+        // Super Admin
+        if ($roleSlug === 'super_admin') {
             return redirect()
                 ->route('admin.dashboard')
                 ->with('success', 'Welcome ' . $user->name);
         }
 
-        // Fallback
-        return redirect()
-            ->intended($user->dashboardRoute())
-            ->with('success', 'Welcome ' . $user->name);
+        return back()
+            ->with('error', 'Invalid login credentials.');
     }
+
 
     public function logout(Request $request): RedirectResponse
     {

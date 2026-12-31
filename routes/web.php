@@ -755,6 +755,9 @@ Route::middleware(['auth', 'role:department'])->group(function () {
     Route::post('/mmsay-officer-delete', [CmsController::class, 'deleteOfficer'])
         ->name('mmsay.officer.delete');
 
+    Route::post('/mmsay-officer-toggle-status', [CmsController::class, 'toggleOfficerStatus'])
+    ->name('mmsay.officer.toggle-status');    
+
 
 });
 

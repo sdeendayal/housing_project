@@ -100,7 +100,7 @@ class CmsController extends Controller
             ->select('users.*', 'districts.DistrictName')
             ->where('users.role', 'district_officer')
             ->where('users.Is_Deleted', '0')
-            ->where('users.Is_Active', '1')
+            
             ->orderBy('users.id', 'desc')
             ->get();
 
@@ -257,6 +257,69 @@ class CmsController extends Controller
             return response()->json([
                 'status' => true,
                 'message' => 'Site Engineer deleted successfully.'
+            ]);
+
+        } catch (\Exception $e) {
+
+            DB::rollBack();
+
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage()
+            ]);
+        }
+    }
+
+    public function toggleOfficerStatus(Request $request)
+    {
+        $request->validate([
+            'user_id' => 'required|exists:users,id',
+        ]);
+
+        try {
+
+            DB::beginTransaction();
+
+            $user = DB::table('users')
+                ->where('id', $request->user_id)
+                ->where('role', 'district_officer')
+                ->where('Is_Deleted', 0)
+                ->first();
+
+            if (!$user) {
+                DB::rollBack();
+
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Officer not found.'
+                ]);
+            }
+
+            $newStatus = $user->Is_Active == 1 ? 0 : 1;
+
+            DB::table('users')
+                ->where('id', $request->user_id)
+                ->update([
+                    'Is_Active' => $newStatus,
+                    'updated_at' => now()
+                ]);
+
+            DB::table('role_types')
+                ->where('user_id', $request->user_id)
+                ->where('Is_Deleted', 0)
+                ->update([
+                    'Is_Active' => $newStatus,
+                    'updated_at' => now()
+                ]);
+
+            DB::commit();
+
+            return response()->json([
+                'status' => true,
+                'message' => $newStatus == 1
+                    ? 'Officer activated successfully.'
+                    : 'Officer deactivated successfully.',
+                'is_active' => $newStatus
             ]);
 
         } catch (\Exception $e) {
