@@ -29,7 +29,7 @@ class OtpAuthController extends Controller
         }
 
         if (Auth::check()) {
-            return redirect()->intended(Auth::user()->dashboardRoute());
+            return redirect(Auth::user()->dashboardRoute());
         }
 
         $captcha = rand(1000, 9999);
@@ -310,11 +310,28 @@ class OtpAuthController extends Controller
             return back()->with('error', 'Login failed. Please try again.');
         }
 
+        session()->forget('url.intended');
+
+        if ($context === 'mmgav_villager' && $user->roleSlug() === 'villager') {
+            return redirect()->route('mmgav.villager.dashboard')
+                ->with('success', 'Login successful! Welcome back.');
+        }
+
+        if ($context === 'citizen' && $user->roleSlug() === 'citizen') {
+            return redirect()->route('citizen.dashboard')
+                ->with('success', 'Login successful! Welcome back.');
+        }
+
+        if ($context === 'department' && $user->roleSlug() === 'district_officer') {
+            return redirect()->route('pp.officer.dashboard')
+                ->with('success', 'Login successful! Welcome back.');
+        }
+
         if ($context === 'ews_stp' || ($user && in_array($user->role, ['ews_stp', 'stp']))) {
             return redirect()->route('ews.stp.dashboard')->with('success', 'Login successful! Welcome to STP Portal.');
         }
 
-        return redirect()->intended($user->dashboardRoute())
+        return redirect($user->dashboardRoute())
             ->with('success', 'Login successful! Welcome back.');
     }
 

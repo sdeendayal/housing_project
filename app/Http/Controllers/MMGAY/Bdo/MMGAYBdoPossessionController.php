@@ -85,6 +85,8 @@ class MMGAYBdoPossessionController extends Controller
             if ($user->scheme === 'MMGAY' && $user->hasRole('mmgav_bdeo')) {
                 return redirect()->route('mmgay.bdo.dashboard');
             }
+
+            return redirect($user->dashboardRoute());
         }
 
         $captcha = rand(1000, 9999);
@@ -143,6 +145,7 @@ class MMGAYBdoPossessionController extends Controller
         }
 
         $request->session()->regenerate();
+        $request->session()->forget('url.intended');
 
         return redirect()
             ->route('mmgay.bdo.dashboard')

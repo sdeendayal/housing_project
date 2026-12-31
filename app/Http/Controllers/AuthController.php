@@ -18,7 +18,19 @@ class AuthController extends Controller
                 return redirect('/ews/department/dashboard');
             }
 
-            return redirect('/mmsay-department-dashboard');
+            if ($user->role === 'department') {
+                return redirect('/mmsay-department-dashboard');
+            }
+
+            if ($user->role === 'district_officer') {
+                return redirect()->route('pp.officer.dashboard');
+            }
+
+            if ($user->role === 'citizen') {
+                return redirect()->route('citizen.dashboard');
+            }
+
+            return redirect($user->dashboardRoute());
         }
 
         $captcha = random_int(1000, 9999);
@@ -64,10 +76,35 @@ class AuthController extends Controller
         Auth::login($user);
 
         $request->session()->regenerate();
-        $request->session()->forget('captcha');
+        $request->session()->forget(['captcha', 'url.intended']);
 
-        return redirect('/mmsay-department-dashboard')
-            ->with('success', 'Login Successful');
+        if ($user->role === 'department') {
+            return redirect('/mmsay-department-dashboard')
+                ->with('success', 'Login Successful');
+        }
+
+        if ($user->role === 'district_officer') {
+            return redirect()->route('pp.officer.dashboard')
+                ->with('success', 'Login Successful');
+        }
+
+        if ($user->role === 'citizen') {
+            return redirect()->route('citizen.dashboard')
+                ->with('success', 'Login Successful');
+        }
+
+        if ($user->role === 'ews_department') {
+            return redirect('/ews/department/dashboard')
+                ->with('success', 'Login Successful');
+        }
+
+        try {
+            return redirect($user->dashboardRoute())
+                ->with('success', 'Login Successful');
+        } catch (\Throwable $e) {
+            return redirect('/mmsay-department-dashboard')
+                ->with('success', 'Login Successful');
+        }
     }
 
 

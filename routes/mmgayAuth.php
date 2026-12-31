@@ -45,8 +45,8 @@ Route::redirect('/mmgav-citizen-login', '/mmgav/login');
 Route::redirect('/mmgay-citizen-login', '/mmgav/login');
 Route::redirect('/mmgav-citizen-login/verify', '/mmgav/login/verify');
 
-// MMGAY Officer Protected Routes
-Route::middleware(['auth', 'mmgay'])->group(function () {
+// MMGAY District CEO Protected Routes
+Route::middleware(['auth', 'mmgay', 'role:district_ceo'])->group(function () {
 
     Route::get(
         '/district-ceo/dashboard/{phase?}',
@@ -187,7 +187,7 @@ Route::middleware(['auth', 'mmgay'])->group(function () {
 });
 
 Route::prefix('dc')
-    ->middleware(['auth'])
+    ->middleware(['auth', 'mmgay', 'role:dc'])
     ->group(function () {
 
         Route::get('/dashboard/{phase?}', [DCController::class, 'dashboard'])
@@ -266,7 +266,7 @@ Route::middleware(['auth', 'mmgay', 'role:villager'])->prefix('mmgav/villager')-
 });
 
 Route::prefix('super-admin')
-    ->middleware(['auth'])
+    ->middleware(['auth', 'mmgay', 'role:super_admin,admin,department,director'])
     ->group(function () {
 
         Route::get('/dashboard', [SuperAdminController::class, 'dashboard'])

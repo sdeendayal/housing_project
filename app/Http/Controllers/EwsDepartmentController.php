@@ -31,6 +31,7 @@ class EwsDepartmentController extends Controller
             if ($user->hasRole('ews_tcp') || in_array($user->role, ['ews_tcp', 'tcp'])) {
                 return redirect()->route('ews.tcp.dashboard');
             }
+            return redirect($user->dashboardRoute());
         }
         return view('ews.department.login');
     }
@@ -56,11 +57,13 @@ class EwsDepartmentController extends Controller
             $user = Auth::user();
             if ($user->hasRole('ews_department') || $user->role === 'ews_department') {
                 $request->session()->regenerate();
+                $request->session()->forget('url.intended');
                 return redirect()->route('ews.department.dashboard')->with('success', 'Logged in successfully! Welcome back, ' . $user->name);
             }
 
             if ($user->hasRole('ews_tcp') || in_array($user->role, ['ews_tcp', 'tcp'])) {
                 $request->session()->regenerate();
+                $request->session()->forget('url.intended');
                 return redirect()->route('ews.tcp.dashboard')->with('success', 'Logged in successfully! Welcome back, ' . $user->name);
             }
             

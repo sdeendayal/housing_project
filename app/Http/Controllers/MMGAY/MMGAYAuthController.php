@@ -21,9 +21,15 @@ class MMGAYAuthController extends Controller
                 return redirect()->route('mmgav.villager.dashboard');
             }
 
-            if ($user->scheme === 'MMGAY') {
-                return redirect()->intended($user->dashboardRoute());
+            if ($user->scheme === 'MMGAY' && $user->roleSlug() === 'mmgav_bdeo') {
+                return redirect()->route('mmgay.bdo.dashboard');
             }
+
+            if ($user->scheme === 'MMGAY') {
+                return redirect($user->dashboardRoute());
+            }
+
+            return redirect($user->dashboardRoute());
         }
 
         $captcha = rand(1000, 9999);
@@ -87,9 +93,28 @@ class MMGAYAuthController extends Controller
         Auth::login($user);
 
         $request->session()->regenerate();
-        $request->session()->forget('captcha');
+        $request->session()->forget('url.intended');
+
+        $user = Auth::user();
+
+        if ($user->roleSlug() === 'villager') {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()
+                ->route('mmgav.villager.login')
+                ->with('info', 'Villager accounts must use Mobile OTP login.');
+        }
 
         $roleSlug = $user->roleSlug();
+
+        // BDPO Dashboard
+        if ($roleSlug === 'mmgav_bdeo') {
+            return redirect()
+                ->route('mmgay.bdo.dashboard')
+                ->with('success', 'Welcome ' . $user->name);
+        }
 
         // District CEO
         if ($roleSlug === 'district_ceo') {
@@ -105,8 +130,9 @@ class MMGAYAuthController extends Controller
                 ->with('success', 'Welcome ' . $user->name);
         }
 
-        return back()
-            ->with('error', 'Invalid login credentials.');
+        // Fallback
+        return redirect($user->dashboardRoute())
+            ->with('success', 'Welcome ' . $user->name);
     }
 
 
