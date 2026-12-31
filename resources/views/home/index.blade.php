@@ -901,59 +901,174 @@
 
         </section>        
 
-        <section class="py-10 lg:py-14 bg-slate-50 border-t border-slate-200/60">
+        <section id="hfaGallerySection" class="relative overflow-hidden py-10 lg:py-14 bg-gradient-to-b from-slate-50 via-white to-slate-100/80 border-t border-slate-200/70">
+            <!-- Subtle Animated Ambient Glows -->
+            <div class="pointer-events-none absolute -top-24 left-[18%] w-80 h-80 rounded-full bg-sky-300/25 blur-3xl hfa-glow-a"></div>
+            <div class="pointer-events-none absolute -bottom-24 right-[18%] w-80 h-80 rounded-full bg-emerald-300/20 blur-3xl hfa-glow-b"></div>
+            <div class="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[220px] rounded-full bg-orange-200/15 blur-3xl hfa-glow-a"></div>
 
-            <div class="w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12">
+            <div class="relative w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12">
 
-                <div class="flex flex-wrap justify-between items-end gap-3 mb-6 sm:mb-8">
+                <!-- Editorial Section Header (no View All) -->
+                <div class="text-center mb-7 sm:mb-9 hfa-gallery-header">
+                    <span class="hfa-gh-item inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-sky-50 border border-sky-200/90 text-[#067fd0] text-[11px] font-bold uppercase tracking-widest mb-2.5 shadow-2xs">
+                        <span class="material-symbols-outlined notranslate text-[15px]" translate="no">photo_library</span>
+                        <span class="lang-show-en">Photo Showcase</span>
+                        <span class="lang-show-hi">फोटो झलकियां</span>
+                    </span>
 
-                    <div>
+                    <h2 class="hfa-gh-item text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-[#003358] tracking-tight notranslate" translate="no">
+                        <span class="lang-show-en">Gallery</span>
+                        <span class="lang-show-hi">गैलरी</span>
+                    </h2>
 
-                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">
-                            Gallery
-                        </h2>
-
-                        <div class="w-20 h-1 bg-sky-500 rounded-full mt-2"></div>
-
+                    <!-- Animated Expanding Tricolor Center Accent -->
+                    <div class="hfa-gh-line flex items-center justify-center gap-1.5 mt-2.5" aria-hidden="true">
+                        <span class="w-9 h-1 rounded-full bg-orange-400"></span>
+                        <span class="w-12 h-1 rounded-full bg-[#067fd0]"></span>
+                        <span class="w-9 h-1 rounded-full bg-emerald-500"></span>
                     </div>
-
-                    <a href="#" class="text-sky-600 font-semibold hover:underline text-sm">
-
-                        View All →
-                    </a>
-
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                @php
+                    $galleryImages = [
+                        ['src' => asset('1654693046606798243.jpg'), 'alt' => 'Housing For All Haryana Showcase 1'],
+                        ['src' => asset('16546930511289561504.jpg'), 'alt' => 'Housing For All Haryana Showcase 2'],
+                        ['src' => asset('16546930602025626684.jpg'), 'alt' => 'Housing For All Haryana Showcase 3'],
+                        ['src' => asset('1654693080605359150.jpg'), 'alt' => 'Housing For All Haryana Showcase 4'],
+                    ];
+                @endphp
 
-                    <div class="group rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border border-slate-200/70 bg-white transition-all duration-300">
-                        <img src="{{ asset('1654693046606798243.jpg') }}"
-                            class="h-56 sm:h-60 lg:h-64 w-full object-cover group-hover:scale-105 transition duration-500"
-                            alt="Gallery Image">
-                    </div>
+                <!-- Double-Framed 3D Showcase Grid (exact 768x405 aspect ratio, zero crop) -->
+                <div class="hfa-gallery-grid grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-4 sm:gap-5 xl:gap-6">
+                    @foreach($galleryImages as $idx => $img)
+                        <button type="button"
+                            onclick="openGalleryLightbox({{ $idx }}, this)"
+                            data-gallery-item="{{ $idx }}"
+                            data-gallery-src="{{ $img['src'] }}"
+                            data-gallery-alt="{{ $img['alt'] }}"
+                            aria-label="View {{ $img['alt'] }} fullscreen"
+                            style="--hfa-delay: {{ $idx * 110 }}ms;"
+                            class="hfa-gallery-card group relative text-left p-2 bg-white rounded-2xl border border-slate-200/85 shadow-[0_8px_28px_-14px_rgba(15,23,42,0.16)] hover:shadow-[0_28px_58px_-18px_rgba(0,51,88,0.34)] hover:border-sky-300/90 overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500/40">
 
-                    <div class="group rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border border-slate-200/70 bg-white transition-all duration-300">
-                        <img src="{{ asset('16546930511289561504.jpg') }}"
-                            class="h-56 sm:h-60 lg:h-64 w-full object-cover group-hover:scale-105 transition duration-500"
-                            alt="Gallery Image">
-                    </div>
+                            <!-- Cursor Spotlight Glow (Desktop Hover) -->
+                            <div class="hfa-card-spotlight pointer-events-none absolute inset-0 z-10 rounded-2xl"></div>
 
-                    <div class="group rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border border-slate-200/70 bg-white transition-all duration-300">
-                        <img src="{{ asset('16546930602025626684.jpg') }}"
-                            class="h-56 sm:h-60 lg:h-64 w-full object-cover group-hover:scale-105 transition duration-500"
-                            alt="Gallery Image">
-                    </div>
+                            <!-- Image Stage -->
+                            <div class="relative w-full aspect-[768/405] rounded-xl overflow-hidden bg-slate-900">
+                                <img src="{{ $img['src'] }}"
+                                    loading="lazy"
+                                    alt="{{ $img['alt'] }}"
+                                    class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.08]">
 
-                    <div class="group rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border border-slate-200/70 bg-white transition-all duration-300">
-                        <img src="{{ asset('1654693080605359150.jpg') }}"
-                            class="h-56 sm:h-60 lg:h-64 w-full object-cover group-hover:scale-105 transition duration-500"
-                            alt="Gallery Image">
-                    </div>
+                                <!-- Cinematic Hover Sheen -->
+                                <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#001d3d]/80 via-[#002045]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
 
+                                <!-- Floating Diagonal Gloss Sweep on Hover -->
+                                <div class="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out"
+                                    style="background: linear-gradient(115deg, transparent 32%, rgba(255,255,255,0.32) 50%, transparent 68%);"></div>
+
+                                <!-- Animated Cinema Corner Brackets on Hover -->
+                                <span class="hfa-corner hfa-corner-tl pointer-events-none" aria-hidden="true"></span>
+                                <span class="hfa-corner hfa-corner-tr pointer-events-none" aria-hidden="true"></span>
+                                <span class="hfa-corner hfa-corner-bl pointer-events-none" aria-hidden="true"></span>
+                                <span class="hfa-corner hfa-corner-br pointer-events-none" aria-hidden="true"></span>
+
+                                <!-- Hover Fullscreen Pill -->
+                                <div class="absolute inset-0 flex items-center justify-center p-3 opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-all duration-300 ease-out">
+                                    <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/95 backdrop-blur-md text-[#003358] text-xs font-bold shadow-[0_12px_30px_rgba(0,0,0,0.32)] ring-1 ring-white/70">
+                                        <span class="material-symbols-outlined notranslate text-[17px] text-[#067fd0] transition-transform duration-300 group-hover:scale-110" translate="no">open_in_full</span>
+                                        <span class="lang-show-en">Explore</span>
+                                        <span class="lang-show-hi">बड़ा देखें</span>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Gliding Tricolor Bottom Accent -->
+                            <span class="pointer-events-none absolute bottom-0 left-0 h-1 w-full origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-out"
+                                style="background: linear-gradient(90deg, #f97316 0% 33.33%, #067fd0 33.33% 66.66%, #16a34a 66.66% 100%);"></span>
+                        </button>
+                    @endforeach
                 </div>
 
             </div>
 
+            <!-- Cinematic Animated Fullscreen Lightbox Modal -->
+            <div id="hfaGalleryLightbox"
+                class="hfa-lightbox fixed inset-0 hidden items-center justify-center p-3 sm:p-6"
+                style="z-index: 2147483000;"
+                role="dialog" aria-modal="true" aria-label="Gallery Image Preview"
+                onclick="if (event.target === this) closeGalleryLightbox();">
+
+                <!-- Ambient Solid Dark Backdrop (explicit CSS so it never bleeds header through) -->
+                <div class="hfa-lb-backdrop pointer-events-none absolute inset-0"
+                    style="background: rgba(2, 6, 23, 0.94); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);"></div>
+                <div class="hfa-lb-aura pointer-events-none absolute w-[68vw] max-w-4xl aspect-[768/405] rounded-full bg-gradient-to-tr from-sky-500/25 via-indigo-400/15 to-emerald-400/25 blur-3xl"></div>
+
+                <!-- Top Floating Action Bar (crisp, high-contrast, guaranteed clickable) -->
+                <div class="hfa-lb-chrome hfa-lb-topbar fixed top-4 right-4 sm:top-5 sm:right-6 flex items-center gap-2.5"
+                    style="z-index: 2147483020; pointer-events: auto;">
+                    <button type="button" id="hfaLbZoomBtn" onclick="event.stopPropagation(); toggleGalleryZoom();" aria-label="Toggle zoom" title="Zoom In / Out"
+                        class="hfa-lb-btn w-11 h-11 rounded-full text-white flex items-center justify-center cursor-pointer">
+                        <span id="hfaLbZoomIcon" class="material-symbols-outlined notranslate text-[21px]" translate="no">zoom_in</span>
+                    </button>
+                    <button type="button" id="hfaLbPlayBtn" onclick="event.stopPropagation(); toggleGallerySlideshow();" aria-label="Toggle slideshow" title="Play / Pause Slideshow (Space)"
+                        class="hfa-lb-btn w-11 h-11 rounded-full text-white flex items-center justify-center cursor-pointer">
+                        <span id="hfaLbPlayIcon" class="material-symbols-outlined notranslate text-[22px]" translate="no">play_arrow</span>
+                    </button>
+                    <button type="button" id="hfaLbCloseBtn" onclick="event.stopPropagation(); closeGalleryLightbox();" aria-label="Close preview" title="Close (Esc)"
+                        class="hfa-lb-btn hfa-lb-btn--close w-11 h-11 rounded-full text-white flex items-center justify-center cursor-pointer">
+                        <span class="material-symbols-outlined notranslate text-[23px]" translate="no">close</span>
+                    </button>
+                </div>
+
+                <!-- Previous Button -->
+                <button type="button" onclick="event.stopPropagation(); stepGalleryLightbox(-1);" aria-label="Previous image"
+                    class="hfa-lb-chrome hfa-lb-btn hfa-lb-btn--nav fixed left-2 sm:left-5 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 rounded-full text-white flex items-center justify-center cursor-pointer"
+                    style="z-index: 2147483015; pointer-events: auto;">
+                    <span class="material-symbols-outlined notranslate text-[26px]" translate="no">chevron_left</span>
+                </button>
+
+                <!-- Center FLIP-Animated Lightbox Stage -->
+                <div class="relative z-10 w-full max-w-5xl flex flex-col items-center gap-3 sm:gap-4"
+                    onclick="if (event.target === this) closeGalleryLightbox();">
+
+                    <div id="hfaGalleryStage"
+                        class="hfa-lb-stage relative w-full rounded-2xl p-[2px] shadow-[0_35px_90px_-15px_rgba(0,0,0,0.8)] overflow-hidden"
+                        style="background: linear-gradient(125deg, rgba(249,115,22,0.75), rgba(56,189,248,0.9), rgba(16,185,129,0.75));">
+                        <div class="relative w-full aspect-[768/405] max-h-[72vh] rounded-[14px] overflow-hidden bg-slate-950">
+                            <img id="hfaGalleryLightboxImg" src="" alt="" onclick="event.stopPropagation(); toggleGalleryZoom();"
+                                class="w-full h-full object-contain mx-auto block bg-slate-950 select-none cursor-zoom-in transition-transform duration-500 ease-out">
+
+                            <!-- Slideshow Progress Track -->
+                            <div id="hfaLbProgressWrap" class="pointer-events-none absolute bottom-0 left-0 right-0 h-1.5 bg-white/15 hidden">
+                                <div id="hfaLbProgressBar" class="h-full w-0"
+                                    style="background: linear-gradient(90deg, #f97316, #38bdf8, #10b981);"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Animated Thumbnail Filmstrip -->
+                    <div class="hfa-lb-chrome flex items-center justify-center gap-2 sm:gap-3 px-3 py-2 rounded-2xl bg-slate-900/80 backdrop-blur-md border border-white/20 shadow-xl max-w-full overflow-x-auto">
+                        @foreach($galleryImages as $idx => $img)
+                            <button type="button"
+                                onclick="event.stopPropagation(); jumpGalleryLightbox({{ $idx }});"
+                                data-lb-thumb="{{ $idx }}"
+                                aria-label="Show image {{ $idx + 1 }}"
+                                class="hfa-lb-thumb relative w-14 sm:w-20 aspect-[768/405] rounded-lg overflow-hidden shrink-0 border-2 border-transparent opacity-55 hover:opacity-95 transition-all duration-300 cursor-pointer">
+                                <img src="{{ $img['src'] }}" alt="" class="w-full h-full object-cover pointer-events-none">
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+
+                <!-- Next Button -->
+                <button type="button" onclick="event.stopPropagation(); stepGalleryLightbox(1);" aria-label="Next image"
+                    class="hfa-lb-chrome hfa-lb-btn hfa-lb-btn--nav fixed right-2 sm:right-5 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 rounded-full text-white flex items-center justify-center cursor-pointer"
+                    style="z-index: 2147483015; pointer-events: auto;">
+                    <span class="material-symbols-outlined notranslate text-[26px]" translate="no">chevron_right</span>
+                </button>
+            </div>
         </section>        
         
     </main>
@@ -995,6 +1110,203 @@
     .ews-custom-swal-confirm:hover {
         transform: translateY(-1px) !important;
         box-shadow: 0 6px 20px rgba(234, 88, 12, 0.45) !important;
+    }
+
+    /* Cinematic Gallery Showcase Animations */
+    @keyframes hfaGlowDriftA {
+        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+        50% { transform: translate3d(26px, -18px, 0) scale(1.08); }
+    }
+    @keyframes hfaGlowDriftB {
+        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+        50% { transform: translate3d(-24px, 16px, 0) scale(1.1); }
+    }
+    .hfa-glow-a { animation: hfaGlowDriftA 11s ease-in-out infinite; }
+    .hfa-glow-b { animation: hfaGlowDriftB 13s ease-in-out infinite; }
+
+    /* Header Scroll Reveal */
+    .hfa-gallery-header .hfa-gh-item {
+        opacity: 0;
+        transform: translate3d(0, 20px, 0) scale(0.96);
+        transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hfa-gallery-header .hfa-gh-item:nth-child(2) { transition-delay: 90ms; }
+    .hfa-gallery-header .hfa-gh-line {
+        transform: scaleX(0);
+        opacity: 0;
+        transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1) 180ms, opacity 0.4s ease 180ms;
+    }
+    #hfaGallerySection.is-inview .hfa-gh-item {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    #hfaGallerySection.is-inview .hfa-gh-line {
+        transform: scaleX(1);
+        opacity: 1;
+    }
+
+    /* Staggered 3D Card Reveal + Interactive Tilt */
+    .hfa-gallery-grid { perspective: 1200px; }
+    .hfa-gallery-card {
+        opacity: 0;
+        transform: translate3d(0, 44px, 0) scale(0.92) rotateX(9deg);
+        filter: blur(5px);
+        transition:
+            opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1) var(--hfa-delay, 0ms),
+            filter 0.75s cubic-bezier(0.16, 1, 0.3, 1) var(--hfa-delay, 0ms),
+            transform 0.75s cubic-bezier(0.16, 1, 0.3, 1) var(--hfa-delay, 0ms),
+            box-shadow 0.4s ease,
+            border-color 0.4s ease;
+        transform-style: preserve-3d;
+        will-change: transform, opacity;
+    }
+    #hfaGallerySection.is-inview .hfa-gallery-card {
+        opacity: 1;
+        filter: blur(0);
+        transform: perspective(950px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translate3d(0, var(--lift, 0px), 0) scale(var(--sc, 1));
+    }
+    #hfaGallerySection.is-inview .hfa-gallery-card.is-settled {
+        transition:
+            transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 0.4s ease,
+            border-color 0.4s ease;
+    }
+    #hfaGallerySection.is-inview .hfa-gallery-card:hover {
+        --lift: -8px;
+        --sc: 1.02;
+    }
+
+    /* Cursor Spotlight Reflection */
+    .hfa-card-spotlight {
+        opacity: 0;
+        background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.22), rgba(255, 255, 255, 0.14) 35%, transparent 65%);
+        transition: opacity 0.35s ease;
+    }
+    .hfa-gallery-card:hover .hfa-card-spotlight { opacity: 1; }
+
+    /* Cinema Corner Lock-On Brackets */
+    .hfa-corner {
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        opacity: 0;
+        border-color: rgba(255, 255, 255, 0.92);
+        transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hfa-corner-tl { top: 10px; left: 10px; border-top: 2.5px solid; border-left: 2.5px solid; border-top-left-radius: 5px; transform: translate(-8px, -8px); }
+    .hfa-corner-tr { top: 10px; right: 10px; border-top: 2.5px solid; border-right: 2.5px solid; border-top-right-radius: 5px; transform: translate(8px, -8px); }
+    .hfa-corner-bl { bottom: 10px; left: 10px; border-bottom: 2.5px solid; border-left: 2.5px solid; border-bottom-left-radius: 5px; transform: translate(-8px, 8px); }
+    .hfa-corner-br { bottom: 10px; right: 10px; border-bottom: 2.5px solid; border-right: 2.5px solid; border-bottom-right-radius: 5px; transform: translate(8px, 8px); }
+    .hfa-gallery-card:hover .hfa-corner { opacity: 1; transform: translate(0, 0); }
+
+    /* Cinematic Lightbox Open / Close & Transitions */
+    .hfa-lightbox .hfa-lb-backdrop,
+    .hfa-lightbox .hfa-lb-aura {
+        opacity: 0;
+        transition: opacity 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hfa-lightbox.is-open .hfa-lb-backdrop,
+    .hfa-lightbox.is-open .hfa-lb-aura {
+        opacity: 1;
+    }
+    .hfa-lightbox .hfa-lb-chrome {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0) scale(0.95);
+        transition: opacity 0.35s ease 0.12s, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.12s;
+    }
+    .hfa-lightbox.is-open .hfa-lb-chrome {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    .hfa-lightbox .hfa-lb-stage {
+        transform-origin: center center;
+        will-change: transform, opacity;
+    }
+
+    @keyframes hfaSlideFromRight {
+        0% { opacity: 0; transform: translate3d(42px, 0, 0) scale(0.96); filter: blur(4px); }
+        100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+    }
+    @keyframes hfaSlideFromLeft {
+        0% { opacity: 0; transform: translate3d(-42px, 0, 0) scale(0.96); filter: blur(4px); }
+        100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+    }
+    .hfa-img-enter-next { animation: hfaSlideFromRight 0.42s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .hfa-img-enter-prev { animation: hfaSlideFromLeft 0.42s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+    /* Active Thumbnail Highlight */
+    .hfa-lb-thumb.is-active {
+        opacity: 1 !important;
+        border-color: #38bdf8 !important;
+        transform: scale(1.08);
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28), 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    /* High-contrast Lightbox Control Buttons */
+    .hfa-lb-btn {
+        background: rgba(15, 23, 42, 0.84);
+        border: 1.5px solid rgba(255, 255, 255, 0.32);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        pointer-events: auto;
+    }
+    .hfa-lb-btn:hover {
+        background: rgba(30, 41, 59, 0.96);
+        border-color: rgba(255, 255, 255, 0.65);
+        transform: scale(1.08);
+    }
+    .hfa-lb-btn--nav {
+        transform: translateY(-50%);
+    }
+    .hfa-lb-btn--nav:hover {
+        transform: translateY(-50%) scale(1.1);
+    }
+    .hfa-lightbox .hfa-lb-chrome.hfa-lb-btn--nav {
+        transform: translateY(calc(-50% + 10px)) scale(0.95);
+    }
+    .hfa-lightbox.is-open .hfa-lb-chrome.hfa-lb-btn--nav {
+        transform: translateY(-50%) scale(1);
+    }
+    .hfa-lightbox.is-open .hfa-lb-chrome.hfa-lb-btn--nav:hover {
+        transform: translateY(-50%) scale(1.1);
+    }
+    .hfa-lb-btn.is-active-zoom {
+        background: #0284c7;
+        border-color: #7dd3fc;
+        box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28), 0 10px 24px rgba(2, 132, 199, 0.45);
+    }
+    .hfa-lb-btn.is-active-play {
+        background: #059669;
+        border-color: #6ee7b7;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.28), 0 10px 24px rgba(5, 150, 105, 0.45);
+    }
+    .hfa-lb-btn--close:hover {
+        background: #e11d48;
+        border-color: #fda4af;
+        transform: scale(1.08) rotate(90deg);
+    }
+
+    /* Slideshow Progress Bar */
+    @keyframes hfaLbProgress {
+        from { width: 0%; }
+        to { width: 100%; }
+    }
+    .hfa-progress-running {
+        animation: hfaLbProgress 2.8s linear forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hfa-glow-a, .hfa-glow-b { animation: none !important; }
+        .hfa-gallery-header .hfa-gh-item,
+        .hfa-gallery-header .hfa-gh-line,
+        .hfa-gallery-card {
+            opacity: 1 !important;
+            filter: none !important;
+            transform: none !important;
+            transition: none !important;
+        }
     }
 </style>
 
@@ -1109,5 +1421,286 @@
             if (chevron) chevron.classList.remove('rotate-180');
         }
     });
+
+    // Cinematic Gallery Scroll Reveal, 3D Tilt & FLIP Lightbox
+    let hfaGalleryIndex = 0;
+    let hfaGalleryClosing = false;
+    let hfaGalleryZoomed = false;
+    let hfaSlideshowTimer = null;
+    let hfaTouchStartX = 0;
+
+    function getGalleryItems() {
+        return Array.from(document.querySelectorAll('[data-gallery-item]'));
+    }
+
+    function updateGalleryThumbs() {
+        document.querySelectorAll('[data-lb-thumb]').forEach(function (thumb) {
+            const idx = parseInt(thumb.getAttribute('data-lb-thumb'), 10);
+            thumb.classList.toggle('is-active', idx === hfaGalleryIndex);
+        });
+    }
+
+    function setGalleryZoom(zoomed) {
+        hfaGalleryZoomed = zoomed;
+        const img = document.getElementById('hfaGalleryLightboxImg');
+        const icon = document.getElementById('hfaLbZoomIcon');
+        const btn = document.getElementById('hfaLbZoomBtn');
+        if (!img) return;
+        if (zoomed) {
+            img.style.transform = 'scale(1.65)';
+            img.style.cursor = 'zoom-out';
+            if (icon) icon.textContent = 'zoom_out';
+            if (btn) btn.classList.add('is-active-zoom');
+        } else {
+            img.style.transform = 'scale(1)';
+            img.style.cursor = 'zoom-in';
+            if (icon) icon.textContent = 'zoom_in';
+            if (btn) btn.classList.remove('is-active-zoom');
+        }
+    }
+
+    function toggleGalleryZoom() {
+        setGalleryZoom(!hfaGalleryZoomed);
+    }
+
+    function restartSlideshowProgress() {
+        const wrap = document.getElementById('hfaLbProgressWrap');
+        const bar = document.getElementById('hfaLbProgressBar');
+        if (!wrap || !bar) return;
+        if (!hfaSlideshowTimer) {
+            wrap.classList.add('hidden');
+            bar.classList.remove('hfa-progress-running');
+            return;
+        }
+        wrap.classList.remove('hidden');
+        bar.classList.remove('hfa-progress-running');
+        void bar.offsetWidth;
+        bar.classList.add('hfa-progress-running');
+    }
+
+    function stopGallerySlideshow() {
+        if (hfaSlideshowTimer) {
+            clearInterval(hfaSlideshowTimer);
+            hfaSlideshowTimer = null;
+        }
+        const icon = document.getElementById('hfaLbPlayIcon');
+        const btn = document.getElementById('hfaLbPlayBtn');
+        if (icon) icon.textContent = 'play_arrow';
+        if (btn) btn.classList.remove('is-active-play');
+        restartSlideshowProgress();
+    }
+
+    function toggleGallerySlideshow() {
+        const icon = document.getElementById('hfaLbPlayIcon');
+        const btn = document.getElementById('hfaLbPlayBtn');
+        if (hfaSlideshowTimer) {
+            stopGallerySlideshow();
+            return;
+        }
+        if (icon) icon.textContent = 'pause';
+        if (btn) btn.classList.add('is-active-play');
+        hfaSlideshowTimer = setInterval(function () {
+            stepGalleryLightbox(1, true);
+        }, 2800);
+        restartSlideshowProgress();
+    }
+
+    function computeFlipTransform(sourceEl, targetEl) {
+        if (!sourceEl || !targetEl) return 'translate3d(0, 28px, 0) scale(0.84)';
+        const from = sourceEl.getBoundingClientRect();
+        const to = targetEl.getBoundingClientRect();
+        if (!to.width || !to.height || !from.width || !from.height) {
+            return 'translate3d(0, 28px, 0) scale(0.84)';
+        }
+        const dx = (from.left + from.width / 2) - (to.left + to.width / 2);
+        const dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+        const sx = Math.max(0.18, from.width / to.width);
+        const sy = Math.max(0.18, from.height / to.height);
+        return 'translate3d(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px, 0) scale(' + sx.toFixed(3) + ', ' + sy.toFixed(3) + ')';
+    }
+
+    function ensureGalleryLightboxMounted() {
+        const modal = document.getElementById('hfaGalleryLightbox');
+        if (modal && modal.parentNode !== document.body) {
+            document.body.appendChild(modal);
+        }
+        return modal;
+    }
+
+    function openGalleryLightbox(index, triggerEl) {
+        const items = getGalleryItems();
+        const modal = ensureGalleryLightboxMounted();
+        const stage = document.getElementById('hfaGalleryStage');
+        const img = document.getElementById('hfaGalleryLightboxImg');
+        if (!items.length || !modal || !stage || !img) return;
+
+        hfaGalleryClosing = false;
+        hfaGalleryIndex = (index + items.length) % items.length;
+        const sourceCard = triggerEl || items[hfaGalleryIndex];
+
+        setGalleryZoom(false);
+        img.classList.remove('hfa-img-enter-next', 'hfa-img-enter-prev');
+        img.src = items[hfaGalleryIndex].dataset.gallerySrc;
+        img.alt = items[hfaGalleryIndex].dataset.galleryAlt || 'Gallery Image';
+        updateGalleryThumbs();
+
+        modal.classList.remove('hidden', 'is-open');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+
+        // Reset stage and animate straight out from the clicked card (FLIP)
+        stage.style.transition = 'none';
+        stage.style.opacity = '0.25';
+        stage.style.transform = computeFlipTransform(sourceCard, stage);
+
+        requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+                modal.classList.add('is-open');
+                stage.style.transition = 'transform 0.56s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.36s ease';
+                stage.style.opacity = '1';
+                stage.style.transform = 'translate3d(0, 0, 0) scale(1)';
+            });
+        });
+    }
+
+    function closeGalleryLightbox() {
+        const modal = document.getElementById('hfaGalleryLightbox');
+        const stage = document.getElementById('hfaGalleryStage');
+        const items = getGalleryItems();
+        if (!modal || modal.classList.contains('hidden') || hfaGalleryClosing) return;
+
+        hfaGalleryClosing = true;
+        stopGallerySlideshow();
+        setGalleryZoom(false);
+
+        const targetCard = items[hfaGalleryIndex];
+        modal.classList.remove('is-open');
+
+        if (stage) {
+            stage.style.transition = 'transform 0.38s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.28s ease';
+            stage.style.opacity = '0';
+            stage.style.transform = computeFlipTransform(targetCard, stage);
+        }
+
+        setTimeout(function () {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+            if (stage) {
+                stage.style.transition = '';
+                stage.style.opacity = '';
+                stage.style.transform = '';
+            }
+            hfaGalleryClosing = false;
+        }, 390);
+    }
+
+    function transitionGalleryImage(newIndex, dir) {
+        const items = getGalleryItems();
+        const img = document.getElementById('hfaGalleryLightboxImg');
+        if (!items.length || !img) return;
+
+        hfaGalleryIndex = (newIndex + items.length) % items.length;
+        setGalleryZoom(false);
+        img.classList.remove('hfa-img-enter-next', 'hfa-img-enter-prev');
+        void img.offsetWidth;
+        img.src = items[hfaGalleryIndex].dataset.gallerySrc;
+        img.alt = items[hfaGalleryIndex].dataset.galleryAlt || 'Gallery Image';
+        img.classList.add(dir < 0 ? 'hfa-img-enter-prev' : 'hfa-img-enter-next');
+        updateGalleryThumbs();
+        restartSlideshowProgress();
+    }
+
+    function stepGalleryLightbox(delta, fromAuto) {
+        if (!fromAuto && hfaSlideshowTimer) {
+            restartSlideshowProgress();
+        }
+        transitionGalleryImage(hfaGalleryIndex + delta, delta);
+    }
+
+    function jumpGalleryLightbox(index) {
+        if (index === hfaGalleryIndex) return;
+        const dir = index > hfaGalleryIndex ? 1 : -1;
+        transitionGalleryImage(index, dir);
+    }
+
+    // Keyboard Controls
+    document.addEventListener('keydown', function (e) {
+        const modal = document.getElementById('hfaGalleryLightbox');
+        if (!modal || modal.classList.contains('hidden')) return;
+        if (e.key === 'Escape') closeGalleryLightbox();
+        if (e.key === 'ArrowRight') stepGalleryLightbox(1);
+        if (e.key === 'ArrowLeft') stepGalleryLightbox(-1);
+        if (e.key === ' ') {
+            e.preventDefault();
+            toggleGallerySlideshow();
+        }
+    });
+
+    // Touch Swipe Support on Mobile Lightbox
+    (function initGalleryEnhancements() {
+        // Teleport lightbox to document.body immediately so no header/overflow can block clicks
+        ensureGalleryLightboxMounted();
+
+        const section = document.getElementById('hfaGallerySection');
+        if (section) {
+            const reveal = function () {
+                section.classList.add('is-inview');
+                setTimeout(function () {
+                    section.querySelectorAll('.hfa-gallery-card').forEach(function (card) {
+                        card.classList.add('is-settled');
+                    });
+                }, 1200);
+            };
+            if ('IntersectionObserver' in window) {
+                const io = new IntersectionObserver(function (entries) {
+                    if (entries.some(function (en) { return en.isIntersecting; })) {
+                        reveal();
+                        io.disconnect();
+                    }
+                }, { threshold: 0.14 });
+                io.observe(section);
+            } else {
+                reveal();
+            }
+        }
+
+        // Smooth 3D Tilt + Cursor Spotlight on Desktop Fine Pointers
+        if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+            document.querySelectorAll('.hfa-gallery-card').forEach(function (card) {
+                card.addEventListener('pointermove', function (e) {
+                    const rect = card.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width;
+                    const y = (e.clientY - rect.top) / rect.height;
+                    const ry = (x - 0.5) * 9;
+                    const rx = (0.5 - y) * 7;
+                    card.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+                    card.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+                    card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+                    card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+                });
+                card.addEventListener('pointerleave', function () {
+                    card.style.setProperty('--rx', '0deg');
+                    card.style.setProperty('--ry', '0deg');
+                });
+            });
+        }
+
+        const stage = document.getElementById('hfaGalleryStage');
+        if (stage) {
+            stage.addEventListener('touchstart', function (e) {
+                if (e.touches && e.touches.length === 1) {
+                    hfaTouchStartX = e.touches[0].clientX;
+                }
+            }, { passive: true });
+            stage.addEventListener('touchend', function (e) {
+                if (!e.changedTouches || !e.changedTouches.length || hfaGalleryZoomed) return;
+                const dx = e.changedTouches[0].clientX - hfaTouchStartX;
+                if (Math.abs(dx) > 45) {
+                    stepGalleryLightbox(dx < 0 ? 1 : -1);
+                }
+            }, { passive: true });
+        }
+    })();
 </script>
 @endpush

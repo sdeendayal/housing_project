@@ -251,7 +251,11 @@ class PpOfficerAuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('pp.officer.login')
-            ->with('success', 'Officer logout successful.');
+            ->with('logout_toast', [
+                'portal' => 'Site Engineer • Officer Portal',
+                'title' => 'Logged Out Successfully',
+                'message' => 'You have been securely signed out of your session.',
+            ]);
     }
 
     private function findOfficerUser(string $mobile): ?User

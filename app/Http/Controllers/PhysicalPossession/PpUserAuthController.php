@@ -254,7 +254,11 @@ class PpUserAuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('citizen.login')
-            ->with('success', 'Logged out successfully.');
+            ->with('logout_toast', [
+                'portal' => 'MMSAY • Citizen Portal',
+                'title' => 'Logged Out Successfully',
+                'message' => 'You have been securely signed out of your session.',
+            ]);
     }
 
     private function findPpLoginUser(string $mobile): ?User

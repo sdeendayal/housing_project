@@ -14,6 +14,18 @@
 @endphp
 
 @section('content')
+@include('partials.executive-auth-loader', [
+    'loaderAccent' => 'royal',
+    'loaderBadge' => ($loginType ?? 'user') === 'dtp' ? 'DTP • Officer Portal' : 'Site Engineer • Officer Portal',
+    'openTitle' => ($loginType ?? 'user') === 'dtp' ? 'DTP Login Gateway' : 'Physical Possession Login',
+    'openSubtitle' => 'Loading secure officer login portal...',
+    'step1' => 'Verify',
+    'step2' => 'Encrypt',
+    'step3' => 'Ready',
+    'showOnLoad' => true,
+    'openMinMs' => 650,
+    'openMaxMs' => 1500,
+])
 @include('partials.login-home-button')
 <div class="pp-auth-page">
     <div class="pp-auth-bg" aria-hidden="true">

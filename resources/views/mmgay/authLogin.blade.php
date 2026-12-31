@@ -110,6 +110,20 @@
 </head>
 
 <body class="bg-white font-body-md text-on-surface min-h-screen flex flex-col h-screen max-h-screen">
+    @include('partials.executive-auth-loader', [
+        'loaderAccent' => 'royal',
+        'loaderBadge' => 'MMGAY • CEO & Officer Portal',
+        'openTitle' => 'Executive Access Console',
+        'openSubtitle' => 'Preparing Gramin Awas leadership gateway...',
+        'submitTitle' => 'Authenticating Officer Session',
+        'submitSubtitle' => 'Verifying credentials & launching CEO / Admin dashboard...',
+        'step1' => 'Verify',
+        'step2' => 'Encrypt',
+        'step3' => 'Launch',
+        'showOnLoad' => true,
+        'openMinMs' => 950,
+        'openMaxMs' => 1500,
+    ])
     @include('partials.login-home-button')
 
     <!-- Main Content Canvas: 50/50 Split Screen -->
@@ -462,18 +476,33 @@
                 });
             }
 
-            // Simple login button state
+            // Hook executive full-screen loader on valid form submit
             const loginBtn = document.querySelector('.login-btn');
-            if (loginBtn) {
-                loginBtn.addEventListener('click', () => {
-                    const originalText = loginBtn.textContent;
-                    loginBtn.innerHTML =
-                        '<span class="material-symbols-outlined animate-spin text-[20px]">progress_activity</span>';
-                    setTimeout(() => {
-                        loginBtn.textContent = originalText;
-                    }, 1500);
+            const loginForm = loginBtn ? loginBtn.closest('form') : null;
+            const originalBtnHtml = loginBtn ? loginBtn.innerHTML : '';
+
+            if (loginForm) {
+                loginForm.addEventListener('submit', function () {
+                    if (loginBtn) {
+                        loginBtn.disabled = true;
+                        loginBtn.innerHTML =
+                            '<span class="material-symbols-outlined animate-spin text-[20px]">progress_activity</span><span>Verifying...</span>';
+                    }
+                    if (typeof window.execShowLoader === 'function') {
+                        window.execShowLoader(
+                            'Authenticating Officer Session',
+                            'Verifying credentials & launching CEO / Admin dashboard...'
+                        );
+                    }
                 });
             }
+
+            window.addEventListener('pageshow', function (event) {
+                if (event.persisted && loginBtn) {
+                    loginBtn.disabled = false;
+                    loginBtn.innerHTML = originalBtnHtml;
+                }
+            });
         });
 
         const toggle = document.getElementById('togglePassword');

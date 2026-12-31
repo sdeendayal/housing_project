@@ -926,7 +926,11 @@ class EwsDepartmentController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect()->route('ews.department.login')->with('success', 'Logged out successfully.');
+        return redirect()->route('ews.department.login')->with('logout_toast', [
+            'portal' => 'EWS • Department Portal',
+            'title' => 'Logged Out Successfully',
+            'message' => 'You have been securely signed out of your session.',
+        ]);
     }
 
     // ─── EWS STP MANAGEMENT METHODS ────────────────────────────

@@ -34,6 +34,18 @@
     </style>
 </head>
 <body class="h-full flex items-center justify-center pt-[68px] pb-4 px-3 sm:pt-[72px] sm:pb-6 sm:px-4 overflow-y-auto overflow-x-hidden relative stp-govt-bg">
+    @include('partials.executive-auth-loader', [
+        'loaderAccent' => 'emerald',
+        'loaderBadge' => 'EWS • STP Portal',
+        'openTitle' => 'STP Officer Gateway',
+        'openSubtitle' => 'Loading Senior Town Planner login portal...',
+        'step1' => 'Verify',
+        'step2' => 'Encrypt',
+        'step3' => 'Ready',
+        'showOnLoad' => true,
+        'openMinMs' => 650,
+        'openMaxMs' => 1500,
+    ])
     @include('partials.login-home-button')
     
     <!-- Subtle vignette overlay for institutional contrast -->

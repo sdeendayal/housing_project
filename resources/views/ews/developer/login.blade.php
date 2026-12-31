@@ -48,6 +48,18 @@
     </style>
 </head>
 <body class="min-h-screen w-screen overflow-x-hidden overflow-y-auto flex items-center justify-center pt-[68px] pb-4 px-3 sm:pt-[72px] sm:pb-6 sm:px-4 relative bg-[#090d16] select-none">
+    @include('partials.executive-auth-loader', [
+        'loaderAccent' => 'royal',
+        'loaderBadge' => 'EWS • Developer Portal',
+        'openTitle' => 'Developer Access Portal',
+        'openSubtitle' => 'Loading secure developer login console...',
+        'step1' => 'Verify',
+        'step2' => 'Encrypt',
+        'step3' => 'Ready',
+        'showOnLoad' => true,
+        'openMinMs' => 650,
+        'openMaxMs' => 1500,
+    ])
     @include('partials.login-home-button')
     
     <!-- Background Accents -->

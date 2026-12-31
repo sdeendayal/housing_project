@@ -4,6 +4,18 @@
 @extends('layouts.auth')
 @section('title', 'MMGAV Villager Login')
 @section('content')
+@include('partials.executive-auth-loader', [
+    'loaderAccent' => 'emerald',
+    'loaderBadge' => 'MMGAY • Villager Portal',
+    'openTitle' => 'Villager Login Portal',
+    'openSubtitle' => 'Loading Gramin Awas citizen login...',
+    'step1' => 'Verify',
+    'step2' => 'Encrypt',
+    'step3' => 'Ready',
+    'showOnLoad' => true,
+    'openMinMs' => 650,
+    'openMaxMs' => 1500,
+])
 
 <style>
    body.bg-bg-subtle {

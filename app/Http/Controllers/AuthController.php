@@ -117,6 +117,10 @@ class AuthController extends Controller
 
         return redirect()
             ->route('login')
-            ->with('success', 'Logged out successfully.');
+            ->with('logout_toast', [
+                'portal' => 'MMSAY • Department Portal',
+                'title' => 'Logged Out Successfully',
+                'message' => 'You have been securely signed out of your session.',
+            ]);
     }
 }

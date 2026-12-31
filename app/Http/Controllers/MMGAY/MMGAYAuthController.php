@@ -138,12 +138,28 @@ class MMGAYAuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
+        $portalLabel = 'MMGAY • Officer Portal';
+        if (Auth::check()) {
+            $role = Auth::user()->roleSlug();
+            if ($role === 'district_ceo') {
+                $portalLabel = 'MMGAY • CEO Portal';
+            } elseif ($role === 'dc') {
+                $portalLabel = 'MMGAY • DC Portal';
+            } elseif ($role === 'super_admin') {
+                $portalLabel = 'MMGAY • Super Admin';
+            }
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return redirect()->route('mmgay.login')
-            ->with('success', 'Logged out successfully.');
+            ->with('logout_toast', [
+                'portal' => $portalLabel,
+                'title' => 'Logged Out Successfully',
+                'message' => 'You have been securely signed out of your session.',
+            ]);
     }
 
     private function redirectVillagerToOtpPortal(string $login): ?RedirectResponse

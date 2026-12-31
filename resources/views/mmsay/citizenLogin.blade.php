@@ -4,6 +4,18 @@
 @extends('layouts.auth')
 @section('title', 'MMSAY Login')
 @section('content')
+@include('partials.executive-auth-loader', [
+    'loaderAccent' => 'sapphire',
+    'loaderBadge' => 'MMSAY • Citizen Portal',
+    'openTitle' => 'Citizen Login Portal',
+    'openSubtitle' => 'Loading Urban Housing citizen login...',
+    'step1' => 'Verify',
+    'step2' => 'Encrypt',
+    'step3' => 'Ready',
+    'showOnLoad' => true,
+    'openMinMs' => 650,
+    'openMaxMs' => 1500,
+])
 
 <style>
    body.page-citizen-login {

@@ -24,6 +24,18 @@
     </style>
 </head>
 <body class="h-full flex items-center justify-center login-bg pt-[68px] pb-4 px-4 sm:pt-[72px] sm:pb-6 md:px-8 overflow-y-auto overflow-x-hidden">
+    @include('partials.executive-auth-loader', [
+        'loaderAccent' => 'sapphire',
+        'loaderBadge' => 'EWS • Citizen Portal',
+        'openTitle' => 'EWS Citizen Gateway',
+        'openSubtitle' => 'Loading secure citizen login portal...',
+        'step1' => 'Verify',
+        'step2' => 'Encrypt',
+        'step3' => 'Ready',
+        'showOnLoad' => true,
+        'openMinMs' => 650,
+        'openMaxMs' => 1500,
+    ])
     @include('partials.login-home-button')
 
     <!-- Split Glass Container -->

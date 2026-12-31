@@ -187,7 +187,7 @@
                 radial-gradient(circle at 82% 14%, rgba(96, 165, 250, 0.2), transparent 30%),
                 radial-gradient(circle at 12% 88%, rgba(14, 116, 214, 0.12), transparent 34%),
                 linear-gradient(145deg, #dceeff 0%, #eef7ff 48%, #cfe7fb 100%);
-            padding: 30px !important;
+            padding: 72px 30px 24px !important;
             box-shadow: -12px 0 35px rgba(8, 48, 94, 0.09);
             z-index: 2;
             gap: 0;
@@ -828,10 +828,7 @@
 
         <!-- RIGHT PANEL: Officer Login Form -->
         <div class="mmsay-form-panel d-flex align-items-center justify-content-center">
-            <!-- Floating Language Selector for Department Login -->
-            <div style="position: fixed; top: 16px; right: 20px; z-index: 9999;">
-                <div id="google_translate_element"></div>
-            </div>
+            @include('partials.login-home-button')
 
             <!-- Floating Mobile Branding -->
             <div class="mobile-branding d-none">
@@ -950,12 +947,20 @@
 
         </div>
     </div>
-    <div id="pageLoader" class="page-loader" style="display:none;">
-        <div class="text-center">
-            <div class="spinner-border text-success" role="status"></div>
-            <div class="mt-3 fw-bold">Please wait...</div>
-        </div>
-    </div>
+    @include('partials.executive-auth-loader', [
+        'loaderAccent' => 'sapphire',
+        'loaderBadge' => 'MMSAY • Department Portal',
+        'openTitle' => 'Department Command Portal',
+        'openSubtitle' => 'Initializing authorized Haryana Housing console...',
+        'submitTitle' => 'Authenticating Department Access',
+        'submitSubtitle' => 'Verifying official credentials & loading dashboard...',
+        'step1' => 'Verify',
+        'step2' => 'Encrypt',
+        'step3' => 'Launch',
+        'showOnLoad' => true,
+        'openMinMs' => 950,
+        'openMaxMs' => 1500,
+    ])
 @endsection
 @push('scripts')
     <script>
@@ -969,10 +974,27 @@
                     document.getElementById('btnText').style.setProperty('display', 'none', 'important');
                     document.getElementById('btnLoader').style.setProperty('display', 'flex', 'important');
                     document.getElementById('loginBtn').disabled = true;
-                    document.getElementById('pageLoader').style.display = 'flex';
+
+                    if (typeof window.execShowLoader === 'function') {
+                        window.execShowLoader(
+                            'Authenticating Department Access',
+                            'Verifying official credentials & loading dashboard...'
+                        );
+                    }
 
                 });
             }
+
+            window.addEventListener('pageshow', function(event) {
+                if (event.persisted) {
+                    const btn = document.getElementById('loginBtn');
+                    const text = document.getElementById('btnText');
+                    const loader = document.getElementById('btnLoader');
+                    if (btn) btn.disabled = false;
+                    if (text) text.style.removeProperty('display');
+                    if (loader) loader.style.setProperty('display', 'none', 'important');
+                }
+            });
         });
     </script>
     <script>

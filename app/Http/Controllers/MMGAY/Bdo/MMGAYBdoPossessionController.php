@@ -162,7 +162,11 @@ class MMGAYBdoPossessionController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('mmgay.bdo.login')
-            ->with('success', 'Logged out successfully.');
+            ->with('logout_toast', [
+                'portal' => 'MMGAY • BDPO Portal',
+                'title' => 'Logged Out Successfully',
+                'message' => 'You have been securely signed out of your session.',
+            ]);
     }
 
     /**

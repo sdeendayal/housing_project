@@ -574,6 +574,10 @@ class EwsTcpDashboardController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('ews.tcp.login')->with('success', 'TCP Officer session ended successfully.');
+        return redirect()->route('ews.tcp.login')->with('logout_toast', [
+            'portal' => 'EWS • TCP Officer Portal',
+            'title' => 'Logged Out Successfully',
+            'message' => 'You have been securely signed out of your session.',
+        ]);
     }
 }

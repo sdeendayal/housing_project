@@ -105,5 +105,10 @@
     @stack('scripts')
 
     @include('partials.global-loader')
+    @include('partials.executive-auth-loader', [
+        'loaderAccent' => 'sapphire',
+        'loaderBadge' => 'Housing For All • Haryana',
+        'showOnLoad' => false,
+    ])
 </body>
 </html>

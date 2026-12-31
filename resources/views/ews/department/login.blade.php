@@ -286,8 +286,8 @@
                             if (spinner) spinner.classList.remove('hidden');
                             if (btnText) btnText.innerText = 'Signing In...';
                         }
-                        if (typeof window.stpShowLoader === 'function') {
-                            window.stpShowLoader(
+                        if (typeof window.execShowLoader === 'function') {
+                            window.execShowLoader(
                                 @json(request()->routeIs('ews.tcp.*') ? 'Authenticating TCP Account' : 'Authenticating Department Account'),
                                 @json(request()->routeIs('ews.tcp.*') ? 'Verifying official credentials & loading EWS TCP Portal...' : 'Verifying official credentials & loading EWS Department Portal...')
                             );
@@ -296,9 +296,11 @@
 
                     window.addEventListener('pageshow', function (event) {
                         if (event.persisted) {
+                            const btn = document.getElementById('submitBtn');
                             const icon = document.getElementById('btnIcon');
                             const spinner = document.getElementById('btnSpinner');
                             const btnText = document.getElementById('btnText');
+                            if (btn) btn.disabled = false;
                             if (icon) icon.classList.remove('hidden');
                             if (spinner) spinner.classList.add('hidden');
                             if (btnText) btnText.innerText = 'Sign In';
@@ -310,13 +312,19 @@
 
     </div>
 
-    @include('partials.ews.stp-auth-loader', [
+    @include('partials.executive-auth-loader', [
+        'loaderAccent' => 'emerald',
         'loaderBadge' => request()->routeIs('ews.tcp.*') ? 'EWS • TCP Official Portal' : 'EWS • Department Official Portal',
-        'loaderTitle' => request()->routeIs('ews.tcp.*') ? 'Authenticating TCP Account' : 'Authenticating Department Account',
-        'loaderSubtitle' => request()->routeIs('ews.tcp.*') ? 'Verifying official credentials & loading EWS TCP Portal...' : 'Verifying official credentials & loading EWS Department Portal...',
-        'step1' => '1. Credentials',
-        'step2' => '2. Auth Session',
-        'step3' => '3. Loading Portal',
+        'openTitle' => request()->routeIs('ews.tcp.*') ? 'TCP Official Gateway' : 'EWS Department Gateway',
+        'openSubtitle' => request()->routeIs('ews.tcp.*') ? 'Preparing Town & Country Planning portal...' : 'Initializing Housing Department console...',
+        'submitTitle' => request()->routeIs('ews.tcp.*') ? 'Authenticating TCP Account' : 'Authenticating Department Account',
+        'submitSubtitle' => request()->routeIs('ews.tcp.*') ? 'Verifying official credentials & loading EWS TCP Portal...' : 'Verifying official credentials & loading EWS Department Portal...',
+        'step1' => 'Verify',
+        'step2' => 'Encrypt',
+        'step3' => 'Launch',
+        'showOnLoad' => true,
+        'openMinMs' => 950,
+        'openMaxMs' => 1500,
     ])
 
     @include('partials.global-toast')

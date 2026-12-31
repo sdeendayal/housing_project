@@ -427,21 +427,28 @@ class OtpAuthController extends Controller
     public function logout(Request $request): RedirectResponse
     {
         $loginRoute = 'citizen.login';
+        $portalLabel = 'MMSAY • Citizen Portal';
 
         if (Auth::check()) {
             $userRole = Auth::user()->roleSlug();
             if ($userRole === 'villager') {
                 $loginRoute = 'mmgav.villager.login';
+                $portalLabel = 'MMGAY • Villager Portal';
             } elseif ($userRole === 'ews_user') {
                 $loginRoute = 'ews.citizen.login';
+                $portalLabel = 'EWS • Citizen Portal';
             } elseif ($userRole === 'ews_developer') {
                 $loginRoute = 'ews.developer.login';
+                $portalLabel = 'EWS • Developer Portal';
             } elseif (in_array($userRole, ['ews_stp', 'stp'], true)) {
                 $loginRoute = 'ews.stp.login';
+                $portalLabel = 'EWS • STP Portal';
             } elseif ($userRole === 'mmgay-dtp') {
                 $loginRoute = 'pp.dtp.login';
+                $portalLabel = 'DTP • Officer Portal';
             } elseif (!in_array($userRole, ['citizen', 'villager', 'mmgav_bdeo'], true)) {
                 $loginRoute = 'pp.department.login';
+                $portalLabel = 'Site Engineer • Officer Portal';
             }
         }
 
@@ -458,15 +465,21 @@ class OtpAuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
+        $logoutToast = [
+            'portal' => $portalLabel,
+            'title' => 'Logged Out Successfully',
+            'message' => 'You have been securely signed out of your session.',
+        ];
+
         if ($request->has('redirect_to')) {
-            return redirect($request->input('redirect_to'))->with('success', 'Logged out successfully.');
+            return redirect($request->input('redirect_to'))->with('logout_toast', $logoutToast);
         }
 
         if ($redirectToHome) {
-            return redirect()->route('home')->with('success', 'Logged out successfully.');
+            return redirect()->route('home')->with('logout_toast', $logoutToast);
         }
 
-        return redirect()->route($loginRoute)->with('success', 'Logged out successfully.');
+        return redirect()->route($loginRoute)->with('logout_toast', $logoutToast);
     }
 
     public function showDtpLogin()
