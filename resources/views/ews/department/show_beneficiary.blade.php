@@ -48,7 +48,7 @@
         <main class="p-4 flex-grow flex items-center justify-center min-w-0 overflow-y-auto">
 
             <!-- Profile Details Card (Flexible width for EWS Data 1) -->
-            <div class="w-full max-w-5xl bg-white rounded-xl border border-slate-200 shadow-lg p-5 flex flex-col my-2">
+            <div class="w-full bg-white rounded-xl border border-slate-200 shadow-lg p-5 flex flex-col my-2">
                 
                 <!-- Avatar & Status Header (Compact) -->
                 @php
