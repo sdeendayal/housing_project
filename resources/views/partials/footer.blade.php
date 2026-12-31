@@ -164,8 +164,8 @@
 
                     <div class="flex items-center gap-2.5">
                         <span class="material-symbols-outlined notranslate text-[18px] text-slate-200 shrink-0" translate="no">mail</span>
-                        <a href="mailto:admin-hfa@hry.gov.in" class="text-slate-200 hover:text-white transition-colors break-all">
-                            admin-hfa@hry.gov.in
+                        <a href="mailto:director-hfa@hry.gov.in" class="text-slate-200 hover:text-white transition-colors break-all">
+                            director-hfa@hry.gov.in
                         </a>
                     </div>
 

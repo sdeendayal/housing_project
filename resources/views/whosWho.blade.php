@@ -485,7 +485,7 @@
                                 </td>
                                 <td class="px-4 py-4">-</td>
                                 <td class="px-4 py-4">0172-2568006, 0172-2568005 Fax</td>
-                                <td class="px-4 py-4 text-blue-700">admin-hfa@hry.gov.in</td>
+                                <td class="px-4 py-4 text-blue-700">director-hfa@hry.gov.in</td>
                             </tr>
 
                             <tr class="border-b border-slate-100 hover:bg-blue-50 transition">
@@ -497,7 +497,7 @@
                                 </td>
                                 <td class="px-4 py-4">-</td>
                                 <td class="px-4 py-4">0172-2568006</td>
-                                <td class="px-4 py-4 text-blue-700">admin-hfa@hry.gov.in</td>
+                                <td class="px-4 py-4 text-blue-700">director-hfa@hry.gov.in</td>
                             </tr>
 
                             <tr class="border-b border-slate-100 hover:bg-blue-50 transition">
@@ -506,7 +506,7 @@
                                 <td class="px-4 py-4">Additional Director</td>
                                 <td class="px-4 py-4">-</td>
                                 <td class="px-4 py-4">0172-2578288</td>
-                                <td class="px-4 py-4 text-blue-700">admin-hfa@hry.gov.in</td>
+                                <td class="px-4 py-4 text-blue-700">director-hfa@hry.gov.in</td>
                             </tr>
 
                             <tr class="border-b border-slate-100 hover:bg-blue-50 transition">
@@ -515,7 +515,7 @@
                                 <td class="px-4 py-4">PA to Additional Director</td>
                                 <td class="px-4 py-4">-</td>
                                 <td class="px-4 py-4">0172-2578288</td>
-                                <td class="px-4 py-4 text-blue-700">admin-hfa@hry.gov.in</td>
+                                <td class="px-4 py-4 text-blue-700">director-hfa@hry.gov.in</td>
                             </tr>
 
                             <tr class="border-b border-slate-100 hover:bg-blue-50 transition">
@@ -524,7 +524,7 @@
                                 <td class="px-4 py-4">Accounts Officer</td>
                                 <td class="px-4 py-4">8901776677</td>
                                 <td class="px-4 py-4">0172-2568006</td>
-                                <td class="px-4 py-4 text-blue-700">admin-hfa@hry.gov.in</td>
+                                <td class="px-4 py-4 text-blue-700">director-hfa@hry.gov.in</td>
                             </tr>
 
                             <tr class="border-b border-slate-100 hover:bg-blue-50 transition">
@@ -533,7 +533,7 @@
                                 <td>Assistant Town Planner</td>
                                 <td>-</td>
                                 <td>0172-2568006</td>
-                                <td>admin-hfa@hry.gov.in</td>
+                                <td>director-hfa@hry.gov.in</td>
                             </tr>
 
                             <tr class="border-b border-slate-100 hover:bg-blue-50 transition">
@@ -542,7 +542,7 @@
                                 <td>State Urban Economist (PMAY-U)</td>
                                 <td>9464741686</td>
                                 <td>0172-2568006</td>
-                                <td>admin-hfa@hry.gov.in</td>
+                                <td>director-hfa@hry.gov.in</td>
                             </tr>
 
                             <tr class="border-b border-slate-100 hover:bg-blue-50 transition">
@@ -551,7 +551,7 @@
                                 <td>State Municipal Finance (PMAY-U)</td>
                                 <td>8901003521</td>
                                 <td>0172-2568006</td>
-                                <td>admin-hfa@hry.gov.in</td>
+                                <td>director-hfa@hry.gov.in</td>
                             </tr>
 
                             <tr class="border-b border-slate-100 hover:bg-blue-50 transition">
@@ -560,7 +560,7 @@
                                 <td>State Municipal Civil Engineer (PMAY-U)</td>
                                 <td>9466029111</td>
                                 <td>0172-2568006</td>
-                                <td>admin-hfa@hry.gov.in</td>
+                                <td>director-hfa@hry.gov.in</td>
                             </tr>
 
                             <tr class="border-b border-slate-100 hover:bg-blue-50 transition">
@@ -569,7 +569,7 @@
                                 <td>State MIS (PMAY-U)</td>
                                 <td>8146071337</td>
                                 <td>0172-2568006</td>
-                                <td>admin-hfa@hry.gov.in</td>
+                                <td>director-hfa@hry.gov.in</td>
                             </tr>
 
                             <tr class="border-b border-slate-100 hover:bg-blue-50 transition">
@@ -578,7 +578,7 @@
                                 <td>CBT Specialist (PMAY-U)</td>
                                 <td>9988403111</td>
                                 <td>0172-2568006</td>
-                                <td>admin-hfa@hry.gov.in</td>
+                                <td>director-hfa@hry.gov.in</td>
                             </tr>
 
                             <tr class="border-b border-slate-100 hover:bg-blue-50 transition">
@@ -587,7 +587,7 @@
                                 <td>State Co-ordinator (PMAY-G)</td>
                                 <td>9417900220</td>
                                 <td>0172-2568006</td>
-                                <td>admin-hfa@hry.gov.in</td>
+                                <td>director-hfa@hry.gov.in</td>
                             </tr>
 
                             <tr class="border-b border-slate-100 hover:bg-blue-50 transition">
@@ -596,7 +596,7 @@
                                 <td>State MIS (PMAY-G)</td>
                                 <td>-</td>
                                 <td>0172-2568006</td>
-                                <td>admin-hfa@hry.gov.in</td>
+                                <td>director-hfa@hry.gov.in</td>
                             </tr>
 
                             <tr class="hover:bg-blue-50 transition">
@@ -605,7 +605,7 @@
                                 <td>State Finance Expert (PMAY-G)</td>
                                 <td>-</td>
                                 <td>0172-2568006</td>
-                                <td>admin-hfa@hry.gov.in</td>
+                                <td>director-hfa@hry.gov.in</td>
                             </tr>
 
                         </tbody>
