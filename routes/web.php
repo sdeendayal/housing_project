@@ -40,6 +40,10 @@ Route::get('/vision', function () {
     return view('home.vision');
 })->name('vision');
 
+Route::get('/refund-policy', function () {
+    return view('home.refundPolicy');
+})->name('refund.policy');
+
 Route::get('/gallery', function () {
     return "Gallery page is under construction. Please check back later.";
 })->name('gallery');
