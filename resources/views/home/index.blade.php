@@ -597,26 +597,6 @@
                             @endforelse
                         </div>
 
-                        <!-- Left Button -->
-                        <button id="prevBtn"
-                            class="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 bg-slate-900/45 hover:bg-slate-900/75 text-white p-1.5 sm:p-2 rounded-full z-10 transition backdrop-blur-sm">
-
-                            <span class="material-symbols-outlined notranslate text-[20px] sm:text-[24px] block" translate="no">
-                                chevron_left
-                            </span>
-
-                        </button>
-
-                        <!-- Right Button -->
-                        <button id="nextBtn"
-                            class="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 bg-slate-900/45 hover:bg-slate-900/75 text-white p-1.5 sm:p-2 rounded-full z-10 transition backdrop-blur-sm">
-
-                            <span class="material-symbols-outlined notranslate text-[20px] sm:text-[24px] block" translate="no">
-                                chevron_right
-                            </span>
-
-                        </button>
-
                     </div>
 
                 </div>

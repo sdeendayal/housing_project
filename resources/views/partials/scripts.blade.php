@@ -5,43 +5,21 @@
     const slider = document.getElementById('slider');
     const slides = document.querySelectorAll('#slider > div');
 
-    let index = 0;
-    const totalSlides = slides.length;
+    if (slider && slides.length > 1) {
+        let index = 0;
+        const totalSlides = slides.length;
 
-    function showSlide(i) {
-        slider.style.transform = `translateX(calc(-${i * 100}% - ${i * 16}px))`;
-    }
+        function showSlide(i) {
+            slider.style.transform = `translateX(calc(-${i * 100}% - ${i * 16}px))`;
+        }
 
-    // Next Slide
-    function nextSlide() {
-        index = (index + 1) % totalSlides;
-        showSlide(index);
-    }
+        function nextSlide() {
+            index = (index + 1) % totalSlides;
+            showSlide(index);
+        }
 
-    // Previous Slide
-    function prevSlide() {
-        index = (index - 1 + totalSlides) % totalSlides;
-        showSlide(index);
-    }
-
-    // Auto Slide
-    let autoSlide = setInterval(nextSlide, 3000);
-
-    // Button Events
-    document.getElementById('nextBtn').addEventListener('click', () => {
-        nextSlide();
-        resetAutoSlide();
-    });
-
-    document.getElementById('prevBtn').addEventListener('click', () => {
-        prevSlide();
-        resetAutoSlide();
-    });
-
-    // Reset Auto Timer
-    function resetAutoSlide() {
-        clearInterval(autoSlide);
-        autoSlide = setInterval(nextSlide, 3000);
+        // Auto-slide every 2 seconds, looping smoothly from last back to first
+        setInterval(nextSlide, 2000);
     }
 </script>
 <style>
