@@ -2,25 +2,24 @@
 
 <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
 <script>
-    const slider = document.getElementById('slider');
-    const slides = document.querySelectorAll('#slider > div');
+    (function () {
+        const slides = document.querySelectorAll('#slider > .hfa-hero-slide');
+        if (slides.length <= 1) return;
 
-    if (slider && slides.length > 1) {
         let index = 0;
-        const totalSlides = slides.length;
 
-        function showSlide(i) {
-            slider.style.transform = `translateX(calc(-${i * 100}% - ${i * 16}px))`;
+        function showSlide(nextIdx) {
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('is-active', i === nextIdx);
+            });
         }
 
-        function nextSlide() {
-            index = (index + 1) % totalSlides;
+        // Calm, silky cross-fade every 4 seconds (no dizzy sideways jump, smooth loop last → first)
+        setInterval(() => {
+            index = (index + 1) % slides.length;
             showSlide(index);
-        }
-
-        // Auto-slide every 2 seconds, looping smoothly from last back to first
-        setInterval(nextSlide, 2000);
-    }
+        }, 4000);
+    })();
 </script>
 <style>
     @keyframes newsScroll {

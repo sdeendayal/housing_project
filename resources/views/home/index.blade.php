@@ -578,24 +578,47 @@
 
                     <div class="relative w-full flex-1 flex items-center overflow-hidden rounded-xl bg-slate-50 group">
 
-                        <!-- Slider Wrapper -->
-                        <div id="slider" class="flex gap-4 w-full transition-transform duration-700 ease-in-out">
-
-                            <!-- Slide 1 -->
+                        <!-- Silky Cross-Fade Banner Stage -->
+                        <div id="slider" class="relative w-full aspect-[16/9] max-h-[540px] rounded-xl overflow-hidden bg-slate-50">
                             @forelse ($banners as $banner)
-                                <div class="min-w-full aspect-[16/9] max-h-[540px] flex items-center justify-center bg-slate-50">
+                                <div class="hfa-hero-slide absolute inset-0 flex items-center justify-center bg-slate-50 {{ $loop->first ? 'is-active' : '' }}">
                                     <img src="{{ !empty($banner->image) ? asset('uploads/banner/' . $banner->image) : asset('banner.jpeg') }}"
-                                        class="w-full h-full rounded-xl object-contain transition-transform duration-500 hover:scale-[1.01]"
+                                        class="w-full h-full rounded-xl object-contain"
                                         alt="{{ $banner->title ?? 'Banner' }}">
                                 </div>
                             @empty
-                                <div class="min-w-full aspect-[16/9] max-h-[540px] flex items-center justify-center bg-slate-50">
+                                <div class="hfa-hero-slide absolute inset-0 flex items-center justify-center bg-slate-50 is-active">
                                     <img src="{{ asset('banner.jpeg') }}"
-                                        class="w-full h-full rounded-xl object-contain transition-transform duration-500 hover:scale-[1.01]"
+                                        class="w-full h-full rounded-xl object-contain"
                                         alt="Default Banner">
                                 </div>
                             @endforelse
                         </div>
+
+                        <style>
+                            .hfa-hero-slide {
+                                opacity: 0;
+                                z-index: 0;
+                                pointer-events: none;
+                                transform: scale(1.03);
+                                transition:
+                                    opacity 1.35s cubic-bezier(0.22, 1, 0.36, 1),
+                                    transform 4.2s cubic-bezier(0.22, 1, 0.36, 1);
+                                will-change: opacity, transform;
+                            }
+                            .hfa-hero-slide.is-active {
+                                opacity: 1;
+                                z-index: 1;
+                                pointer-events: auto;
+                                transform: scale(1);
+                            }
+                            @media (prefers-reduced-motion: reduce) {
+                                .hfa-hero-slide {
+                                    transform: none !important;
+                                    transition: opacity 0.35s ease !important;
+                                }
+                            }
+                        </style>
 
                     </div>
 
