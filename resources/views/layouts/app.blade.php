@@ -80,6 +80,19 @@
         rel="stylesheet"> 
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
     <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
+    {{-- Anti-flash: apply saved A- / A / A+ font size before page renders --}}
+    <script>
+        (function () {
+            try {
+                var sizes = { '-2': '87.5%', '-1': '93.75%', '0': '100%', '1': '106.25%', '2': '112.5%' };
+                var step = parseInt(localStorage.getItem('hfa_font_scale_step') || '0', 10);
+                if (isNaN(step) || step < -2 || step > 2) step = 0;
+                if (step !== 0 && sizes[String(step)]) {
+                    document.documentElement.style.fontSize = sizes[String(step)];
+                }
+            } catch (e) {}
+        })();
+    </script>
 </head>
 
 <body class="bg-slate-50 text-slate-800 antialiased font-[Poppins] overflow-x-clip"> 

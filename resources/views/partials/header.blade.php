@@ -1,14 +1,22 @@
 <header class="w-full text-on-primary relative lg:sticky lg:top-0 border-b border-white/15 shadow-md z-50 bg-no-repeat bg-right bg-cover" style="background-image: linear-gradient(90deg, rgba(6,127,208,1) 0%, rgba(0,51,88,1) 100%), url('{{ asset('header-tp-bg.png') }}');">
     <div class="w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12 py-2 lg:py-3 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-2 lg:gap-4">
 
-        <!-- Single Google Translate Control: slim top strip on mobile/tablet, far-right on desktop -->
-        <div class="order-1 lg:order-3 w-full lg:w-auto flex items-center justify-between lg:justify-end pb-1.5 lg:pb-0 border-b border-white/15 lg:border-0 shrink-0">
+        <!-- Accessibility (A- / A / A+) + Google Translate Control: slim top strip on mobile/tablet, far-right on desktop -->
+        <div class="order-1 lg:order-3 w-full lg:w-auto flex items-center justify-between lg:justify-end gap-2 pb-1.5 lg:pb-0 border-b border-white/15 lg:border-0 shrink-0">
             <span class="lg:hidden inline-flex items-center gap-1.5 text-[10.5px] font-medium text-sky-100/95 tracking-wide notranslate" translate="no">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                 <span class="lang-show-en">Government of Haryana</span>
                 <span class="lang-show-hi">हरियाणा सरकार</span>
             </span>
-            <div id="google_translate_element" class="shrink-0"></div>
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <!-- Font Size Controls (GIGW Accessibility: A- / A / A+) -->
+                <div class="hfa-font-controls notranslate" translate="no" role="group" aria-label="Text size controls">
+                    <button type="button" data-font-action="dec" title="Decrease font size (A-)" aria-label="Decrease font size">A-</button>
+                    <button type="button" data-font-action="reset" title="Normal font size (A)" aria-label="Reset font size to default">A</button>
+                    <button type="button" data-font-action="inc" title="Increase font size (A+)" aria-label="Increase font size">A+</button>
+                </div>
+                <div id="google_translate_element" class="shrink-0"></div>
+            </div>
         </div>
 
         <!-- Brand: Emblem + Department Title -->
@@ -192,6 +200,51 @@
     </div>
 </header>
 
+<style>
+    /* Fixed pixel sizing so the A- / A / A+ widget itself stays crisp at every text scale */
+    .hfa-font-controls {
+        display: inline-flex;
+        align-items: center;
+        height: 28px;
+        border-radius: 6px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        backdrop-filter: blur(4px);
+    }
+    .hfa-font-controls button {
+        height: 100%;
+        min-width: 28px;
+        padding: 0 7px;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1;
+        color: #ffffff;
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .hfa-font-controls button + button {
+        border-left: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .hfa-font-controls button:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.24);
+    }
+    .hfa-font-controls button.is-active {
+        background: #ffffff;
+        color: #003358;
+    }
+    .hfa-font-controls button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+    .hfa-font-controls button:focus-visible {
+        outline: 2px solid #fbbf24;
+        outline-offset: -2px;
+    }
+</style>
+
 <script>
     function toggleMobileNavDrawer() {
         const drawer = document.getElementById('mobileNavDrawer');
@@ -210,4 +263,88 @@
             icon.textContent = 'menu';
         }
     }
+
+    // Persistent A- / A / A+ Font Size Controller (saved in localStorage)
+    (function () {
+        var STORAGE_KEY = 'hfa_font_scale_step';
+        var MIN_STEP = -2;
+        var MAX_STEP = 2;
+        var SIZES = {
+            '-2': '87.5%',
+            '-1': '93.75%',
+            '0': '100%',
+            '1': '106.25%',
+            '2': '112.5%'
+        };
+
+        function readStep() {
+            try {
+                var val = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
+                if (isNaN(val)) return 0;
+                return Math.max(MIN_STEP, Math.min(MAX_STEP, val));
+            } catch (e) {
+                return 0;
+            }
+        }
+
+        function saveStep(step) {
+            try {
+                localStorage.setItem(STORAGE_KEY, String(step));
+            } catch (e) {}
+        }
+
+        function applyStep(step) {
+            var clamped = Math.max(MIN_STEP, Math.min(MAX_STEP, step));
+            document.documentElement.style.fontSize = SIZES[String(clamped)] || '100%';
+            saveStep(clamped);
+
+            document.querySelectorAll('.hfa-font-controls').forEach(function (group) {
+                var decBtn = group.querySelector('[data-font-action="dec"]');
+                var resetBtn = group.querySelector('[data-font-action="reset"]');
+                var incBtn = group.querySelector('[data-font-action="inc"]');
+
+                if (decBtn) {
+                    decBtn.disabled = clamped <= MIN_STEP;
+                    decBtn.classList.toggle('is-active', clamped < 0);
+                    decBtn.setAttribute('aria-pressed', clamped < 0 ? 'true' : 'false');
+                }
+                if (resetBtn) {
+                    resetBtn.classList.toggle('is-active', clamped === 0);
+                    resetBtn.setAttribute('aria-pressed', clamped === 0 ? 'true' : 'false');
+                }
+                if (incBtn) {
+                    incBtn.disabled = clamped >= MAX_STEP;
+                    incBtn.classList.toggle('is-active', clamped > 0);
+                    incBtn.setAttribute('aria-pressed', clamped > 0 ? 'true' : 'false');
+                }
+            });
+        }
+
+        function bindControls() {
+            applyStep(readStep());
+
+            document.querySelectorAll('.hfa-font-controls button[data-font-action]').forEach(function (btn) {
+                if (btn.dataset.hfaBound === '1') return;
+                btn.dataset.hfaBound = '1';
+
+                btn.addEventListener('click', function () {
+                    var action = btn.getAttribute('data-font-action');
+                    var current = readStep();
+                    if (action === 'dec') {
+                        applyStep(current - 1);
+                    } else if (action === 'inc') {
+                        applyStep(current + 1);
+                    } else {
+                        applyStep(0);
+                    }
+                });
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bindControls);
+        } else {
+            bindControls();
+        }
+    })();
 </script>
