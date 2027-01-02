@@ -120,7 +120,7 @@
                     radial-gradient(circle at 50% 50%, #f8fafc 0%, #eef2f6 55%, #e2e8f0 100%);
                 opacity: 1;
                 visibility: visible;
-                transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+                transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.25s ease;
             }
             .hfa-wl.is-leaving {
                 opacity: 0;
@@ -250,8 +250,8 @@
                 var loader = document.getElementById('hfaWhiteLoader');
                 if (!loader) return;
                 var startAt = Date.now();
-                var minDelay = 450;
-                var maxDelay = 2400;
+                var minDelay = 150;
+                var maxDelay = 950;
                 var done = false;
 
                 function hideLoader() {
@@ -263,13 +263,15 @@
                         document.documentElement.classList.remove('hfa-wl-lock');
                         setTimeout(function () {
                             if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
-                        }, 480);
+                        }, 280);
                     }, wait);
                 }
 
-                if (document.readyState === 'complete') {
+                // Dismiss as soon as DOM is ready (don't block on slow external Google Translate / Fonts CDNs)
+                if (document.readyState === 'interactive' || document.readyState === 'complete') {
                     hideLoader();
                 } else {
+                    document.addEventListener('DOMContentLoaded', hideLoader, { once: true });
                     window.addEventListener('load', hideLoader, { once: true });
                     setTimeout(hideLoader, maxDelay);
                 }
