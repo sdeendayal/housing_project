@@ -56,15 +56,42 @@
                 transform: translateZ(0);
                 opacity: 1;
                 visibility: visible;
-                transition: opacity 0.28s ease-out, visibility 0.28s ease-out;
+                transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.52s ease;
             }
             .hfa-wl.is-leaving {
                 opacity: 0;
                 visibility: hidden;
                 pointer-events: none;
+                transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.16s, visibility 0.45s ease 0.16s;
             }
-            .hfa-wl.is-leaving .hfa-wl-stage {
-                opacity: 0;
+            /* Staggered joyful dash-to-right exit when site opens */
+            .hfa-wl.is-leaving .hfa-wl-dot-wrap:nth-child(3) {
+                animation: hfaBallDashOut 0.42s cubic-bezier(0.55, 0, 0.85, 0.25) 0s forwards;
+            }
+            .hfa-wl.is-leaving .hfa-wl-dot-wrap:nth-child(2) {
+                animation: hfaBallDashOut 0.44s cubic-bezier(0.55, 0, 0.85, 0.25) 0.06s forwards;
+            }
+            .hfa-wl.is-leaving .hfa-wl-dot-wrap:nth-child(1) {
+                animation: hfaBallDashOut 0.46s cubic-bezier(0.55, 0, 0.85, 0.25) 0.12s forwards;
+            }
+            .hfa-wl.is-leaving .hfa-wl-dot {
+                animation: none !important;
+                transform: scaleX(1.22) scaleY(0.84);
+            }
+            .hfa-wl.is-leaving .hfa-wl-shadow {
+                animation: none !important;
+                opacity: 0.12;
+                transform: scaleX(1.4);
+            }
+            @keyframes hfaBallDashOut {
+                0% {
+                    transform: translateX(0) translateY(0) scale(1);
+                    opacity: 1;
+                }
+                100% {
+                    transform: translateX(55vw) translateY(-6px) scale(0.75);
+                    opacity: 0;
+                }
             }
             .hfa-wl-stage {
                 position: relative;
@@ -176,7 +203,7 @@
                         document.documentElement.classList.remove('hfa-wl-lock');
                         setTimeout(function () {
                             if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
-                        }, 280);
+                        }, 600);
                     }, wait);
                 }
 
