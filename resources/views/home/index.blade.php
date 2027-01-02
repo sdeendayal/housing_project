@@ -34,7 +34,11 @@
                                 translate="no">
                                 <span class="material-symbols-outlined text-[15px] leading-none">pause</span>
                             </button>
-                            <span class="animate-pulse text-[11px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full notranslate" translate="no">
+                            <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold tracking-wider bg-white px-2.5 py-0.5 rounded-full text-slate-800 shadow-sm notranslate" translate="no">
+                                <span class="relative flex h-2 w-2 shrink-0">
+                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
+                                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
+                                </span>
                                 LIVE
                             </span>
                         </div>
@@ -47,100 +51,104 @@
                         <ul id="newsScroller"
                             data-seamless-scroll="news"
                             data-scroll-speed="34"
-                            class="divide-y divide-slate-100 text-sm absolute inset-x-0 top-0 animate-news-scroll hover:[animation-play-state:paused]">
+                            class="divide-y divide-slate-100 text-[12.5px] leading-snug absolute inset-x-0 top-0 animate-news-scroll hover:[animation-play-state:paused]">
 
-                            <li class="p-3 hover:bg-slate-50">
-                                <a class="flex items-start space-x-2" href="{{ route('citizen.login') }}">
-                                    <span class="text-green-500 mt-0.5">●</span>
-                                    <span class="text-slate-700 hover:text-civic-blue transition-colors duration-200">
+                            <li class="border-l-2 border-transparent hover:border-emerald-500 hover:bg-emerald-50/40 transition-colors">
+                                <a class="flex items-start gap-2.5 px-3 py-2.5 group" href="{{ route('citizen.login') }}">
+                                    <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-emerald-50 text-emerald-600 border border-emerald-200/70">
+                                        <span class="material-symbols-outlined notranslate text-[15px]" translate="no">bolt</span>
+                                    </span>
+                                    <span class="flex-1 min-w-0 text-slate-700 font-medium group-hover:text-civic-blue transition-colors">
                                         <span class="lang-show-en">Physical Possession Online Apply — User Login</span>
                                         <span class="lang-show-hi notranslate" translate="no">1 मरला प्लॉट का कब्ज़ा ऑनलाइन आवेदन — यूजर लॉगिन से अप्लाई करें</span>
                                     </span>
-                                    <span class="pp-scheme-new-badge-sm text-[9px] px-1.5 py-0.5 shrink-0">🔥 NEW</span>
+                                    <span class="hfa-new-pill hfa-new-green mt-0.5 inline-flex items-center rounded-full bg-emerald-600 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-white leading-none shrink-0 notranslate" translate="no">NEW</span>
                                 </a>
                             </li>
 
-                            <li class="p-3 hover:bg-slate-50">
-                                <a class="flex items-start space-x-2" href="{{ asset('docs/news/Strategy_to_Implement_AHP-PMAY_(U).pdf') }}" target="_blank">
-                                    <span class="text-green-500 mt-0.5">●</span>
-                                    <span class="text-slate-700 hover:text-civic-blue transition-colors duration-200">
-                                        Strategy to implement AHP-PMAY(U) in Haryana-comments/suggestions thereof
+                            <li class="border-l-2 border-transparent hover:border-sky-500 hover:bg-sky-50/40 transition-colors">
+                                <a class="flex items-start gap-2.5 px-3 py-2.5 group" href="{{ asset('docs/news/Strategy_to_Implement_AHP-PMAY_(U).pdf') }}" target="_blank" rel="noopener noreferrer">
+                                    <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-600 border border-rose-200/70">
+                                        <span class="material-symbols-outlined notranslate text-[15px]" translate="no">picture_as_pdf</span>
                                     </span>
-                                    <span
-                                        class="relative inline-block bg-red-600 text-yellow-300 font-bold text-[9px] px-1.5 py-[1px] rounded-sm border border-red-700 leading-none animate-pulse">
-                                        NEW
-                                        <span
-                                            class="absolute left-2 -bottom-[3px] w-1.5 h-1.5 bg-red-600 rotate-45 border-r border-b border-red-700">
-                                        </span>
+                                    <span class="flex-1 min-w-0 text-slate-700 group-hover:text-civic-blue transition-colors notranslate" translate="no">
+                                        <span class="lang-show-en">Strategy to implement AHP-PMAY(U) in Haryana-comments/suggestions thereof</span>
+                                        <span class="lang-show-hi">हरियाणा में AHP-PMAY(U) लागू करने की रणनीति — टिप्पणियाँ / सुझाव</span>
                                     </span>
-
+                                    <span class="hfa-new-pill hfa-new-red mt-0.5 inline-flex items-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-white leading-none shrink-0 notranslate" translate="no">NEW</span>
                                 </a>
                             </li>
 
-                            <li class="p-3 hover:bg-slate-50">
-                                <a class="flex items-start space-x-2" href="{{ asset('announcement_images/17193400381597606378.pdf') }}" target="_blank">
-                                    <span class="text-green-500 mt-0.5">●</span>
-                                    <span class="text-slate-700 hover:text-civic-blue transition-colors duration-200">
-                                        Draw Results of Charki Dadri under MMSAY <span class="notranslate" translate="no">MMSAY</span>
+                            <li class="border-l-2 border-transparent hover:border-sky-500 hover:bg-sky-50/40 transition-colors">
+                                <a class="flex items-start gap-2.5 px-3 py-2.5 group" href="{{ asset('announcement_images/17193400381597606378.pdf') }}" target="_blank" rel="noopener noreferrer">
+                                    <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-600 border border-rose-200/70">
+                                        <span class="material-symbols-outlined notranslate text-[15px]" translate="no">picture_as_pdf</span>
                                     </span>
-                                </a>
-                            </li>
-
-                            <li class="p-3 hover:bg-slate-50">
-                                <a class="flex items-start space-x-2" href="{{ asset('announcement_images/1719340119512277784.pdf') }}" target="_blank">
-                                    <span class="text-green-500 mt-0.5">●</span>
-                                    <span class="text-slate-700 hover:text-civic-blue transition-colors duration-200">
-                                        Draw Results of Fatehabad under <span class="notranslate" translate="no">MMSAY</span>
-                                    </span>
-                                    <span
-                                        class="relative inline-block bg-red-600 text-yellow-300 font-bold text-[9px] px-1.5 py-[1px] rounded-sm border border-red-700 leading-none animate-pulse">
-                                        NEW
-                                        <span
-                                            class="absolute left-2 -bottom-[3px] w-1.5 h-1.5 bg-red-600 rotate-45 border-r border-b border-red-700">
-                                        </span>
+                                    <span class="flex-1 min-w-0 text-slate-700 group-hover:text-civic-blue transition-colors notranslate" translate="no">
+                                        <span class="lang-show-en">Draw Results of Charki Dadri under <strong class="font-semibold text-slate-800">MMSAY</strong></span>
+                                        <span class="lang-show-hi"><strong>MMSAY</strong> के तहत चरखी दादरी के ड्रॉ परिणाम</span>
                                     </span>
                                 </a>
                             </li>
 
-                            <li class="p-3 hover:bg-slate-50">
-                                <a class="flex items-start space-x-2" href="{{ asset('announcement_images/17193401541393039896.pdf') }}" target="_blank">
-                                    <span class="text-green-500 mt-0.5">●</span>
-                                    <span class="text-slate-700 hover:text-civic-blue transition-colors duration-200">
-                                        Draw Results of Gohana under <span class="notranslate" translate="no">MMSAY</span>
+                            <li class="border-l-2 border-transparent hover:border-sky-500 hover:bg-sky-50/40 transition-colors">
+                                <a class="flex items-start gap-2.5 px-3 py-2.5 group" href="{{ asset('announcement_images/1719340119512277784.pdf') }}" target="_blank" rel="noopener noreferrer">
+                                    <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-600 border border-rose-200/70">
+                                        <span class="material-symbols-outlined notranslate text-[15px]" translate="no">picture_as_pdf</span>
                                     </span>
-                                    <span
-                                        class="relative inline-block bg-red-600 text-yellow-300 font-bold text-[9px] px-1.5 py-[1px] rounded-sm border border-red-700 leading-none animate-pulse">
-                                        NEW
-                                        <span
-                                            class="absolute left-2 -bottom-[3px] w-1.5 h-1.5 bg-red-600 rotate-45 border-r border-b border-red-700">
-                                        </span>
+                                    <span class="flex-1 min-w-0 text-slate-700 group-hover:text-civic-blue transition-colors notranslate" translate="no">
+                                        <span class="lang-show-en">Draw Results of Fatehabad under <strong class="font-semibold text-slate-800">MMSAY</strong></span>
+                                        <span class="lang-show-hi"><strong>MMSAY</strong> के तहत फतेहाबाद के ड्रॉ परिणाम</span>
+                                    </span>
+                                    <span class="hfa-new-pill hfa-new-red mt-0.5 inline-flex items-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-white leading-none shrink-0 notranslate" translate="no">NEW</span>
+                                </a>
+                            </li>
+
+                            <li class="border-l-2 border-transparent hover:border-sky-500 hover:bg-sky-50/40 transition-colors">
+                                <a class="flex items-start gap-2.5 px-3 py-2.5 group" href="{{ asset('announcement_images/17193401541393039896.pdf') }}" target="_blank" rel="noopener noreferrer">
+                                    <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-600 border border-rose-200/70">
+                                        <span class="material-symbols-outlined notranslate text-[15px]" translate="no">picture_as_pdf</span>
+                                    </span>
+                                    <span class="flex-1 min-w-0 text-slate-700 group-hover:text-civic-blue transition-colors notranslate" translate="no">
+                                        <span class="lang-show-en">Draw Results of Gohana under <strong class="font-semibold text-slate-800">MMSAY</strong></span>
+                                        <span class="lang-show-hi"><strong>MMSAY</strong> के तहत गोहाना के ड्रॉ परिणाम</span>
+                                    </span>
+                                    <span class="hfa-new-pill hfa-new-red mt-0.5 inline-flex items-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-white leading-none shrink-0 notranslate" translate="no">NEW</span>
+                                </a>
+                            </li>
+
+                            <li class="border-l-2 border-transparent hover:border-sky-500 hover:bg-sky-50/40 transition-colors">
+                                <a class="flex items-start gap-2.5 px-3 py-2.5 group" href="{{ asset('announcement_images/17193401961697747858.pdf') }}" target="_blank" rel="noopener noreferrer">
+                                    <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-600 border border-rose-200/70">
+                                        <span class="material-symbols-outlined notranslate text-[15px]" translate="no">picture_as_pdf</span>
+                                    </span>
+                                    <span class="flex-1 min-w-0 text-slate-700 group-hover:text-civic-blue transition-colors notranslate" translate="no">
+                                        <span class="lang-show-en">Draw Results of Jagadhri under <strong class="font-semibold text-slate-800">MMSAY</strong></span>
+                                        <span class="lang-show-hi"><strong>MMSAY</strong> के तहत जगाधरी के ड्रॉ परिणाम</span>
                                     </span>
                                 </a>
                             </li>
 
-                            <li class="p-3 hover:bg-slate-50">
-                                <a class="flex items-start space-x-2" href="{{ asset('announcement_images/17193401961697747858.pdf') }}" target="_blank">
-                                    <span class="text-green-500 mt-0.5">●</span>
-                                    <span class="text-slate-700 hover:text-civic-blue transition-colors duration-200">
-                                        Draw Results of Jagadhri under <span class="notranslate" translate="no">MMSAY</span>
+                            <li class="border-l-2 border-transparent hover:border-sky-500 hover:bg-sky-50/40 transition-colors">
+                                <a class="flex items-start gap-2.5 px-3 py-2.5 group" href="{{ asset('announcement_images/1719340231306711584.pdf') }}" target="_blank" rel="noopener noreferrer">
+                                    <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-600 border border-rose-200/70">
+                                        <span class="material-symbols-outlined notranslate text-[15px]" translate="no">picture_as_pdf</span>
+                                    </span>
+                                    <span class="flex-1 min-w-0 text-slate-700 group-hover:text-civic-blue transition-colors notranslate" translate="no">
+                                        <span class="lang-show-en">Draw Results of Jhajjar under <strong class="font-semibold text-slate-800">MMSAY</strong></span>
+                                        <span class="lang-show-hi"><strong>MMSAY</strong> के तहत झज्जर के ड्रॉ परिणाम</span>
                                     </span>
                                 </a>
                             </li>
 
-                            <li class="p-3 hover:bg-slate-50">
-                                <a class="flex items-start space-x-2" href="{{ asset('announcement_images/1719340231306711584.pdf') }}" target="_blank">
-                                    <span class="text-green-500 mt-0.5">●</span>
-                                    <span class="text-slate-700 hover:text-civic-blue transition-colors duration-200">
-                                        Draw Results of Jhajjar under <span class="notranslate" translate="no">MMSAY</span>
+                            <li class="border-l-2 border-transparent hover:border-sky-500 hover:bg-sky-50/40 transition-colors">
+                                <a class="flex items-start gap-2.5 px-3 py-2.5 group" href="{{ asset('announcement_images/17193404852005126767.pdf') }}" target="_blank" rel="noopener noreferrer">
+                                    <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-600 border border-rose-200/70">
+                                        <span class="material-symbols-outlined notranslate text-[15px]" translate="no">picture_as_pdf</span>
                                     </span>
-                                </a>
-                            </li>
-
-                            <li class="p-3 hover:bg-slate-50">
-                                <a class="flex items-start space-x-2" href="{{ asset('announcement_images/17193404852005126767.pdf') }}" target="_blank">
-                                    <span class="text-green-500 mt-0.5">●</span>
-                                    <span class="text-slate-700 hover:text-civic-blue transition-colors duration-200">
-                                        Draw Results of Rohtak under <span class="notranslate" translate="no">MMSAY</span>
+                                    <span class="flex-1 min-w-0 text-slate-700 group-hover:text-civic-blue transition-colors notranslate" translate="no">
+                                        <span class="lang-show-en">Draw Results of Rohtak under <strong class="font-semibold text-slate-800">MMSAY</strong></span>
+                                        <span class="lang-show-hi"><strong>MMSAY</strong> के तहत रोहतक के ड्रॉ परिणाम</span>
                                     </span>
                                 </a>
                             </li>
@@ -252,9 +260,12 @@
                                     apartment
                                 </span>
 
-                                <div class="min-w-0">
-                                    <div class="text-sm font-bold text-primary notranslate" translate="no">
-                                        MMSAY
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-sm font-bold text-primary flex items-center justify-between">
+                                        <span class="notranslate" translate="no">MMSAY</span>
+                                        <span class="material-symbols-outlined notranslate text-slate-400 text-[18px] transition-transform duration-300 group-hover:rotate-180" translate="no">
+                                            expand_more
+                                        </span>
                                     </div>
                                     <div class="text-[11px] text-slate-500 font-medium truncate">Urban Housing</div>
                                 </div>
@@ -352,9 +363,12 @@
                                     domain
                                 </span>
 
-                                <div class="min-w-0">
-                                    <div class="text-sm font-bold text-primary notranslate" translate="no">
-                                        MMGAY
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-sm font-bold text-primary flex items-center justify-between">
+                                        <span class="notranslate" translate="no">MMGAY</span>
+                                        <span class="material-symbols-outlined notranslate text-slate-400 text-[18px] transition-transform duration-300 group-hover:rotate-180" translate="no">
+                                            expand_more
+                                        </span>
                                     </div>
                                     <div class="text-[11px] text-slate-500 font-medium truncate">Gramin Awas</div>
                                 </div>
@@ -646,7 +660,10 @@
                             <span class="material-symbols-outlined notranslate text-[20px] shrink-0" translate="no">
                                 policy
                             </span>
-                            <span class="truncate">Policy / Guidelines</span>
+                            <span class="truncate notranslate" translate="no">
+                                <span class="lang-show-en">Policy / Guidelines</span>
+                                <span class="lang-show-hi">नीतियाँ / दिशानिर्देश</span>
+                            </span>
                         </div>
 
                         <div class="flex items-center gap-1.5 shrink-0">
@@ -659,7 +676,7 @@
                                 translate="no">
                                 <span class="material-symbols-outlined text-[15px] leading-none">pause</span>
                             </button>
-                            <span class="text-[11px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full notranslate" translate="no">
+                            <span class="text-[10.5px] font-semibold bg-white/20 px-2 py-0.5 rounded-full notranslate" translate="no">
                                 Docs
                             </span>
                         </div>
@@ -672,75 +689,70 @@
                         <ul id="policyScroller"
                             data-seamless-scroll="policy"
                             data-scroll-speed="30"
-                            class="divide-y divide-slate-100 text-sm absolute inset-x-0 top-0 animate-news-scroll hover:[animation-play-state:paused]">
+                            class="divide-y divide-slate-100 text-[12.5px] leading-snug absolute inset-x-0 top-0 animate-news-scroll hover:[animation-play-state:paused]">
 
-                            <li class="p-3 hover:bg-slate-50">
-                                <a class="flex items-center space-x-3 no-underline" href="{{ asset('docs/news/_Hindi_ARHC_Scheme_Guideline.pdf') }}" target="_blank" rel="noopener noreferrer">
-                                    <span class="material-symbols-outlined notranslate text-sky-500 text-[20px]" translate="no">
-                                        description
+                            <li class="border-l-2 border-transparent hover:border-sky-500 hover:bg-sky-50/40 transition-colors">
+                                <a class="flex items-center gap-2.5 px-3 py-2.5 no-underline group" href="{{ asset('docs/news/_Hindi_ARHC_Scheme_Guideline.pdf') }}" target="_blank" rel="noopener noreferrer">
+                                    <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-600 border border-rose-200/70">
+                                        <span class="material-symbols-outlined notranslate text-[15px]" translate="no">picture_as_pdf</span>
                                     </span>
-
-                                    <span class="text-slate-700 hover:text-civic-blue transition-colors duration-200 notranslate" translate="no">
+                                    <span class="flex-1 min-w-0 text-slate-700 group-hover:text-civic-blue transition-colors notranslate" translate="no">
                                         <span class="lang-show-en">Redesignation of Department of Housing for All</span>
                                         <span class="lang-show-hi">हाउसिंग फॉर ऑल विभाग का पुन:नामकरण</span>
                                     </span>
                                 </a>
                             </li>
 
-                            <li class="p-3 hover:bg-slate-50">
-                                <a class="flex items-center justify-between space-x-2 no-underline group" href="https://pmayg.dord.gov.in/" target="_blank" rel="noopener noreferrer">
-                                    <div class="flex items-center space-x-3">
-                                        <span class="material-symbols-outlined notranslate text-emerald-600 text-[20px]" translate="no">
-                                            cottage
-                                        </span>
-
-                                        <span class="text-slate-700 group-hover:text-emerald-700 font-medium transition-colors duration-200">
-                                            Pradhan Mantri Awaas Yojana (Gramin)
-                                        </span>
-                                    </div>
-                                    <span class="material-symbols-outlined notranslate text-slate-400 group-hover:text-emerald-600 text-[16px] transition-colors" translate="no">
+                            <li class="border-l-2 border-transparent hover:border-emerald-500 hover:bg-emerald-50/40 transition-colors">
+                                <a class="flex items-center gap-2.5 px-3 py-2.5 no-underline group" href="https://pmayg.dord.gov.in/" target="_blank" rel="noopener noreferrer">
+                                    <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-emerald-50 text-emerald-600 border border-emerald-200/70">
+                                        <span class="material-symbols-outlined notranslate text-[15px]" translate="no">cottage</span>
+                                    </span>
+                                    <span class="flex-1 min-w-0 text-slate-700 font-medium group-hover:text-emerald-700 transition-colors notranslate" translate="no">
+                                        <span class="lang-show-en">Pradhan Mantri Awaas Yojana (Gramin)</span>
+                                        <span class="lang-show-hi">प्रधानमंत्री आवास योजना (ग्रामीण)</span>
+                                    </span>
+                                    <span class="material-symbols-outlined notranslate text-slate-400 group-hover:text-emerald-600 text-[15px] shrink-0 transition-colors" translate="no">
                                         open_in_new
                                     </span>
                                 </a>
                             </li>
 
-                            <li class="p-3 hover:bg-slate-50">
-                                <a class="flex items-center space-x-3 no-underline" href="{{ asset('docs/news/Final_English_ARHC_User_Guide_12Oct2020.pdf') }}" target="_blank" rel="noopener noreferrer">
-                                    <span class="material-symbols-outlined notranslate text-sky-500 text-[20px]" translate="no">
-                                        description
+                            <li class="border-l-2 border-transparent hover:border-sky-500 hover:bg-sky-50/40 transition-colors">
+                                <a class="flex items-center gap-2.5 px-3 py-2.5 no-underline group" href="{{ asset('docs/news/Final_English_ARHC_User_Guide_12Oct2020.pdf') }}" target="_blank" rel="noopener noreferrer">
+                                    <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-600 border border-rose-200/70">
+                                        <span class="material-symbols-outlined notranslate text-[15px]" translate="no">picture_as_pdf</span>
                                     </span>
-
-                                    <span class="text-slate-700 hover:text-civic-blue transition-colors duration-200">
-                                        Affordable Rental Housing Complexes
+                                    <span class="flex-1 min-w-0 text-slate-700 group-hover:text-civic-blue transition-colors notranslate" translate="no">
+                                        <span class="lang-show-en">Affordable Rental Housing Complexes</span>
+                                        <span class="lang-show-hi">किफायती किराया आवास परिसर (ARHC)</span>
                                     </span>
                                 </a>
                             </li>
 
-                            <li class="p-3 hover:bg-slate-50">
-                                <a class="flex items-center justify-between space-x-2 no-underline group" href="https://pmaymis.gov.in/pmaymis2_2024/PMAY_SURVEY/Applicant_Login.aspx" target="_blank" rel="noopener noreferrer">
-                                    <div class="flex items-center space-x-3">
-                                        <span class="material-symbols-outlined notranslate text-sky-600 text-[20px]" translate="no">
-                                            apartment
-                                        </span>
-
-                                        <span class="text-slate-700 group-hover:text-sky-700 font-medium transition-colors duration-200">
-                                            Pradhan Mantri Awaas Yojana (Urban)
-                                        </span>
-                                    </div>
-                                    <span class="material-symbols-outlined notranslate text-slate-400 group-hover:text-sky-600 text-[16px] transition-colors" translate="no">
+                            <li class="border-l-2 border-transparent hover:border-sky-500 hover:bg-sky-50/40 transition-colors">
+                                <a class="flex items-center gap-2.5 px-3 py-2.5 no-underline group" href="https://pmaymis.gov.in/pmaymis2_2024/PMAY_SURVEY/Applicant_Login.aspx" target="_blank" rel="noopener noreferrer">
+                                    <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-sky-50 text-sky-600 border border-sky-200/70">
+                                        <span class="material-symbols-outlined notranslate text-[15px]" translate="no">apartment</span>
+                                    </span>
+                                    <span class="flex-1 min-w-0 text-slate-700 font-medium group-hover:text-sky-700 transition-colors notranslate" translate="no">
+                                        <span class="lang-show-en">Pradhan Mantri Awaas Yojana (Urban)</span>
+                                        <span class="lang-show-hi">प्रधानमंत्री आवास योजना (शहरी)</span>
+                                    </span>
+                                    <span class="material-symbols-outlined notranslate text-slate-400 group-hover:text-sky-600 text-[15px] shrink-0 transition-colors" translate="no">
                                         open_in_new
                                     </span>
                                 </a>
                             </li>
 
-                            <li class="p-3 hover:bg-slate-50">
-                                <a class="flex items-center space-x-3 no-underline" href="https://hfa.haryana.gov.in/docs/news/MMGAY.pdf" target="_blank" rel="noopener noreferrer">
-                                    <span class="material-symbols-outlined notranslate text-sky-500 text-[20px]" translate="no">
-                                        description
+                            <li class="border-l-2 border-transparent hover:border-sky-500 hover:bg-sky-50/40 transition-colors">
+                                <a class="flex items-center gap-2.5 px-3 py-2.5 no-underline group" href="https://hfa.haryana.gov.in/docs/news/MMGAY.pdf" target="_blank" rel="noopener noreferrer">
+                                    <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-600 border border-rose-200/70">
+                                        <span class="material-symbols-outlined notranslate text-[15px]" translate="no">picture_as_pdf</span>
                                     </span>
-
-                                    <span class="text-slate-700 hover:text-civic-blue transition-colors duration-200">
-                                        Mukhya Mantri Gramin Awas Yojana
+                                    <span class="flex-1 min-w-0 text-slate-700 group-hover:text-civic-blue transition-colors notranslate" translate="no">
+                                        <span class="lang-show-en">Mukhya Mantri Gramin Awas Yojana</span>
+                                        <span class="lang-show-hi">मुख्यमंत्री ग्रामीण आवास योजना</span>
                                     </span>
                                 </a>
                             </li>
@@ -1821,7 +1833,54 @@
         opacity: 1;
         transform: translateY(0);
     }
+    /* 4. Subtle, Clean Blinking NEW Badges (sharp white text, no loud glow) */
+    .hfa-new-pill {
+        will-change: opacity, box-shadow;
+    }
+    .hfa-new-red {
+        animation: hfaNewBlinkRed 1.5s ease-in-out infinite;
+    }
+    .hfa-new-green {
+        animation: hfaNewBlinkGreen 1.5s ease-in-out infinite;
+    }
+    @keyframes hfaNewBlinkRed {
+        0%, 100% {
+            background-color: #e11d48;
+            color: #ffffff;
+            opacity: 1;
+            box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.3);
+        }
+        50% {
+            background-color: #e11d48;
+            color: #ffffff;
+            opacity: 0.78;
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0);
+        }
+    }
+    @keyframes hfaNewBlinkGreen {
+        0%, 100% {
+            background-color: #059669;
+            color: #ffffff;
+            opacity: 1;
+            box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.3);
+        }
+        50% {
+            background-color: #059669;
+            color: #ffffff;
+            opacity: 0.78;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0);
+        }
+    }
+    html.hfa-high-contrast .hfa-new-pill {
+        background: #ffea00 !important;
+        color: #000000 !important;
+        animation: none !important;
+    }
     @media (prefers-reduced-motion: reduce) {
+        .hfa-new-red,
+        .hfa-new-green {
+            animation: none !important;
+        }
         .hfa-reveal {
             opacity: 1 !important;
             transform: none !important;
