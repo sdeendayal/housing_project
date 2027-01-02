@@ -10,76 +10,11 @@
     {{-- Preconnect to external CDNs for faster DNS + TLS handshake --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
     <link rel="preconnect" href="https://code.jquery.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://translate.google.com" crossorigin>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    
-    <script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        civic: {
-                            blue: '#1a365d',
-                            light: '#f8fafc',
-                            accent: '#3b82f6',
-                            highlight: '#fbbf24'
-                        },
-                        "tertiary": "#002713",
-                        "surface": "#f7fafc",
-                        "inverse-primary": "#adc7f7",
-                        "primary": "#002045",
-                        "surface-dim": "#d7dadc",
-                        "primary-container": "#1a365d",
-                        "surface-container-low": "#f1f4f6",
-                        "on-surface": "#181c1e",
-                        "tertiary-container": "#003f23",
-                        "on-tertiary-container": "#4bb278",
-                        "inverse-on-surface": "#eef1f3",
-                        "on-surface-variant": "#43474e",
-                        "on-error-container": "#93000a",
-                        "surface-container-high": "#e5e9eb",
-                        "surface-variant": "#e0e3e5",
-                        "surface-container-lowest": "#ffffff",
-                        "outline": "#74777f",
-                        "on-primary-fixed-variant": "#2d476f",
-                        "secondary-fixed": "#d3e4ff",
-                        "primary-fixed": "#d6e3ff",
-                        "inverse-surface": "#2d3133",
-                        "on-error": "#ffffff",
-                        "surface-bright": "#f7fafc",
-                        "on-background": "#181c1e",
-                        "on-secondary-container": "#00477f",
-                        "on-primary-container": "#86a0cd",
-                        "on-tertiary-fixed": "#002110",
-                        "on-tertiary": "#ffffff",
-                        "surface-tint": "#455f88",
-                        "on-secondary-fixed": "#001c38",
-                        "secondary": "#1960a3",
-                        "tertiary-fixed": "#91f8b8",
-                        "secondary-fixed-dim": "#a2c9ff",
-                        "on-secondary": "#ffffff",
-                        "background": "#f7fafc",
-                        "on-secondary-fixed-variant": "#004881",
-                        "on-primary": "#ffffff",
-                        "on-tertiary-fixed-variant": "#00522f",
-                        "tertiary-fixed-dim": "#74db9d",
-                        "secondary-container": "#7db6ff",
-                        "error-container": "#ffdad6",
-                        "surface-container-highest": "#e0e3e5",
-                        "surface-container": "#ebeef0",
-                        "primary-fixed-dim": "#adc7f7",
-                        "error": "#ba1a1a",
-                        "outline-variant": "#c4c6cf",
-                        "on-primary-fixed": "#001b3c"
-                    }
-                }
-            }
-        }
-    </script>
+    {{-- Precompiled static Tailwind CSS (replaces ~400KB cdn.tailwindcss.com live JS compiler) --}}
+    <link rel="stylesheet" href="{{ asset('css/hfa-tailwind.min.css') }}?v={{ filemtime(public_path('css/hfa-tailwind.min.css')) }}">
     <link
         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
         rel="stylesheet" />
