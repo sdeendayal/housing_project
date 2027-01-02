@@ -14,24 +14,35 @@
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden flex-1 flex flex-col">
 
                     <!-- Header -->
-                    <div class="bg-gradient-to-r from-sky-600 to-sky-500 text-white px-4 py-2.5 font-semibold text-sm flex items-center justify-between shrink-0">
+                    <div class="bg-gradient-to-r from-sky-600 to-sky-500 text-white px-4 py-2.5 font-semibold text-sm flex items-center justify-between gap-2 shrink-0">
 
-                        <div class="flex items-center gap-2">
-                            <span class="material-symbols-outlined notranslate text-[20px]" translate="no">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="material-symbols-outlined notranslate text-[20px] shrink-0" translate="no">
                                 campaign
                             </span>
-                            <span class="lang-show-en">Latest News</span>
-                            <span class="lang-show-hi notranslate" translate="no">नवीनतम समाचार</span>
+                            <span class="lang-show-en truncate">Latest News</span>
+                            <span class="lang-show-hi notranslate truncate" translate="no">नवीनतम समाचार</span>
                         </div>
 
-                        <span class="animate-pulse text-[11px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full notranslate" translate="no">
-                            LIVE
-                        </span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button"
+                                data-scroll-toggle="newsScroller"
+                                aria-label="Pause Latest News scroll"
+                                aria-pressed="false"
+                                title="Pause / Play"
+                                class="hfa-scroll-toggle inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/20 hover:bg-white/35 text-white transition cursor-pointer notranslate"
+                                translate="no">
+                                <span class="material-symbols-outlined text-[15px] leading-none">pause</span>
+                            </button>
+                            <span class="animate-pulse text-[11px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full notranslate" translate="no">
+                                LIVE
+                            </span>
+                        </div>
 
                     </div>
 
                     <!-- Scroll Area -->
-                    <div class="relative flex-1 min-h-[300px] lg:min-h-0 overflow-hidden">
+                    <div class="hfa-scroll-mask relative flex-1 min-h-[300px] lg:min-h-0 overflow-hidden">
 
                         <ul id="newsScroller"
                             data-seamless-scroll="news"
@@ -205,7 +216,7 @@
                     @if(Auth::check() && !in_array(Auth::user()->role, ['ews_department', 'ews_user', 'ews_developer']) && Auth::user()->scheme !== 'MMGAY')
                         <div class="relative h-full">
                             <a href="{{ Auth::user()->dashboardRoute() }}"
-                                class="relative h-full bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 hover:shadow-lg hover:-translate-y-0.5 hover:bg-blue-50 transition-all duration-300 overflow-hidden">
+                                class="hfa-scheme-card hfa-scheme-blue relative h-full bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 hover:shadow-lg hover:-translate-y-0.5 hover:bg-blue-50 transition-all duration-300 overflow-hidden">
                                 
                                 <span class="absolute bottom-0 left-0 w-full h-1 bg-blue-600"></span>
 
@@ -227,7 +238,7 @@
                     @else
                         <div class="relative group h-full">
                             <a href="#"
-                                class="relative h-full bg-surface-container-lowest border border-slate-200/90 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:bg-blue-50/70 transition-all duration-300 overflow-hidden">
+                                class="hfa-scheme-card hfa-scheme-blue relative h-full bg-surface-container-lowest border border-slate-200/90 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:bg-blue-50/70 transition-all duration-300 overflow-hidden">
 
                                 <!-- Bottom Line -->
                                 <span
@@ -305,7 +316,7 @@
                     @if(Auth::check() && (Auth::user()->scheme === 'MMGAY' || Auth::user()->role === 'villager'))
                         <div class="relative h-full">
                             <a href="{{ Auth::user()->dashboardRoute() }}"
-                                class="relative h-full bg-green-50/70 border border-green-200 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 hover:shadow-lg hover:-translate-y-0.5 hover:bg-green-50 transition-all duration-300 overflow-hidden">
+                                class="hfa-scheme-card hfa-scheme-green relative h-full bg-green-50/70 border border-green-200 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 hover:shadow-lg hover:-translate-y-0.5 hover:bg-green-50 transition-all duration-300 overflow-hidden">
                                 
                                 <span class="absolute bottom-0 left-0 w-full h-1 bg-green-600"></span>
 
@@ -327,7 +338,7 @@
                     @else
                         <div class="relative group h-full">
                             <a href="#"
-                                class="relative h-full bg-surface-container-lowest border border-slate-200/90 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:bg-green-50/70 transition-all duration-300 overflow-hidden">
+                                class="hfa-scheme-card hfa-scheme-green relative h-full bg-surface-container-lowest border border-slate-200/90 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:bg-green-50/70 transition-all duration-300 overflow-hidden">
 
                                 <!-- Bottom Line -->
                                 <span
@@ -394,7 +405,7 @@
                     @if(Auth::check() && in_array(Auth::user()->role, ['ews_department', 'ews_user', 'ews_developer']))
                         <div class="relative h-full">
                             <a href="{{ Auth::user()->dashboardRoute() }}"
-                                class="relative h-full bg-orange-50/70 border border-orange-200 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 hover:shadow-lg hover:-translate-y-0.5 hover:bg-orange-50 transition-all duration-300 overflow-hidden">
+                                class="hfa-scheme-card hfa-scheme-orange relative h-full bg-orange-50/70 border border-orange-200 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 hover:shadow-lg hover:-translate-y-0.5 hover:bg-orange-50 transition-all duration-300 overflow-hidden">
                                 
                                 <span class="absolute bottom-0 left-0 w-full h-1 bg-orange-600"></span>
 
@@ -418,7 +429,7 @@
                             <a href="javascript:void(0)"
                                 id="ewsSchemeCardBtn"
                                 onclick="toggleEwsDropdown(event)"
-                                class="relative h-full bg-surface-container-lowest border border-slate-200/90 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:bg-orange-50/70 transition-all duration-300 overflow-hidden cursor-pointer select-none">
+                                class="hfa-scheme-card hfa-scheme-orange relative h-full bg-surface-container-lowest border border-slate-200/90 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:bg-orange-50/70 transition-all duration-300 overflow-hidden cursor-pointer select-none">
 
                                 <!-- Bottom Line -->
                                 <span
@@ -629,23 +640,34 @@
                 <!-- Panel: Policy / Guidelines -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden flex-1 flex flex-col">
 
-                    <div class="bg-gradient-to-r from-sky-600 to-sky-500 text-white px-4 py-2.5 font-semibold text-sm flex items-center justify-between shrink-0">
+                    <div class="bg-gradient-to-r from-sky-600 to-sky-500 text-white px-4 py-2.5 font-semibold text-sm flex items-center justify-between gap-2 shrink-0">
 
-                        <div class="flex items-center gap-2">
-                            <span class="material-symbols-outlined notranslate text-[20px]" translate="no">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="material-symbols-outlined notranslate text-[20px] shrink-0" translate="no">
                                 policy
                             </span>
-                            <span>Policy / Guidelines</span>
+                            <span class="truncate">Policy / Guidelines</span>
                         </div>
 
-                        <span class="text-[11px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full notranslate" translate="no">
-                            Docs
-                        </span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button"
+                                data-scroll-toggle="policyScroller"
+                                aria-label="Pause Policy / Guidelines scroll"
+                                aria-pressed="false"
+                                title="Pause / Play"
+                                class="hfa-scroll-toggle inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/20 hover:bg-white/35 text-white transition cursor-pointer notranslate"
+                                translate="no">
+                                <span class="material-symbols-outlined text-[15px] leading-none">pause</span>
+                            </button>
+                            <span class="text-[11px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full notranslate" translate="no">
+                                Docs
+                            </span>
+                        </div>
 
                     </div>
 
                     <!-- Scroll Container -->
-                    <div class="relative flex-1 min-h-[300px] lg:min-h-0 overflow-hidden">
+                    <div class="hfa-scroll-mask relative flex-1 min-h-[300px] lg:min-h-0 overflow-hidden">
 
                         <ul id="policyScroller"
                             data-seamless-scroll="policy"
@@ -785,7 +807,7 @@
         </section>
 
         <!-- Full-Width What's New Section -->
-        <section class="w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12 pb-8 lg:pb-10">
+        <section class="hfa-reveal w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12 pb-8 lg:pb-10">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
                 <div class="px-4 sm:px-6 py-3 bg-gradient-to-r from-slate-50 via-blue-50/50 to-slate-50 border-b border-slate-200/80 flex flex-wrap justify-between items-center gap-2">
                     <div class="flex items-center gap-2.5">
@@ -839,7 +861,7 @@
             </div>
         </section>
 
-        <section class="py-10 lg:py-14 bg-gradient-to-b from-slate-50 to-white border-t border-slate-100">
+        <section class="hfa-reveal py-10 lg:py-14 bg-gradient-to-b from-slate-50 to-white border-t border-slate-100">
 
             <div class="w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12">
 
@@ -1703,6 +1725,148 @@
                     stepGalleryLightbox(dx < 0 ? 1 : -1);
                 }
             }, { passive: true });
+        }
+    })();
+</script>
+
+<style>
+    /* 1. Soft top & bottom gradient fade masks for Latest News / Policy panels */
+    .hfa-scroll-mask::before,
+    .hfa-scroll-mask::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 28px;
+        z-index: 10;
+        pointer-events: none;
+    }
+    .hfa-scroll-mask::before {
+        top: 0;
+        background: linear-gradient(to bottom, #ffffff 10%, rgba(255, 255, 255, 0));
+    }
+    .hfa-scroll-mask::after {
+        bottom: 0;
+        background: linear-gradient(to top, #ffffff 10%, rgba(255, 255, 255, 0));
+    }
+    html.hfa-high-contrast .hfa-scroll-mask::before {
+        background: linear-gradient(to bottom, #0d0d0d 10%, rgba(13, 13, 13, 0)) !important;
+    }
+    html.hfa-high-contrast .hfa-scroll-mask::after {
+        background: linear-gradient(to top, #0d0d0d 10%, rgba(13, 13, 13, 0)) !important;
+    }
+    .hfa-scroll-paused {
+        animation-play-state: paused !important;
+    }
+    .hfa-scroll-mask:hover ul {
+        animation-play-state: paused !important;
+    }
+
+    /* 2. Scheme Cards (MMSAY / MMGAY / EWS) Sheen Sweep + Top Accent Bar + Glow */
+    .hfa-scheme-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        opacity: 0.9;
+        transform: scaleX(0.35);
+        transform-origin: left center;
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+    .hfa-scheme-blue::before { background: linear-gradient(90deg, #0284c7, #2563eb); }
+    .hfa-scheme-green::before { background: linear-gradient(90deg, #10b981, #15803d); }
+    .hfa-scheme-orange::before { background: linear-gradient(90deg, #f59e0b, #ea580c); }
+    .hfa-scheme-card:hover::before {
+        transform: scaleX(1);
+        opacity: 1;
+    }
+    .hfa-scheme-card::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.58) 50%, transparent 78%);
+        transform: translateX(-130%);
+        transition: transform 0.65s ease;
+        pointer-events: none;
+    }
+    .hfa-scheme-card:hover::after {
+        transform: translateX(130%);
+    }
+    .hfa-scheme-blue:hover {
+        border-color: rgba(37, 99, 235, 0.45) !important;
+        box-shadow: 0 12px 26px -8px rgba(37, 99, 235, 0.24) !important;
+    }
+    .hfa-scheme-green:hover {
+        border-color: rgba(22, 163, 74, 0.45) !important;
+        box-shadow: 0 12px 26px -8px rgba(22, 163, 74, 0.24) !important;
+    }
+    .hfa-scheme-orange:hover {
+        border-color: rgba(234, 88, 12, 0.45) !important;
+        box-shadow: 0 12px 26px -8px rgba(234, 88, 12, 0.24) !important;
+    }
+    html.hfa-high-contrast .hfa-scheme-card::after {
+        display: none !important;
+    }
+
+    /* 3. Lightweight Smooth Scroll-Reveal Animations */
+    .hfa-reveal {
+        opacity: 0;
+        transform: translateY(22px);
+        transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: opacity, transform;
+    }
+    .hfa-reveal.is-revealed {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .hfa-reveal {
+            opacity: 1 !important;
+            transform: none !important;
+            transition: none !important;
+        }
+        .hfa-scheme-card::after {
+            display: none !important;
+        }
+    }
+</style>
+
+<script>
+    (function initHomepagePolish() {
+        // Pause / Play toggles for Latest News & Policy scrolling panels
+        document.querySelectorAll('[data-scroll-toggle]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var targetId = btn.getAttribute('data-scroll-toggle');
+                var list = targetId ? document.getElementById(targetId) : null;
+                if (!list) return;
+
+                var paused = list.classList.toggle('hfa-scroll-paused');
+                btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+                btn.title = paused ? 'Resume scrolling' : 'Pause scrolling';
+                var icon = btn.querySelector('.material-symbols-outlined');
+                if (icon) icon.textContent = paused ? 'play_arrow' : 'pause';
+            });
+        });
+
+        // Smooth scroll-reveal for What's New & About Department sections
+        var reveals = document.querySelectorAll('.hfa-reveal');
+        if (!reveals.length) return;
+
+        if ('IntersectionObserver' in window) {
+            var revObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-revealed');
+                        revObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            reveals.forEach(function (el) { revObserver.observe(el); });
+        } else {
+            reveals.forEach(function (el) { el.classList.add('is-revealed'); });
         }
     })();
 </script>

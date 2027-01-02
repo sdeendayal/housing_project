@@ -351,6 +351,35 @@
 
             update();
         })();
+
+        // Disable right-click context menu & common DevTools / Inspect shortcuts
+        (function () {
+            document.addEventListener('contextmenu', function (e) {
+                e.preventDefault();
+            });
+
+            document.addEventListener('keydown', function (e) {
+                var key = (e.key || '').toUpperCase();
+                var isCtrlOrCmd = e.ctrlKey || e.metaKey;
+
+                // F12
+                if (e.keyCode === 123 || key === 'F12') {
+                    e.preventDefault();
+                    return false;
+                }
+                // Ctrl+Shift+I / J / C (or Cmd+Option+I / J / C on macOS)
+                if ((isCtrlOrCmd && e.shiftKey && ['I', 'J', 'C'].indexOf(key) !== -1) ||
+                    (e.metaKey && e.altKey && ['I', 'J', 'C'].indexOf(key) !== -1)) {
+                    e.preventDefault();
+                    return false;
+                }
+                // Ctrl+U (View Source) or Ctrl+S (Save Page)
+                if (isCtrlOrCmd && ['U', 'S'].indexOf(key) !== -1) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+        })();
     </script>
 </body>
 </html>
