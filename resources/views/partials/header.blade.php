@@ -11,12 +11,13 @@
     <div class="relative w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12 py-2 lg:py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-2 lg:gap-4">
 
         <!-- Single Google Translate Control: slim top strip on mobile/tablet, far-right on desktop -->
-        <div class="order-1 lg:order-3 w-full lg:w-auto flex items-center justify-between lg:justify-end pb-1.5 lg:pb-0 border-b border-white/15 lg:border-0 lg:border-l lg:border-white/20 lg:pl-3 shrink-0">
+        <div class="order-1 lg:order-3 w-full lg:w-auto flex items-center justify-between lg:justify-end pb-1.5 lg:pb-0 border-b border-white/15 lg:border-0 lg:gap-3 shrink-0">
             <span class="lg:hidden inline-flex items-center gap-1.5 text-[10.5px] font-medium text-sky-100/95 tracking-wide notranslate" translate="no">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                 <span class="lang-show-en">Government of Haryana</span>
                 <span class="lang-show-hi">हरियाणा सरकार</span>
             </span>
+            <span class="hidden lg:block h-7 w-px bg-white/25 shrink-0" aria-hidden="true"></span>
             <div id="google_translate_element" class="shrink-0"></div>
         </div>
 
@@ -62,24 +63,24 @@
                 target="_blank"
                 rel="noopener noreferrer"
                 title="PMAY - Urban 2.0: Citizen Survey & Applicant Login"
-                class="hfa-pmay-card hidden lg:flex group relative overflow-hidden items-center gap-2.5 bg-white/[0.11] hover:bg-white/[0.18] active:scale-[0.98] border border-sky-300/35 hover:border-sky-200/75 backdrop-blur-md rounded-xl px-3 py-1.5 text-white shadow-[0_4px_14px_rgba(0,0,0,0.16)] hover:shadow-[0_8px_22px_rgba(14,165,233,0.3)] hover:-translate-y-0.5 transition-all duration-200">
+                class="hfa-pmay-card hidden lg:flex group relative overflow-hidden items-center gap-2 bg-white/[0.11] hover:bg-white/[0.18] active:scale-[0.98] border border-sky-300/35 hover:border-sky-200/75 backdrop-blur-md rounded-xl px-2.5 text-white shadow-[0_4px_14px_rgba(0,0,0,0.16)] hover:shadow-[0_8px_22px_rgba(14,165,233,0.3)] hover:-translate-y-0.5 transition-all duration-200">
 
-                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400/35 to-blue-500/35 border border-sky-300/45 flex items-center justify-center text-sky-100 group-hover:from-sky-300 group-hover:to-sky-400 group-hover:text-slate-900 transition-all duration-200 shrink-0 shadow-inner">
-                    <span class="material-symbols-outlined text-[18px] notranslate" translate="no">apartment</span>
+                <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-400/35 to-blue-500/35 border border-sky-300/45 flex items-center justify-center text-sky-100 group-hover:from-sky-300 group-hover:to-sky-400 group-hover:text-slate-900 transition-all duration-200 shrink-0 shadow-inner">
+                    <span class="material-symbols-outlined hfa-pmay-icon notranslate" translate="no">apartment</span>
                 </div>
 
-                <div class="text-left leading-tight">
+                <div class="text-left leading-none">
                     <div class="flex items-center gap-1.5">
-                        <span class="text-[12px] font-bold text-white tracking-wide group-hover:text-amber-200 transition-colors notranslate" translate="no">
+                        <span class="text-[12px] font-bold text-white tracking-wide group-hover:text-amber-200 transition-colors whitespace-nowrap notranslate" translate="no">
                             PMAY - Urban
                         </span>
-                        <span class="text-[8.5px] font-black uppercase bg-sky-400 text-slate-900 px-1.5 py-0.5 rounded shadow-xs notranslate" translate="no">
+                        <span class="text-[8.5px] font-black uppercase bg-sky-400 text-slate-900 px-1.5 py-0.5 rounded leading-none shadow-xs notranslate" translate="no">
                             2.0
                         </span>
                     </div>
-                    <div class="text-[10px] text-sky-100/90 font-medium flex items-center gap-1 mt-0.5">
+                    <div class="text-[10px] text-sky-100/90 font-medium flex items-center gap-1 mt-1 whitespace-nowrap">
                         <span>Applicant Login / Survey</span>
-                        <span class="material-symbols-outlined text-[11px] opacity-75 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all notranslate" translate="no">open_in_new</span>
+                        <span class="material-symbols-outlined hfa-pmay-ext opacity-75 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all notranslate" translate="no">open_in_new</span>
                     </div>
                 </div>
             </a>
@@ -89,24 +90,24 @@
                 target="_blank"
                 rel="noopener noreferrer"
                 title="PMAY - Gramin: Department of Rural Development Official Portal"
-                class="hfa-pmay-card hidden lg:flex group relative overflow-hidden items-center gap-2.5 bg-white/[0.11] hover:bg-white/[0.18] active:scale-[0.98] border border-emerald-300/35 hover:border-emerald-200/75 backdrop-blur-md rounded-xl px-3 py-1.5 text-white shadow-[0_4px_14px_rgba(0,0,0,0.16)] hover:shadow-[0_8px_22px_rgba(16,185,129,0.28)] hover:-translate-y-0.5 transition-all duration-200">
+                class="hfa-pmay-card hidden lg:flex group relative overflow-hidden items-center gap-2 bg-white/[0.11] hover:bg-white/[0.18] active:scale-[0.98] border border-emerald-300/35 hover:border-emerald-200/75 backdrop-blur-md rounded-xl px-2.5 text-white shadow-[0_4px_14px_rgba(0,0,0,0.16)] hover:shadow-[0_8px_22px_rgba(16,185,129,0.28)] hover:-translate-y-0.5 transition-all duration-200">
 
-                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400/35 to-teal-500/35 border border-emerald-300/45 flex items-center justify-center text-emerald-100 group-hover:from-emerald-300 group-hover:to-emerald-400 group-hover:text-slate-900 transition-all duration-200 shrink-0 shadow-inner">
-                    <span class="material-symbols-outlined text-[18px] notranslate" translate="no">cottage</span>
+                <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-400/35 to-teal-500/35 border border-emerald-300/45 flex items-center justify-center text-emerald-100 group-hover:from-emerald-300 group-hover:to-emerald-400 group-hover:text-slate-900 transition-all duration-200 shrink-0 shadow-inner">
+                    <span class="material-symbols-outlined hfa-pmay-icon notranslate" translate="no">cottage</span>
                 </div>
 
-                <div class="text-left leading-tight">
+                <div class="text-left leading-none">
                     <div class="flex items-center gap-1.5">
-                        <span class="text-[12px] font-bold text-white tracking-wide group-hover:text-emerald-200 transition-colors notranslate" translate="no">
+                        <span class="text-[12px] font-bold text-white tracking-wide group-hover:text-emerald-200 transition-colors whitespace-nowrap notranslate" translate="no">
                             PMAY - Gramin
                         </span>
-                        <span class="text-[8.5px] font-black uppercase bg-emerald-400 text-slate-900 px-1.5 py-0.5 rounded shadow-xs notranslate" translate="no">
+                        <span class="text-[8.5px] font-black uppercase bg-emerald-400 text-slate-900 px-1.5 py-0.5 rounded leading-none shadow-xs notranslate" translate="no">
                             PMAY-G
                         </span>
                     </div>
-                    <div class="text-[10px] text-emerald-100/90 font-medium flex items-center gap-1 mt-0.5">
+                    <div class="text-[10px] text-emerald-100/90 font-medium flex items-center gap-1 mt-1 whitespace-nowrap">
                         <span>Official Portal (DoRD)</span>
-                        <span class="material-symbols-outlined text-[11px] opacity-75 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all notranslate" translate="no">open_in_new</span>
+                        <span class="material-symbols-outlined hfa-pmay-ext opacity-75 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all notranslate" translate="no">open_in_new</span>
                     </div>
                 </div>
             </a>
@@ -271,6 +272,17 @@
         background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.85) 50%, transparent 100%);
         width: 28%;
         animation: hfaTricolorSweep 4.5s ease-in-out infinite;
+    }
+    .hfa-pmay-card {
+        height: 44px;
+    }
+    .hfa-pmay-card .hfa-pmay-icon {
+        font-size: 17px !important;
+        line-height: 1 !important;
+    }
+    .hfa-pmay-card .hfa-pmay-ext {
+        font-size: 12px !important;
+        line-height: 1 !important;
     }
     .hfa-pmay-card::after {
         content: '';

@@ -105,6 +105,76 @@
         box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2) !important;
     }
 
+    /* Cohesive glass pill styling inside the dark blue main header */
+    header.hfa-main-header #google_translate_element select,
+    header.hfa-main-header #google_translate_element .goog-te-combo {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        height: 44px !important;
+        min-width: 112px !important;
+        padding: 0 30px 0 34px !important;
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.01em !important;
+        line-height: 1 !important;
+        color: #ffffff !important;
+        background-color: rgba(255, 255, 255, 0.12) !important;
+        background-image:
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23bae6fd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M2 12h20'/%3E%3Cpath d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'/%3E%3C/svg%3E"),
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23e0f2fe' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+        background-repeat: no-repeat, no-repeat !important;
+        background-position: 11px center, right 10px center !important;
+        background-size: 15px 15px, 13px 13px !important;
+        border: 1px solid rgba(255, 255, 255, 0.30) !important;
+        border-radius: 12px !important;
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16) !important;
+        transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
+    }
+    header.hfa-main-header #google_translate_element select:hover,
+    header.hfa-main-header #google_translate_element .goog-te-combo:hover {
+        background-color: rgba(255, 255, 255, 0.20) !important;
+        border-color: rgba(186, 230, 253, 0.78) !important;
+        box-shadow: 0 8px 22px rgba(14, 165, 233, 0.28) !important;
+        transform: translateY(-2px) !important;
+    }
+    header.hfa-main-header #google_translate_element select:focus,
+    header.hfa-main-header #google_translate_element .goog-te-combo:focus {
+        border-color: rgba(255, 255, 255, 0.85) !important;
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.32) !important;
+    }
+    header.hfa-main-header #google_translate_element select option,
+    header.hfa-main-header #google_translate_element .goog-te-combo option {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        font-weight: 600 !important;
+    }
+    @media (max-width: 1023px) {
+        header.hfa-main-header #google_translate_element select,
+        header.hfa-main-header #google_translate_element .goog-te-combo {
+            height: 30px !important;
+            min-width: 96px !important;
+            padding: 0 24px 0 27px !important;
+            font-size: 11.5px !important;
+            border-radius: 8px !important;
+            background-position: 8px center, right 7px center !important;
+            background-size: 13px 13px, 11px 11px !important;
+        }
+    }
+    html.hfa-high-contrast header.hfa-main-header #google_translate_element select,
+    html.hfa-high-contrast header.hfa-main-header #google_translate_element .goog-te-combo {
+        background-color: #000000 !important;
+        background-image: none !important;
+        color: #ffea00 !important;
+        border-color: #ffea00 !important;
+        box-shadow: none !important;
+        appearance: auto !important;
+        -webkit-appearance: auto !important;
+        padding: 0 10px !important;
+        transform: none !important;
+    }
+
     /* Hide Google branding & clutter in the widget for a clean UI */
     .goog-te-gadget {
         font-size: 0px !important;
