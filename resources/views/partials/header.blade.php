@@ -29,7 +29,7 @@
                 </div>
             </div>
             <div class="min-w-0">
-                <h1 class="hfa-header-title text-[14px] sm:text-lg lg:text-[22px] xl:text-[24px] font-extrabold leading-tight notranslate tracking-tight truncate lg:whitespace-nowrap" translate="no">
+                <h1 class="hfa-header-title text-[14px] sm:text-lg lg:text-[22px] xl:text-[24px] font-extrabold leading-[1.38] pt-1 pb-0.5 notranslate tracking-tight truncate lg:overflow-visible lg:whitespace-nowrap" translate="no">
                     <span class="lang-show-en">Department of Housing For All</span>
                     <span class="lang-show-hi">हाउसिंग फॉर ऑल विभाग</span>
                 </h1>

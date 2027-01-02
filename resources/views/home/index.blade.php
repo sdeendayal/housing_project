@@ -873,70 +873,169 @@
             </div>
         </section>
 
-        <section class="hfa-reveal py-10 lg:py-14 bg-gradient-to-b from-slate-50 to-white border-t border-slate-100">
+        <section class="hfa-reveal relative py-6 lg:py-8 bg-gradient-to-b from-slate-100/70 via-sky-50/40 to-white border-t border-slate-200/60 overflow-hidden">
+            <div class="hfa-about-deco pointer-events-none absolute -top-32 left-1/4 h-72 w-72 rounded-full bg-sky-300/20 blur-3xl" aria-hidden="true"></div>
+            <div class="hfa-about-deco pointer-events-none absolute -bottom-32 right-1/4 h-72 w-72 rounded-full bg-emerald-300/15 blur-3xl" aria-hidden="true"></div>
 
-            <div class="w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12">
+            <div class="relative w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12">
 
-                <!-- Top Badge -->
-                <div class="text-center mb-5">
+                <!-- Luminous Gradient Outer Border Frame -->
+                <div class="hfa-charter-frame relative rounded-[22px] sm:rounded-[26px] p-[1.5px] shadow-[0_18px_45px_-16px_rgba(0,43,77,0.25)] hover:shadow-[0_24px_60px_-14px_rgba(6,127,208,0.3)] transition-shadow duration-500">
 
-                    <span
-                        class="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-xs font-semibold">
+                    <div class="relative overflow-hidden rounded-[21px] sm:rounded-[24.5px] bg-white">
 
-                        <span class="material-symbols-outlined text-[16px]">
-                            apartment
-                        </span>
+                        <!-- Compact Royal Sapphire Executive Header Band -->
+                        <div class="hfa-charter-head relative overflow-hidden px-5 pt-4 pb-8 sm:px-8 sm:pt-5 sm:pb-9 text-center"
+                            style="background: linear-gradient(120deg, #001f3a 0%, #023b6b 45%, #055d9e 82%, #076fb8 100%);">
 
-                        About Department
+                            <!-- Subtle Blueprint Grid + Ambient Lights -->
+                            <div class="hfa-about-deco pointer-events-none absolute inset-0 opacity-[0.07]"
+                                style="background-image: linear-gradient(rgba(255,255,255,0.8) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.8) 1px, transparent 1px); background-size: 32px 32px;" aria-hidden="true"></div>
+                            <div class="hfa-about-deco pointer-events-none absolute -left-20 -top-20 h-48 w-48 rounded-full bg-sky-300/30 blur-3xl" aria-hidden="true"></div>
+                            <div class="hfa-about-deco pointer-events-none absolute -right-20 -bottom-20 h-48 w-48 rounded-full bg-amber-300/20 blur-3xl" aria-hidden="true"></div>
+                            <div class="hfa-about-deco hfa-charter-sweep pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" aria-hidden="true"></div>
 
-                    </span>
+                            <!-- Top Badge (exact original label) -->
+                            <div class="relative z-10 mb-2">
+                                <span class="inline-flex items-center gap-1.5 rounded-full bg-white/[0.12] border border-white/25 backdrop-blur-md px-3.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.12em] text-amber-200 shadow-sm notranslate" translate="no">
+                                    <span class="material-symbols-outlined text-[13px] text-amber-300">apartment</span>
+                                    <span class="lang-show-en">About Department</span>
+                                    <span class="lang-show-hi">विभाग के बारे में</span>
+                                </span>
+                            </div>
 
-                </div>
+                            <!-- Heading (metallic white, safe Hindi matra padding) -->
+                            <h2 class="relative z-10 hfa-charter-title text-xl sm:text-2xl lg:text-[26px] font-extrabold leading-[1.35] pt-0.5 tracking-tight notranslate" translate="no">
+                                <span class="lang-show-en">Department of Housing For All</span>
+                                <span class="lang-show-hi">हाउसिंग फॉर ऑल विभाग</span>
+                            </h2>
 
-                <!-- Content Card -->
-                <div
-                    class="bg-white rounded-2xl sm:rounded-[28px] border border-slate-200/90 shadow-sm hover:shadow-lg p-6 sm:p-8 lg:p-10 transition duration-300">
+                            <!-- Ornamental Gold / Tricolor Diamond Divider -->
+                            <div class="relative z-10 flex items-center justify-center gap-2.5 mt-2" aria-hidden="true">
+                                <span class="h-[1.5px] w-14 sm:w-24 rounded-full bg-gradient-to-r from-transparent via-orange-400 to-amber-200"></span>
+                                <span class="relative flex h-2.5 w-2.5 items-center justify-center">
+                                    <span class="h-2 w-2 rotate-45 rounded-[1.5px] bg-gradient-to-br from-amber-200 via-yellow-300 to-orange-400 shadow-[0_0_10px_rgba(251,191,36,0.8)]"></span>
+                                </span>
+                                <span class="h-[1.5px] w-14 sm:w-24 rounded-full bg-gradient-to-l from-transparent via-emerald-400 to-amber-200"></span>
+                            </div>
 
-                    <!-- Heading -->
-                    <h2 class="text-2xl sm:text-[30px] font-bold text-slate-800 text-center notranslate" translate="no">
-                        <span class="lang-show-en">Department of Housing For All</span>
-                        <span class="lang-show-hi">हाउसिंग फॉर ऑल विभाग</span>
-                    </h2>
+                            <!-- Bottom Tricolor Micro-Rim -->
+                            <div class="hfa-about-deco pointer-events-none absolute bottom-0 inset-x-0 h-[3px]"
+                                style="background: linear-gradient(90deg, #f97316 0%, #f97316 33.33%, #ffffff 33.33%, #ffffff 66.66%, #16a34a 66.66%, #16a34a 100%);" aria-hidden="true"></div>
+                        </div>
 
-                    <!-- Underline -->
-                    <div
-                        class="w-24 h-1 bg-[linear-gradient(90deg,rgba(6,127,208,1)_0%,rgba(0,51,88,1)_100%)] rounded-full mx-auto mt-3 mb-6 sm:mb-7">
+                        <!-- Overlapping Framed Charter Content Stage -->
+                        <div class="relative bg-gradient-to-b from-white via-[#fafcff] to-slate-50/80 px-4 sm:px-7 lg:px-10 pb-5 sm:pb-7">
+
+                            <div class="relative -mt-5 max-w-6xl mx-auto rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-[0_12px_32px_-14px_rgba(0,43,77,0.16)] px-5 py-5 sm:px-8 sm:py-6 lg:px-10 lg:py-7 overflow-hidden">
+
+                                <!-- Subtle Centered Official Emblem Watermark -->
+                                <img src="{{ asset('Haryana_emblem.png') }}" alt="" aria-hidden="true"
+                                    class="hfa-about-deco hfa-charter-seal pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-52 sm:w-64 opacity-[0.045] object-contain" />
+
+                                <!-- Corner Architectural Brackets (Gazette / Charter Frame) -->
+                                <span class="hfa-about-deco pointer-events-none absolute top-3 left-3 w-5 h-5 border-t-2 border-l-2 border-[#067fd0]/65 rounded-tl-md" aria-hidden="true"></span>
+                                <span class="hfa-about-deco pointer-events-none absolute top-3 right-3 w-5 h-5 border-t-2 border-r-2 border-amber-500/65 rounded-tr-md" aria-hidden="true"></span>
+                                <span class="hfa-about-deco pointer-events-none absolute bottom-3 left-3 w-5 h-5 border-b-2 border-l-2 border-emerald-600/65 rounded-bl-md" aria-hidden="true"></span>
+                                <span class="hfa-about-deco pointer-events-none absolute bottom-3 right-3 w-5 h-5 border-b-2 border-r-2 border-[#003358]/65 rounded-br-md" aria-hidden="true"></span>
+
+                                <!-- Exact Original Paragraph (pure EN / HI toggle) -->
+                                <p class="relative z-10 text-[14.5px] sm:text-[16px] text-slate-700 leading-[1.95] sm:leading-[2.05] tracking-[0.01em] text-left sm:text-justify font-normal notranslate" translate="no">
+                                    <span class="lang-show-en">
+                                        Hon’ble Chief Minister-cum-Finance Minister, Haryana in the Budget
+                                        Speech of the financial year 2020–2021 on 28.02.2020 had stated
+                                        that there will be a department namely
+                                        <strong class="font-bold text-[#003358] bg-gradient-to-r from-sky-50 to-amber-50/70 px-2 py-0.5 rounded-md border border-sky-200/80 shadow-xs">‘Department of Housing for All’</strong>
+                                        by subsuming various housing schemes currently undertaken by
+                                        several departments like housing scheme for BPL/EWS by Housing
+                                        Board Haryana, Pradhan Mantri Awas Yojna-Urban, Rajiv Awas
+                                        Yojna by Department of Urban Local Bodies, Pradhan Mantri
+                                        Awas Yojna-Gramin by Department of Rural Development,
+                                        Housing Advance Scheme for registered construction worker by
+                                        Haryana Building and Other Construction Worker Welfare Board,
+                                        Ashiana Scheme by Haryana Shehri Vikas Pradhikaran,
+                                        Dr. B. R. Ambedkar Awas Navinikaran Yojna for house repair by
+                                        Department of SC &amp; BC Welfare. The Legislative Assembly has
+                                        accorded consent in this regard.
+                                    </span>
+                                    <span class="lang-show-hi">
+                                        हरियाणा के माननीय मुख्यमंत्री-सह-वित्त मंत्री ने वित्तीय वर्ष 2020–2021 के बजट
+                                        भाषण में दिनांक 28.02.2020 को कहा था कि विभिन्न विभागों द्वारा वर्तमान में
+                                        संचालित आवास योजनाओं—जैसे हाउसिंग बोर्ड हरियाणा की BPL/EWS आवास योजना,
+                                        शहरी स्थानीय निकाय विभाग की प्रधानमंत्री आवास योजना-शहरी व राजीव आवास योजना,
+                                        ग्रामीण विकास विभाग की प्रधानमंत्री आवास योजना-ग्रामीण, हरियाणा भवन एवं अन्य
+                                        सन्निर्माण कर्मकार कल्याण बोर्ड की पंजीकृत निर्माण श्रमिकों हेतु हाउसिंग एडवांस
+                                        योजना, हरियाणा शहरी विकास प्राधिकरण की आशियाना योजना, तथा अनुसूचित जाति एवं
+                                        पिछड़ा वर्ग कल्याण विभाग की मकान मरम्मत हेतु डॉ. बी. आर. अम्बेडकर आवास
+                                        नवीनीकरण योजना—को समाहित कर
+                                        <strong class="font-bold text-[#003358] bg-gradient-to-r from-sky-50 to-amber-50/70 px-2 py-0.5 rounded-md border border-sky-200/80 shadow-xs">‘हाउसिंग फॉर ऑल विभाग’</strong>
+                                        नाम से एक विभाग बनाया जाएगा। इस संबंध में विधानसभा द्वारा सहमति प्रदान की गई है।
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+
                     </div>
-
-                    <!-- Description -->
-                    <p class="text-sm sm:text-[15px] text-slate-600 leading-7 sm:leading-8 text-left sm:text-justify">
-
-                        Hon’ble Chief Minister-cum-Finance Minister, Haryana in the Budget
-                        Speech of the financial year 2020–2021 on 28.02.2020 had stated
-                        that there will be a department namely
-
-                        <span class="font-semibold text-slate-800 notranslate" translate="no">
-                            <span class="lang-show-en">‘Department of Housing for All’</span>
-                            <span class="lang-show-hi">‘हाउसिंग फॉर ऑल विभाग’</span>
-                        </span>
-
-                        by subsuming various housing schemes currently undertaken by
-                        several departments like housing scheme for BPL/EWS by Housing
-                        Board Haryana, Pradhan Mantri Awas Yojna-Urban, Rajiv Awas
-                        Yojna by Department of Urban Local Bodies, Pradhan Mantri
-                        Awas Yojna-Gramin by Department of Rural Development,
-                        Housing Advance Scheme for registered construction worker by
-                        Haryana Building and Other Construction Worker Welfare Board,
-                        Ashiana Scheme by Haryana Shehri Vikas Pradhikaran,
-                        Dr. B. R. Ambedkar Awas Navinikaran Yojna for house repair by
-                        Department of SC & BC Welfare. The Legislative Assembly has
-                        accorded consent in this regard.
-
-                    </p>
                 </div>
             </div>
 
-        </section>        
+        </section>
+
+        <style>
+            .hfa-charter-frame {
+                background: linear-gradient(135deg, #f97316, #38bdf8, #003358, #10b981, #fbbf24, #f97316);
+                background-size: 300% 300%;
+                animation: hfaCharterBorder 10s ease infinite;
+            }
+            .hfa-charter-title {
+                background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 85%, #bae6fd 100%);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+                filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3));
+            }
+            .hfa-charter-sweep {
+                animation: hfaCharterSweep 8s ease-in-out infinite;
+            }
+            .hfa-charter-seal {
+                animation: hfaCharterSeal 7s ease-in-out infinite;
+            }
+            @keyframes hfaCharterBorder {
+                0%, 100% { background-position: 0% 50%; }
+                50% { background-position: 100% 50%; }
+            }
+            @keyframes hfaCharterSweep {
+                0% { transform: translateX(-140%) skewX(-18deg); }
+                55%, 100% { transform: translateX(430%) skewX(-18deg); }
+            }
+            @keyframes hfaCharterSeal {
+                0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.045; }
+                50% { transform: translate(-50%, -50%) scale(1.04); opacity: 0.07; }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .hfa-charter-frame,
+                .hfa-charter-sweep,
+                .hfa-charter-seal {
+                    animation: none !important;
+                }
+            }
+            html.hfa-high-contrast .hfa-charter-frame {
+                background: #ffea00 !important;
+                animation: none !important;
+            }
+            html.hfa-high-contrast .hfa-charter-head {
+                background: #000000 !important;
+                border-bottom: 2px solid #ffea00 !important;
+            }
+            html.hfa-high-contrast .hfa-charter-title {
+                background: none !important;
+                color: #ffffff !important;
+                filter: none !important;
+            }
+            html.hfa-high-contrast .hfa-about-deco {
+                display: none !important;
+            }
+        </style>        
 
         <section id="hfaGallerySection" class="relative overflow-hidden py-10 lg:py-14 bg-gradient-to-b from-slate-50 via-white to-slate-100/80 border-t border-slate-200/70">
             <!-- Subtle Animated Ambient Glows -->
