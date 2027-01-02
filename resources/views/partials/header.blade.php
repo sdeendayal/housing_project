@@ -1,8 +1,17 @@
-<header class="w-full text-on-primary relative lg:sticky lg:top-0 border-b border-white/15 shadow-md z-50 bg-no-repeat bg-right bg-cover" style="background-image: linear-gradient(90deg, rgba(6,127,208,1) 0%, rgba(0,51,88,1) 100%), url('{{ asset('header-tp-bg.png') }}');">
-    <div class="w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12 py-2 lg:py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-2 lg:gap-4">
+<header class="hfa-main-header w-full text-on-primary relative lg:sticky lg:top-0 shadow-lg z-50 overflow-visible">
+    <!-- Subtle animated ambient lighting & architectural texture (pure CSS, zero network cost) -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div class="absolute inset-0 opacity-[0.07]" style="background-image: linear-gradient(rgba(255,255,255,0.75) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.75) 1px, transparent 1px); background-size: 26px 26px;"></div>
+        <div class="hfa-hdr-orb hfa-hdr-orb-1 absolute -left-20 -top-28 h-72 w-72 rounded-full bg-sky-300/30 blur-3xl"></div>
+        <div class="hfa-hdr-orb hfa-hdr-orb-2 absolute left-1/3 -bottom-28 h-64 w-64 rounded-full bg-amber-300/15 blur-3xl"></div>
+        <div class="hfa-hdr-orb hfa-hdr-orb-3 absolute -right-16 -top-20 h-72 w-72 rounded-full bg-emerald-400/20 blur-3xl"></div>
+        <div class="hfa-hdr-shimmer absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent"></div>
+    </div>
+
+    <div class="relative w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12 py-2 lg:py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-2 lg:gap-4">
 
         <!-- Single Google Translate Control: slim top strip on mobile/tablet, far-right on desktop -->
-        <div class="order-1 lg:order-3 w-full lg:w-auto flex items-center justify-between lg:justify-end pb-1.5 lg:pb-0 border-b border-white/15 lg:border-0 shrink-0">
+        <div class="order-1 lg:order-3 w-full lg:w-auto flex items-center justify-between lg:justify-end pb-1.5 lg:pb-0 border-b border-white/15 lg:border-0 lg:border-l lg:border-white/20 lg:pl-3 shrink-0">
             <span class="lg:hidden inline-flex items-center gap-1.5 text-[10.5px] font-medium text-sky-100/95 tracking-wide notranslate" translate="no">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                 <span class="lang-show-en">Government of Haryana</span>
@@ -11,18 +20,34 @@
             <div id="google_translate_element" class="shrink-0"></div>
         </div>
 
-        <!-- Brand: Emblem + Department Title -->
+        <!-- Brand: Rotating Tricolor-Ring Emblem Badge + Department Title -->
         <a href="{{ route('home') }}" class="order-2 lg:order-1 flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1 lg:flex-initial no-underline group">
-            <img alt="Department Logo" class="h-10 w-10 sm:h-12 sm:w-12 lg:h-14 lg:w-14 object-contain drop-shadow shrink-0 transition-transform duration-200 group-hover:scale-105" src="{{ asset('Haryana_emblem.png') }}" />
+            <div class="hfa-emblem-wrap relative h-11 w-11 sm:h-13 sm:w-13 lg:h-[60px] lg:w-[60px] shrink-0 rounded-full p-[2.5px] shadow-[0_6px_22px_rgba(0,0,0,0.3)] transition-transform duration-300 group-hover:scale-105">
+                <div class="hfa-emblem-ring absolute inset-0 rounded-full" aria-hidden="true"></div>
+                <div class="relative z-10 h-full w-full rounded-full bg-white p-1 flex items-center justify-center shadow-inner">
+                    <img alt="Department Logo" class="h-full w-full object-contain" src="{{ asset('Haryana_emblem.png') }}" />
+                </div>
+            </div>
             <div class="min-w-0">
-                <h1 class="text-[14px] sm:text-lg lg:text-[22px] xl:text-2xl font-bold leading-snug notranslate text-white tracking-tight truncate lg:whitespace-nowrap" translate="no">
+                <h1 class="hfa-header-title text-[14px] sm:text-lg lg:text-[22px] xl:text-[24px] font-extrabold leading-tight notranslate tracking-tight truncate lg:whitespace-nowrap" translate="no">
                     <span class="lang-show-en">Department of Housing For All</span>
                     <span class="lang-show-hi">हाउसिंग फॉर ऑल विभाग</span>
                 </h1>
-                <p class="hidden lg:block text-xs xl:text-sm text-sky-100 font-medium leading-tight mt-0.5 notranslate" translate="no">
-                    <span class="lang-show-en">Government of Haryana</span>
-                    <span class="lang-show-hi">हरियाणा सरकार</span>
-                </p>
+                <div class="hidden lg:flex items-center gap-2 mt-1">
+                    <p class="text-xs xl:text-[13px] text-sky-100/95 font-medium leading-tight notranslate" translate="no">
+                        <span class="lang-show-en">Government of Haryana</span>
+                        <span class="lang-show-hi">हरियाणा सरकार</span>
+                    </p>
+                    <span class="h-3 w-px bg-white/30"></span>
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/[0.12] border border-white/25 backdrop-blur-sm px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-white leading-none shadow-sm notranslate" translate="no">
+                        <span class="relative flex h-1.5 w-1.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400"></span>
+                        </span>
+                        <span class="lang-show-en">Official Portal</span>
+                        <span class="lang-show-hi">आधिकारिक पोर्टल</span>
+                    </span>
+                </div>
                 <p class="lg:hidden text-[10.5px] text-sky-100/90 font-medium leading-tight truncate notranslate" translate="no">
                     <span class="lang-show-en">Official Housing Portal</span>
                     <span class="lang-show-hi">आधिकारिक आवास पोर्टल</span>
@@ -31,24 +56,24 @@
         </a>
 
         <!-- Desktop PMAY Links + Mobile Menu Toggle -->
-        <div class="order-3 lg:order-2 flex items-center gap-2.5 lg:gap-3 shrink-0 lg:ml-auto">
+        <div class="order-3 lg:order-2 flex items-center gap-2 lg:gap-2.5 shrink-0 lg:ml-auto">
             <!-- PMAY - Urban (Desktop) -->
             <a href="https://pmaymis.gov.in/pmaymis2_2024/PMAY_SURVEY/Applicant_Login.aspx"
                 target="_blank"
                 rel="noopener noreferrer"
                 title="PMAY - Urban 2.0: Citizen Survey & Applicant Login"
-                class="hidden lg:flex group relative items-center gap-2.5 bg-white/10 hover:bg-white/20 active:scale-95 border border-white/25 hover:border-white/50 backdrop-blur-md rounded-xl px-3 py-2 text-white shadow-sm hover:shadow-lg transition-all duration-200">
+                class="hfa-pmay-card hidden lg:flex group relative overflow-hidden items-center gap-2.5 bg-white/[0.11] hover:bg-white/[0.18] active:scale-[0.98] border border-sky-300/35 hover:border-sky-200/75 backdrop-blur-md rounded-xl px-3 py-1.5 text-white shadow-[0_4px_14px_rgba(0,0,0,0.16)] hover:shadow-[0_8px_22px_rgba(14,165,233,0.3)] hover:-translate-y-0.5 transition-all duration-200">
 
-                <div class="w-8 h-8 rounded-lg bg-sky-400/25 border border-sky-300/40 flex items-center justify-center text-sky-200 group-hover:bg-sky-400 group-hover:text-slate-900 transition-all duration-200 shrink-0">
-                    <span class="material-symbols-outlined text-[19px] notranslate" translate="no">apartment</span>
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400/35 to-blue-500/35 border border-sky-300/45 flex items-center justify-center text-sky-100 group-hover:from-sky-300 group-hover:to-sky-400 group-hover:text-slate-900 transition-all duration-200 shrink-0 shadow-inner">
+                    <span class="material-symbols-outlined text-[18px] notranslate" translate="no">apartment</span>
                 </div>
 
                 <div class="text-left leading-tight">
                     <div class="flex items-center gap-1.5">
-                        <span class="text-[12px] font-bold text-white tracking-wide group-hover:text-yellow-200 transition-colors notranslate" translate="no">
+                        <span class="text-[12px] font-bold text-white tracking-wide group-hover:text-amber-200 transition-colors notranslate" translate="no">
                             PMAY - Urban
                         </span>
-                        <span class="text-[8.5px] font-black uppercase bg-sky-500/80 text-white px-1.5 py-0.5 rounded shadow-xs notranslate" translate="no">
+                        <span class="text-[8.5px] font-black uppercase bg-sky-400 text-slate-900 px-1.5 py-0.5 rounded shadow-xs notranslate" translate="no">
                             2.0
                         </span>
                     </div>
@@ -64,10 +89,10 @@
                 target="_blank"
                 rel="noopener noreferrer"
                 title="PMAY - Gramin: Department of Rural Development Official Portal"
-                class="hidden lg:flex group relative items-center gap-2.5 bg-white/10 hover:bg-white/20 active:scale-95 border border-white/25 hover:border-white/50 backdrop-blur-md rounded-xl px-3 py-2 text-white shadow-sm hover:shadow-lg transition-all duration-200">
+                class="hfa-pmay-card hidden lg:flex group relative overflow-hidden items-center gap-2.5 bg-white/[0.11] hover:bg-white/[0.18] active:scale-[0.98] border border-emerald-300/35 hover:border-emerald-200/75 backdrop-blur-md rounded-xl px-3 py-1.5 text-white shadow-[0_4px_14px_rgba(0,0,0,0.16)] hover:shadow-[0_8px_22px_rgba(16,185,129,0.28)] hover:-translate-y-0.5 transition-all duration-200">
 
-                <div class="w-8 h-8 rounded-lg bg-emerald-400/25 border border-emerald-300/40 flex items-center justify-center text-emerald-200 group-hover:bg-emerald-400 group-hover:text-slate-900 transition-all duration-200 shrink-0">
-                    <span class="material-symbols-outlined text-[19px] notranslate" translate="no">cottage</span>
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400/35 to-teal-500/35 border border-emerald-300/45 flex items-center justify-center text-emerald-100 group-hover:from-emerald-300 group-hover:to-emerald-400 group-hover:text-slate-900 transition-all duration-200 shrink-0 shadow-inner">
+                    <span class="material-symbols-outlined text-[18px] notranslate" translate="no">cottage</span>
                 </div>
 
                 <div class="text-left leading-tight">
@@ -75,7 +100,7 @@
                         <span class="text-[12px] font-bold text-white tracking-wide group-hover:text-emerald-200 transition-colors notranslate" translate="no">
                             PMAY - Gramin
                         </span>
-                        <span class="text-[8.5px] font-black uppercase bg-emerald-500/80 text-white px-1.5 py-0.5 rounded shadow-xs notranslate" translate="no">
+                        <span class="text-[8.5px] font-black uppercase bg-emerald-400 text-slate-900 px-1.5 py-0.5 rounded shadow-xs notranslate" translate="no">
                             PMAY-G
                         </span>
                     </div>
@@ -98,6 +123,11 @@
             </button>
         </div>
 
+    </div>
+
+    <!-- Animated Tricolor Accent Strip -->
+    <div class="hfa-tricolor-bar relative h-[3.5px] w-full overflow-hidden" style="background: linear-gradient(90deg, #f97316 0%, #fb923c 30%, #ffffff 36%, #ffffff 64%, #16a34a 70%, #15803d 100%);">
+        <span class="hfa-tricolor-gleam" aria-hidden="true"></span>
     </div>
 
     <!-- Collapsible Mobile / Tablet Navigation Drawer -->
@@ -209,6 +239,90 @@
 </header>
 
 <style>
+    /* Flagship Animated Header Surface */
+    .hfa-main-header {
+        background: linear-gradient(105deg, #0671be 0%, #05508f 38%, #02365e 72%, #002340 100%);
+    }
+    .hfa-header-title {
+        background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+    }
+    .hfa-emblem-ring {
+        background: conic-gradient(from 0deg, #f97316, #fbbf24, #ffffff, #10b981, #38bdf8, #f97316);
+        animation: hfaRingSpin 8s linear infinite;
+    }
+    .hfa-hdr-orb-1 { animation: hfaOrbFloat 9s ease-in-out infinite; }
+    .hfa-hdr-orb-2 { animation: hfaOrbFloat 11s ease-in-out infinite reverse; }
+    .hfa-hdr-orb-3 { animation: hfaOrbFloat 10s ease-in-out infinite 1.5s; }
+    .hfa-hdr-shimmer {
+        animation: hfaHdrSweep 9s ease-in-out infinite;
+    }
+    .hfa-tricolor-gleam {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.85) 50%, transparent 100%);
+        width: 28%;
+        animation: hfaTricolorSweep 4.5s ease-in-out infinite;
+    }
+    .hfa-pmay-card::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
+        transform: translateX(-130%);
+        transition: transform 0.6s ease;
+        pointer-events: none;
+    }
+    .hfa-pmay-card:hover::after {
+        transform: translateX(130%);
+    }
+    @keyframes hfaRingSpin {
+        to { transform: rotate(360deg); }
+    }
+    @keyframes hfaOrbFloat {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        50% { transform: translate(18px, 10px) scale(1.08); }
+    }
+    @keyframes hfaHdrSweep {
+        0% { transform: translateX(-120%) skewX(-18deg); }
+        55%, 100% { transform: translateX(420%) skewX(-18deg); }
+    }
+    @keyframes hfaTricolorSweep {
+        0% { transform: translateX(-120%); }
+        60%, 100% { transform: translateX(420%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .hfa-emblem-ring,
+        .hfa-hdr-orb-1,
+        .hfa-hdr-orb-2,
+        .hfa-hdr-orb-3,
+        .hfa-hdr-shimmer,
+        .hfa-tricolor-gleam {
+            animation: none !important;
+        }
+    }
+    html.hfa-high-contrast .hfa-header-title {
+        background: none !important;
+        color: #ffffff !important;
+        filter: none !important;
+    }
+    html.hfa-high-contrast .hfa-emblem-ring {
+        background: #ffea00 !important;
+        animation: none !important;
+    }
+    html.hfa-high-contrast .hfa-hdr-orb,
+    html.hfa-high-contrast .hfa-hdr-shimmer,
+    html.hfa-high-contrast .hfa-tricolor-gleam,
+    html.hfa-high-contrast .hfa-pmay-card::after {
+        display: none !important;
+    }
+    html.hfa-high-contrast .hfa-tricolor-bar {
+        background: #ffea00 !important;
+    }
+
     /* Fixed pixel sizing (light theme for white navbar & mobile drawer) */
     .hfa-font-controls {
         display: inline-flex;
