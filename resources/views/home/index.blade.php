@@ -609,12 +609,14 @@
                                 <div class="hfa-hero-slide absolute inset-0 flex items-center justify-center bg-slate-50 {{ $loop->first ? 'is-active' : '' }}">
                                     <img src="{{ !empty($banner->image) ? asset('uploads/banner/' . $banner->image) : asset('banner.jpeg') }}"
                                         class="w-full h-full rounded-xl object-contain"
+                                        @if($loop->first) fetchpriority="high" decoding="async" @else loading="lazy" decoding="async" @endif
                                         alt="{{ $banner->title ?? 'Banner' }}">
                                 </div>
                             @empty
                                 <div class="hfa-hero-slide absolute inset-0 flex items-center justify-center bg-slate-50 is-active">
                                     <img src="{{ asset('banner.jpeg') }}"
                                         class="w-full h-full rounded-xl object-contain"
+                                        fetchpriority="high" decoding="async"
                                         alt="Default Banner">
                                 </div>
                             @endforelse
@@ -930,7 +932,7 @@
                             <div class="relative -mt-5 max-w-6xl mx-auto rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-[0_12px_32px_-14px_rgba(0,43,77,0.16)] px-5 py-5 sm:px-8 sm:py-6 lg:px-10 lg:py-7 overflow-hidden">
 
                                 <!-- Subtle Centered Official Emblem Watermark -->
-                                <img src="{{ asset('Haryana_emblem.png') }}" alt="" aria-hidden="true"
+                                <img src="{{ asset('Haryana_emblem.png') }}" alt="" aria-hidden="true" loading="lazy" decoding="async"
                                     class="hfa-about-deco hfa-charter-seal pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-52 sm:w-64 opacity-[0.045] object-contain" />
 
                                 <!-- Corner Architectural Brackets (Gazette / Charter Frame) -->
@@ -1192,7 +1194,7 @@
                                 data-lb-thumb="{{ $idx }}"
                                 aria-label="Show image {{ $idx + 1 }}"
                                 class="hfa-lb-thumb relative w-14 sm:w-20 aspect-[768/405] rounded-lg overflow-hidden shrink-0 border-2 border-transparent opacity-55 hover:opacity-95 transition-all duration-300 cursor-pointer">
-                                <img src="{{ $img['src'] }}" alt="" class="w-full h-full object-cover pointer-events-none">
+                                <img src="{{ $img['src'] }}" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover pointer-events-none">
                             </button>
                         @endforeach
                     </div>

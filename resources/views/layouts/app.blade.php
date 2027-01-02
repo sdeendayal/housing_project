@@ -7,6 +7,13 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>@yield('title', 'Department of Housing For All')</title>
     <link rel="icon" type="image/png" href="favicon.png">
+    {{-- Preconnect to external CDNs for faster DNS + TLS handshake --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+    <link rel="preconnect" href="https://code.jquery.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://translate.google.com" crossorigin>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     
     <script>
@@ -78,7 +85,9 @@
         rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet"> 
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    @unless(request()->routeIs('home'))
+        <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    @endunless
     <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
     {{-- Anti-flash: apply saved A- / A / A+ font size & High Contrast mode before page renders --}}
     <script>
@@ -115,7 +124,7 @@
     @include('partials.footer')
 
     {{-- Scripts --}}
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
     @include('partials.scripts')
 
     @stack('scripts')

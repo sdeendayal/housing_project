@@ -1,6 +1,7 @@
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-
-<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+{{-- jQuery is already loaded once in partials/footer.blade.php; load DataTables only where needed --}}
+@unless(request()->routeIs('home'))
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js" defer></script>
+@endunless
 <script>
     (function () {
         const slides = document.querySelectorAll('#slider > .hfa-hero-slide');
