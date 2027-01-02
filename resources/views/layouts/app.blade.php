@@ -68,31 +68,69 @@
             }
             .hfa-wl-stage {
                 position: relative;
-                width: 60px;
-                height: 60px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                transition: opacity 0.22s ease-out;
+                gap: 14px;
+                height: 60px;
+                transition: opacity 0.24s ease-out;
             }
-            /* Pure single-element GPU-thread Tiranga spinner — literally CANNOT stutter on any device */
-            .hfa-wl-spinner {
-                width: 56px;
-                height: 56px;
+            /* Pure GPU-composited 3-Ball Tiranga Bouncing Wave (zero stutter, 60fps everywhere) */
+            .hfa-wl-dot-wrap {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+            }
+            .hfa-wl-dot {
+                width: 16px;
+                height: 16px;
                 border-radius: 50%;
-                border: 5px solid rgba(203, 213, 225, 0.22);
-                border-top-color: #FF9933;    /* India Saffron */
-                border-right-color: #000080;  /* Ashoka Navy Blue */
-                border-bottom-color: #138808; /* India Green */
                 will-change: transform;
-                animation: hfaMatRotate 0.72s linear infinite;
+                animation: hfaBallBounce 0.72s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
             }
-            @keyframes hfaMatRotate {
-                0%   { transform: rotate(0deg); }
-                100% { transform: rotate(360deg); }
+            .hfa-wl-dot--saffron {
+                background: #FF9933;
+                animation-delay: 0s;
+            }
+            .hfa-wl-dot--navy {
+                background: #000080;
+                animation-delay: 0.14s;
+            }
+            .hfa-wl-dot--green {
+                background: #138808;
+                animation-delay: 0.28s;
+            }
+            .hfa-wl-shadow {
+                width: 14px;
+                height: 4px;
+                border-radius: 50%;
+                background: rgba(15, 23, 42, 0.14);
+                will-change: transform, opacity;
+                animation: hfaBallShadow 0.72s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+            }
+            .hfa-wl-shadow--navy { animation-delay: 0.14s; }
+            .hfa-wl-shadow--green { animation-delay: 0.28s; }
+            @keyframes hfaBallBounce {
+                0%, 100% {
+                    transform: translateY(0) scaleX(1.08) scaleY(0.92);
+                }
+                50% {
+                    transform: translateY(-22px) scaleX(0.96) scaleY(1.04);
+                }
+            }
+            @keyframes hfaBallShadow {
+                0%, 100% {
+                    transform: scaleX(1.05);
+                    opacity: 0.35;
+                }
+                50% {
+                    transform: scaleX(0.5);
+                    opacity: 0.1;
+                }
             }
             @media (prefers-reduced-motion: reduce) {
-                .hfa-wl-spinner {
+                .hfa-wl-dot, .hfa-wl-shadow {
                     animation: none !important;
                 }
             }
@@ -103,10 +141,21 @@
 
 <body class="bg-slate-50 text-slate-800 antialiased font-[Poppins] overflow-x-clip">
     @if(request()->routeIs('home'))
-        {{-- Instant Frame-0 Pure White Minimal Tiranga Spinner (zero text, zero page flash) --}}
+        {{-- Instant Frame-0 Pure White 3-Ball Tiranga Bouncing Loader (zero text, zero flash) --}}
         <div id="hfaWhiteLoader" class="hfa-wl notranslate" translate="no" aria-label="Loading" role="status">
             <div class="hfa-wl-stage" aria-hidden="true">
-                <div class="hfa-wl-spinner"></div>
+                <div class="hfa-wl-dot-wrap">
+                    <span class="hfa-wl-dot hfa-wl-dot--saffron"></span>
+                    <span class="hfa-wl-shadow"></span>
+                </div>
+                <div class="hfa-wl-dot-wrap">
+                    <span class="hfa-wl-dot hfa-wl-dot--navy"></span>
+                    <span class="hfa-wl-shadow hfa-wl-shadow--navy"></span>
+                </div>
+                <div class="hfa-wl-dot-wrap">
+                    <span class="hfa-wl-dot hfa-wl-dot--green"></span>
+                    <span class="hfa-wl-shadow hfa-wl-shadow--green"></span>
+                </div>
             </div>
         </div>
         <script>
@@ -114,8 +163,8 @@
                 var loader = document.getElementById('hfaWhiteLoader');
                 if (!loader) return;
                 var startAt = Date.now();
-                var minDelay = 720;
-                var maxDelay = 1300;
+                var minDelay = 820;
+                var maxDelay = 1400;
                 var done = false;
 
                 function hideLoader() {
