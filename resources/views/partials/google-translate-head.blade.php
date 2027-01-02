@@ -71,6 +71,9 @@
     }
 
     /* 6. Clean, compact, professional styling for the language dropdown widget */
+    #google_translate_element select option[value=""] {
+        display: none !important;
+    }
     #google_translate_element select,
     #google_translate_element .goog-te-combo {
         display: inline-block !important;
@@ -204,6 +207,14 @@
             clearDomainGoogtransCookies();
             var target = (normalized === 'en') ? '/en/en' : '/en/hi';
             document.cookie = 'googtrans=' + target + '; path=/; SameSite=Lax';
+            // Immediately toggle html.lang-hi / html.lang-en so bilingual UI updates on first click (no delay/flicker)
+            if (normalized === 'hi') {
+                document.documentElement.classList.add('lang-hi');
+                document.documentElement.classList.remove('lang-en');
+            } else {
+                document.documentElement.classList.add('lang-en');
+                document.documentElement.classList.remove('lang-hi');
+            }
             return normalized;
         }
 
