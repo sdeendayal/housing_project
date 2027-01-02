@@ -1,39 +1,25 @@
 <header class="w-full text-on-primary relative lg:sticky lg:top-0 border-b border-white/15 shadow-md z-50 bg-no-repeat bg-right bg-cover" style="background-image: linear-gradient(90deg, rgba(6,127,208,1) 0%, rgba(0,51,88,1) 100%), url('{{ asset('header-tp-bg.png') }}');">
-    <div class="w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12 py-2 lg:py-3 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-2 lg:gap-4">
+    <div class="w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12 py-2 lg:py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-2 lg:gap-4">
 
-        <!-- Accessibility (A- / A / A+) + Google Translate Control: slim top strip on mobile/tablet, far-right on desktop -->
-        <div class="order-1 lg:order-3 w-full lg:w-auto flex items-center justify-between lg:justify-end gap-2 pb-1.5 lg:pb-0 border-b border-white/15 lg:border-0 shrink-0">
+        <!-- Single Google Translate Control: slim top strip on mobile/tablet, far-right on desktop -->
+        <div class="order-1 lg:order-3 w-full lg:w-auto flex items-center justify-between lg:justify-end pb-1.5 lg:pb-0 border-b border-white/15 lg:border-0 shrink-0">
             <span class="lg:hidden inline-flex items-center gap-1.5 text-[10.5px] font-medium text-sky-100/95 tracking-wide notranslate" translate="no">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                 <span class="lang-show-en">Government of Haryana</span>
                 <span class="lang-show-hi">हरियाणा सरकार</span>
             </span>
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <!-- Font Size Controls (GIGW Accessibility: A- / A / A+) -->
-                <div class="hfa-font-controls notranslate" translate="no" role="group" aria-label="Text size controls">
-                    <button type="button" data-font-action="dec" title="Decrease font size (A-)" aria-label="Decrease font size">A-</button>
-                    <button type="button" data-font-action="reset" title="Normal font size (A)" aria-label="Reset font size to default">A</button>
-                    <button type="button" data-font-action="inc" title="Increase font size (A+)" aria-label="Increase font size">A+</button>
-                </div>
-                <!-- High Contrast Mode Toggle (GIGW Accessibility) -->
-                <button type="button" class="hfa-contrast-btn notranslate" translate="no" data-contrast-toggle
-                    title="High Contrast Mode (ON/OFF)" aria-label="Toggle high contrast mode" aria-pressed="false">
-                    <span class="material-symbols-outlined notranslate" translate="no">contrast</span>
-                    <span class="hidden sm:inline">Contrast</span>
-                </button>
-                <div id="google_translate_element" class="shrink-0"></div>
-            </div>
+            <div id="google_translate_element" class="shrink-0"></div>
         </div>
 
         <!-- Brand: Emblem + Department Title -->
         <a href="{{ route('home') }}" class="order-2 lg:order-1 flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1 lg:flex-initial no-underline group">
-            <img alt="Department Logo" class="h-10 w-10 sm:h-12 sm:w-12 lg:h-16 lg:w-16 object-contain drop-shadow shrink-0 transition-transform duration-200 group-hover:scale-105" src="{{ asset('Haryana_emblem.png') }}" />
+            <img alt="Department Logo" class="h-10 w-10 sm:h-12 sm:w-12 lg:h-14 lg:w-14 object-contain drop-shadow shrink-0 transition-transform duration-200 group-hover:scale-105" src="{{ asset('Haryana_emblem.png') }}" />
             <div class="min-w-0">
-                <h1 class="text-[14px] sm:text-lg lg:text-2xl font-bold leading-snug notranslate text-white tracking-tight truncate sm:whitespace-normal" translate="no">
+                <h1 class="text-[14px] sm:text-lg lg:text-[22px] xl:text-2xl font-bold leading-snug notranslate text-white tracking-tight truncate lg:whitespace-nowrap" translate="no">
                     <span class="lang-show-en">Department of Housing For All</span>
                     <span class="lang-show-hi">हाउसिंग फॉर ऑल विभाग</span>
                 </h1>
-                <p class="hidden lg:block text-sm text-sky-100 font-medium leading-tight mt-0.5 notranslate" translate="no">
+                <p class="hidden lg:block text-xs xl:text-sm text-sky-100 font-medium leading-tight mt-0.5 notranslate" translate="no">
                     <span class="lang-show-en">Government of Haryana</span>
                     <span class="lang-show-hi">हरियाणा सरकार</span>
                 </p>
@@ -117,6 +103,22 @@
     <!-- Collapsible Mobile / Tablet Navigation Drawer -->
     <div id="mobileNavDrawer" class="hidden lg:hidden w-full bg-white text-slate-800 border-t border-slate-200 shadow-2xl">
         <div class="px-3 sm:px-5 py-3 space-y-1.5">
+            <!-- Mobile Accessibility Row -->
+            <div class="flex items-center justify-between gap-2 pb-2 mb-1 border-b border-slate-100">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 notranslate" translate="no">Accessibility</span>
+                <div class="flex items-center gap-1.5">
+                    <div class="hfa-font-controls notranslate" translate="no" role="group" aria-label="Text size controls">
+                        <button type="button" data-font-action="dec" title="Decrease font size (A-)" aria-label="Decrease font size">A-</button>
+                        <button type="button" data-font-action="reset" title="Normal font size (A)" aria-label="Reset font size to default">A</button>
+                        <button type="button" data-font-action="inc" title="Increase font size (A+)" aria-label="Increase font size">A+</button>
+                    </div>
+                    <button type="button" class="hfa-contrast-btn notranslate" translate="no" data-contrast-toggle
+                        title="High Contrast Mode (ON/OFF)" aria-label="Toggle high contrast mode" aria-pressed="false">
+                        <span class="material-symbols-outlined notranslate" translate="no">contrast</span>
+                        <span>Contrast</span>
+                    </button>
+                </div>
+            </div>
             <a href="{{ route('home') }}"
                 class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition
                 {{ request()->routeIs('home') ? 'bg-sky-50 text-civic-blue border border-sky-200' : 'text-slate-700 hover:bg-slate-50' }}">
@@ -207,16 +209,15 @@
 </header>
 
 <style>
-    /* Fixed pixel sizing so the A- / A / A+ widget itself stays crisp at every text scale */
+    /* Fixed pixel sizing (light theme for white navbar & mobile drawer) */
     .hfa-font-controls {
         display: inline-flex;
         align-items: center;
         height: 28px;
         border-radius: 6px;
         overflow: hidden;
-        background: rgba(255, 255, 255, 0.14);
-        border: 1px solid rgba(255, 255, 255, 0.35);
-        backdrop-filter: blur(4px);
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
     }
     .hfa-font-controls button {
         height: 100%;
@@ -225,47 +226,47 @@
         font-size: 11px;
         font-weight: 700;
         line-height: 1;
-        color: #ffffff;
+        color: #334155;
         background: transparent;
         border: 0;
         cursor: pointer;
         transition: background-color 0.15s ease, color 0.15s ease;
     }
     .hfa-font-controls button + button {
-        border-left: 1px solid rgba(255, 255, 255, 0.22);
+        border-left: 1px solid #cbd5e1;
     }
     .hfa-font-controls button:hover:not(:disabled) {
-        background: rgba(255, 255, 255, 0.24);
+        background: #e2e8f0;
+        color: #0f172a;
     }
     .hfa-font-controls button.is-active {
-        background: #ffffff;
-        color: #003358;
+        background: #1a365d;
+        color: #ffffff;
     }
     .hfa-font-controls button:disabled {
         opacity: 0.45;
         cursor: not-allowed;
     }
     .hfa-font-controls button:focus-visible {
-        outline: 2px solid #fbbf24;
+        outline: 2px solid #2563eb;
         outline-offset: -2px;
     }
 
-    /* High Contrast Toggle Button (fixed px sizing) */
+    /* High Contrast Toggle Button (light theme for white navbar & mobile drawer) */
     .hfa-contrast-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 4px;
         height: 28px;
-        padding: 0 8px;
+        padding: 0 9px;
         border-radius: 6px;
         font-size: 11px;
         font-weight: 700;
         line-height: 1;
-        color: #ffffff;
-        background: rgba(255, 255, 255, 0.14);
-        border: 1px solid rgba(255, 255, 255, 0.35);
-        backdrop-filter: blur(4px);
+        color: #334155;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
         cursor: pointer;
         transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
@@ -274,15 +275,16 @@
         line-height: 1;
     }
     .hfa-contrast-btn:hover {
-        background: rgba(255, 255, 255, 0.24);
+        background: #e2e8f0;
+        color: #0f172a;
     }
     .hfa-contrast-btn.is-active {
         background: #ffea00 !important;
         color: #000000 !important;
-        border-color: #ffea00 !important;
+        border-color: #eab308 !important;
     }
     .hfa-contrast-btn:focus-visible {
-        outline: 2px solid #ffea00;
+        outline: 2px solid #2563eb;
         outline-offset: 1px;
     }
 

@@ -145,6 +145,20 @@
                 </a>
             @endif
 
+            {{-- Accessibility Controls (A- / A / A+ & High Contrast) on Right --}}
+            <div class="ml-auto flex items-center gap-2 shrink-0 pl-2">
+                <div class="hfa-font-controls notranslate" translate="no" role="group" aria-label="Text size controls">
+                    <button type="button" data-font-action="dec" title="Decrease font size (A-)" aria-label="Decrease font size">A-</button>
+                    <button type="button" data-font-action="reset" title="Normal font size (A)" aria-label="Reset font size to default">A</button>
+                    <button type="button" data-font-action="inc" title="Increase font size (A+)" aria-label="Increase font size">A+</button>
+                </div>
+                <button type="button" class="hfa-contrast-btn notranslate" translate="no" data-contrast-toggle
+                    title="High Contrast Mode (ON/OFF)" aria-label="Toggle high contrast mode" aria-pressed="false">
+                    <span class="material-symbols-outlined notranslate" translate="no">contrast</span>
+                    <span>Contrast</span>
+                </button>
+            </div>
+
         </div>
     </div>
 </nav>

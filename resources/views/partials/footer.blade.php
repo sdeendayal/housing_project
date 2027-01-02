@@ -87,6 +87,12 @@
                             <span>Help &amp; Support</span>
                         </a>
                     </li>
+                    <li>
+                        <a href="{{ route('refund.policy') }}" class="group inline-flex items-center gap-2 text-slate-300 hover:text-white transition-colors">
+                            <span class="material-symbols-outlined notranslate text-[15px] text-emerald-400/90 group-hover:translate-x-0.5 transition-transform" translate="no">chevron_right</span>
+                            <span>Chargeback &amp; Dispute Policy</span>
+                        </a>
+                    </li>
                 </ul>
             </div>
 
@@ -176,14 +182,6 @@
                 </div>
             </div>
 
-        </div>
-
-        <!-- Policy Links Strip -->
-        <div class="mt-8 pt-5 border-t border-white/10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs text-slate-400">
-            <a href="{{ route('refund.policy') }}" class="hover:text-white transition-colors inline-flex items-center gap-1.5">
-                <span class="material-symbols-outlined notranslate text-[15px] text-emerald-400/90" translate="no">currency_rupee</span>
-                Chargeback &amp; Dispute Policy
-            </a>
         </div>
     </div>
 
