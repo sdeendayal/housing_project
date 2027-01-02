@@ -15,6 +15,12 @@
                     <button type="button" data-font-action="reset" title="Normal font size (A)" aria-label="Reset font size to default">A</button>
                     <button type="button" data-font-action="inc" title="Increase font size (A+)" aria-label="Increase font size">A+</button>
                 </div>
+                <!-- High Contrast Mode Toggle (GIGW Accessibility) -->
+                <button type="button" class="hfa-contrast-btn notranslate" translate="no" data-contrast-toggle
+                    title="High Contrast Mode (ON/OFF)" aria-label="Toggle high contrast mode" aria-pressed="false">
+                    <span class="material-symbols-outlined notranslate" translate="no">contrast</span>
+                    <span class="hidden sm:inline">Contrast</span>
+                </button>
                 <div id="google_translate_element" class="shrink-0"></div>
             </div>
         </div>
@@ -243,6 +249,171 @@
         outline: 2px solid #fbbf24;
         outline-offset: -2px;
     }
+
+    /* High Contrast Toggle Button (fixed px sizing) */
+    .hfa-contrast-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        height: 28px;
+        padding: 0 8px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1;
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        backdrop-filter: blur(4px);
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .hfa-contrast-btn .material-symbols-outlined {
+        font-size: 15px !important;
+        line-height: 1;
+    }
+    .hfa-contrast-btn:hover {
+        background: rgba(255, 255, 255, 0.24);
+    }
+    .hfa-contrast-btn.is-active {
+        background: #ffea00 !important;
+        color: #000000 !important;
+        border-color: #ffea00 !important;
+    }
+    .hfa-contrast-btn:focus-visible {
+        outline: 2px solid #ffea00;
+        outline-offset: 1px;
+    }
+
+    /* =====================================================================
+       GIGW High Contrast Mode (Black BG + White Text + Yellow Links/Borders)
+       Images & emblems keep their original natural colors.
+       ===================================================================== */
+    html.hfa-high-contrast,
+    html.hfa-high-contrast body {
+        background: #000000 !important;
+        background-image: none !important;
+        color: #ffffff !important;
+    }
+    html.hfa-high-contrast header {
+        background: #000000 !important;
+        background-image: none !important;
+        border-bottom: 2px solid #ffea00 !important;
+        box-shadow: none !important;
+    }
+    html.hfa-high-contrast footer {
+        background: #000000 !important;
+        background-image: none !important;
+        border-top: 2px solid #ffea00 !important;
+    }
+    html.hfa-high-contrast nav,
+    html.hfa-high-contrast main,
+    html.hfa-high-contrast section,
+    html.hfa-high-contrast aside,
+    html.hfa-high-contrast article,
+    html.hfa-high-contrast .bg-white,
+    html.hfa-high-contrast .bg-slate-50,
+    html.hfa-high-contrast .bg-slate-100,
+    html.hfa-high-contrast .bg-slate-200,
+    html.hfa-high-contrast .bg-gray-50,
+    html.hfa-high-contrast .bg-gray-100,
+    html.hfa-high-contrast .bg-sky-50,
+    html.hfa-high-contrast .bg-sky-100,
+    html.hfa-high-contrast .bg-blue-50,
+    html.hfa-high-contrast .bg-blue-100,
+    html.hfa-high-contrast .bg-emerald-50,
+    html.hfa-high-contrast .bg-emerald-100,
+    html.hfa-high-contrast .bg-amber-50,
+    html.hfa-high-contrast .bg-red-50,
+    html.hfa-high-contrast .bg-indigo-50,
+    html.hfa-high-contrast .bg-orange-50,
+    html.hfa-high-contrast .bg-yellow-50,
+    html.hfa-high-contrast .bg-violet-50,
+    html.hfa-high-contrast .bg-black\/45 {
+        background-color: #0d0d0d !important;
+        background-image: none !important;
+        color: #ffffff !important;
+        border-color: #666666 !important;
+        box-shadow: none !important;
+    }
+    html.hfa-high-contrast [class*="bg-gradient-"] {
+        background: #111111 !important;
+        background-image: none !important;
+        border-color: #ffea00 !important;
+    }
+    html.hfa-high-contrast h1,
+    html.hfa-high-contrast h2,
+    html.hfa-high-contrast h3,
+    html.hfa-high-contrast h4,
+    html.hfa-high-contrast h5,
+    html.hfa-high-contrast h6,
+    html.hfa-high-contrast p,
+    html.hfa-high-contrast li,
+    html.hfa-high-contrast label,
+    html.hfa-high-contrast th,
+    html.hfa-high-contrast td,
+    html.hfa-high-contrast span,
+    html.hfa-high-contrast strong {
+        color: #ffffff !important;
+    }
+    html.hfa-high-contrast a,
+    html.hfa-high-contrast a span {
+        color: #ffea00 !important;
+    }
+    html.hfa-high-contrast a:hover,
+    html.hfa-high-contrast a:focus-visible {
+        text-decoration: underline !important;
+        outline-color: #ffea00 !important;
+    }
+    html.hfa-high-contrast button:not(.hfa-contrast-btn),
+    html.hfa-high-contrast input,
+    html.hfa-high-contrast select,
+    html.hfa-high-contrast textarea {
+        background-color: #000000 !important;
+        color: #ffea00 !important;
+        border-color: #ffea00 !important;
+    }
+    html.hfa-high-contrast input::placeholder,
+    html.hfa-high-contrast textarea::placeholder {
+        color: #d4d4d4 !important;
+    }
+    html.hfa-high-contrast button:not(.hfa-contrast-btn):hover {
+        background-color: #ffea00 !important;
+        color: #000000 !important;
+    }
+    html.hfa-high-contrast button:not(.hfa-contrast-btn):hover span {
+        color: #000000 !important;
+    }
+    html.hfa-high-contrast .hfa-contrast-btn.is-active,
+    html.hfa-high-contrast .hfa-contrast-btn.is-active span {
+        background: #ffea00 !important;
+        color: #000000 !important;
+        border-color: #ffea00 !important;
+    }
+    html.hfa-high-contrast .hfa-font-controls {
+        background: #000000 !important;
+        border-color: #ffea00 !important;
+    }
+    html.hfa-high-contrast .hfa-font-controls button.is-active {
+        background: #ffea00 !important;
+        color: #000000 !important;
+    }
+    html.hfa-high-contrast #google_translate_element select,
+    html.hfa-high-contrast #google_translate_element .goog-te-combo {
+        background-color: #000000 !important;
+        color: #ffea00 !important;
+        border-color: #ffea00 !important;
+    }
+    html.hfa-high-contrast table,
+    html.hfa-high-contrast th,
+    html.hfa-high-contrast td {
+        border-color: #888888 !important;
+    }
+    html.hfa-high-contrast :focus-visible {
+        outline: 2px solid #ffea00 !important;
+        outline-offset: 2px !important;
+    }
 </style>
 
 <script>
@@ -345,6 +516,51 @@
             document.addEventListener('DOMContentLoaded', bindControls);
         } else {
             bindControls();
+        }
+    })();
+
+    // Persistent High Contrast Mode Toggle (saved in localStorage)
+    (function () {
+        var CONTRAST_KEY = 'hfa_high_contrast';
+
+        function isEnabled() {
+            try {
+                return localStorage.getItem(CONTRAST_KEY) === '1';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function applyContrast(enabled) {
+            document.documentElement.classList.toggle('hfa-high-contrast', enabled);
+            try {
+                localStorage.setItem(CONTRAST_KEY, enabled ? '1' : '0');
+            } catch (e) {}
+
+            document.querySelectorAll('[data-contrast-toggle]').forEach(function (btn) {
+                btn.classList.toggle('is-active', enabled);
+                btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+                btn.title = enabled ? 'Disable High Contrast Mode' : 'Enable High Contrast Mode';
+            });
+        }
+
+        function bindContrast() {
+            applyContrast(isEnabled());
+
+            document.querySelectorAll('[data-contrast-toggle]').forEach(function (btn) {
+                if (btn.dataset.hfaContrastBound === '1') return;
+                btn.dataset.hfaContrastBound = '1';
+
+                btn.addEventListener('click', function () {
+                    applyContrast(!document.documentElement.classList.contains('hfa-high-contrast'));
+                });
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bindContrast);
+        } else {
+            bindContrast();
         }
     })();
 </script>

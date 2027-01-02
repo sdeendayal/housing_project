@@ -80,7 +80,7 @@
         rel="stylesheet"> 
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
     <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
-    {{-- Anti-flash: apply saved A- / A / A+ font size before page renders --}}
+    {{-- Anti-flash: apply saved A- / A / A+ font size & High Contrast mode before page renders --}}
     <script>
         (function () {
             try {
@@ -89,6 +89,9 @@
                 if (isNaN(step) || step < -2 || step > 2) step = 0;
                 if (step !== 0 && sizes[String(step)]) {
                     document.documentElement.style.fontSize = sizes[String(step)];
+                }
+                if (localStorage.getItem('hfa_high_contrast') === '1') {
+                    document.documentElement.classList.add('hfa-high-contrast');
                 }
             } catch (e) {}
         })();
