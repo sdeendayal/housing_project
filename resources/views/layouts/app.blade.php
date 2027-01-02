@@ -51,11 +51,12 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                background:
-                    radial-gradient(circle at 50% 50%, #f8fafc 0%, #eef2f6 55%, #e2e8f0 100%);
+                background: #ffffff;
+                contain: strict;
+                transform: translateZ(0);
                 opacity: 1;
                 visibility: visible;
-                transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.25s ease;
+                transition: opacity 0.28s ease-out, visibility 0.28s ease-out;
             }
             .hfa-wl.is-leaving {
                 opacity: 0;
@@ -63,97 +64,35 @@
                 pointer-events: none;
             }
             .hfa-wl.is-leaving .hfa-wl-stage {
-                transform: scale(1.18);
                 opacity: 0;
             }
             .hfa-wl-stage {
                 position: relative;
-                width: 112px;
-                height: 112px;
+                width: 60px;
+                height: 60px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+                transition: opacity 0.22s ease-out;
             }
-            /* Subtle crisp ripples */
-            .hfa-wl-ripple {
-                position: absolute;
-                inset: 6px;
-                border-radius: 9999px;
-                border: 1.5px solid rgba(100, 116, 139, 0.25);
-                animation: hfaWlRipple 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-            }
-            .hfa-wl-ripple--2 {
-                animation-delay: 0.9s;
-            }
-            /* Crisp spinning metallic-silver arc */
-            .hfa-wl-arc {
-                position: absolute;
-                inset: 10px;
-                border-radius: 9999px;
-                padding: 2.5px;
-                background: conic-gradient(from 0deg, transparent 0%, rgba(148, 163, 184, 0.22) 32%, #64748b 70%, #94a3b8 85%, #ffffff 100%);
-                -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-                -webkit-mask-composite: xor;
-                mask-composite: exclude;
-                animation: hfaWlSpin 1.25s linear infinite;
-            }
-            /* Subtle glass cushion behind the shining white star */
-            .hfa-wl-disc {
-                position: relative;
-                z-index: 2;
-                width: 72px;
-                height: 72px;
-                border-radius: 9999px;
-                background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(226, 232, 240, 0.35) 65%, transparent 100%);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                animation: hfaWlSpin 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-            }
-            /* Crisp glowing WHITE 4-point star (pops clearly on soft off-white!) */
-            .hfa-wl-star {
+            /* Pure single-element GPU-thread Tiranga spinner — literally CANNOT stutter on any device */
+            .hfa-wl-spinner {
                 width: 56px;
                 height: 56px;
-                filter:
-                    drop-shadow(0 0 8px rgba(255, 255, 255, 1))
-                    drop-shadow(0 4px 10px rgba(51, 65, 85, 0.30))
-                    drop-shadow(0 1px 2px rgba(15, 23, 42, 0.20));
-                animation: hfaWlPulse 1.3s ease-in-out infinite;
+                border-radius: 50%;
+                border: 5px solid rgba(203, 213, 225, 0.22);
+                border-top-color: #FF9933;    /* India Saffron */
+                border-right-color: #000080;  /* Ashoka Navy Blue */
+                border-bottom-color: #138808; /* India Green */
+                will-change: transform;
+                animation: hfaMatRotate 0.72s linear infinite;
             }
-            /* Orbiting crisp diamond sparkle */
-            .hfa-wl-orbit {
-                position: absolute;
-                inset: 2px;
-                animation: hfaWlSpin 1.85s linear infinite reverse;
-            }
-            .hfa-wl-orbit::before {
-                content: '';
-                position: absolute;
-                top: -4px;
-                left: 50%;
-                width: 7px;
-                height: 7px;
-                transform: translateX(-50%) rotate(45deg);
-                border-radius: 1.5px;
-                background: #ffffff;
-                box-shadow:
-                    0 0 0 1px rgba(71, 85, 105, 0.55),
-                    0 2px 6px rgba(51, 65, 85, 0.35);
-            }
-            @keyframes hfaWlSpin {
-                to { transform: rotate(360deg); }
-            }
-            @keyframes hfaWlPulse {
-                0%, 100% { transform: scale(0.92); opacity: 0.92; }
-                50% { transform: scale(1.10); opacity: 1; }
-            }
-            @keyframes hfaWlRipple {
-                0% { transform: scale(0.65); opacity: 0.8; }
-                100% { transform: scale(1.38); opacity: 0; }
+            @keyframes hfaMatRotate {
+                0%   { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
             }
             @media (prefers-reduced-motion: reduce) {
-                .hfa-wl-ripple, .hfa-wl-arc, .hfa-wl-disc, .hfa-wl-star, .hfa-wl-orbit {
+                .hfa-wl-spinner {
                     animation: none !important;
                 }
             }
@@ -164,20 +103,10 @@
 
 <body class="bg-slate-50 text-slate-800 antialiased font-[Poppins] overflow-x-clip">
     @if(request()->routeIs('home'))
-        {{-- Instant Frame-0 Pure White Minimal Star Loader (zero text, zero page flash) --}}
+        {{-- Instant Frame-0 Pure White Minimal Tiranga Spinner (zero text, zero page flash) --}}
         <div id="hfaWhiteLoader" class="hfa-wl notranslate" translate="no" aria-label="Loading" role="status">
             <div class="hfa-wl-stage" aria-hidden="true">
-                <div class="hfa-wl-ripple"></div>
-                <div class="hfa-wl-ripple hfa-wl-ripple--2"></div>
-                <div class="hfa-wl-arc"></div>
-                <div class="hfa-wl-orbit"></div>
-                <div class="hfa-wl-disc">
-                    <svg class="hfa-wl-star" viewBox="0 0 40 40" fill="none">
-                        <path d="M20 1.5L24.4 15.6L38.5 20L24.4 24.4L20 38.5L15.6 24.4L1.5 20L15.6 15.6L20 1.5Z"
-                            fill="#ffffff" stroke="#64748b" stroke-width="1.15" stroke-linejoin="round" />
-                        <circle cx="20" cy="20" r="2.6" fill="#cbd5e1" opacity="0.55" />
-                    </svg>
-                </div>
+                <div class="hfa-wl-spinner"></div>
             </div>
         </div>
         <script>
@@ -185,8 +114,8 @@
                 var loader = document.getElementById('hfaWhiteLoader');
                 if (!loader) return;
                 var startAt = Date.now();
-                var minDelay = 150;
-                var maxDelay = 950;
+                var minDelay = 720;
+                var maxDelay = 1300;
                 var done = false;
 
                 function hideLoader() {

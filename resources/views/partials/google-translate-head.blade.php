@@ -347,8 +347,8 @@
 
                 // 2A-0. Emergency check: under NO CONDITION should 'आख़िर' or 'आखिर' exist in Hindi mode
                 if (isHindi && document.body) {
-                    var bodyHtml = document.body.innerHTML;
-                    if (bodyHtml.indexOf('आख़िर') !== -1 || bodyHtml.indexOf('आखिर') !== -1) {
+                    var rawText = document.body.textContent || '';
+                    if (rawText.indexOf('आख़िर') !== -1 || rawText.indexOf('आखिर') !== -1) {
                         var badWalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
                         var badNode;
                         while ((badNode = badWalker.nextNode())) {
@@ -455,7 +455,7 @@
                     ? /Department of Housing|Housing [Ff]or All|HOUSING FOR ALL|सभी के लिए आवास|सबके लिए आवास|चरकी|जगधरी|Charkhi|Charki|Jagadhri|हमारा\s+नज़रिया|हमारा\s+नजरिया|मदद|नियमावली|संगठन चार्ट|Organisation Chart|कौन कौन है|Who's Who|आख़िर|आखिर|Director[\s\-]+General|निदेशक[\s\-]+जनरल|डायरेक्टर[\s\-]+जनरल|Latest News|ताज़ा\s+खबर|ताजा\s+खबर|ताज़ा\s+ख़बर|ताजा\s+ख़बर|भौतिक\s+स्वामित्व|भौतिक\s+कब्जा|भौतिक\s+कब्ज़ा|Physical Possession/i
                     : /हाउसिंग फॉर ऑल|चरखी दादरी|जगाधरी|हमारा लक्ष्य|सहायता|विभागीय संरचना|कौन क्या है|महानिदेशक|नवीनतम समाचार|1 मरला प्लॉट का कब्ज़ा/;
 
-                var bodyText = document.body ? (document.body.innerText || '') : '';
+                var bodyText = document.body ? (document.body.textContent || '') : '';
                 var shouldProcessDept = targetDeptRegex.test(bodyText);
                 var shouldProcessSchemes = isHindi && HINDI_RESTORE_REGEX.test(bodyText);
 
@@ -530,14 +530,14 @@
         window.fastProtectUI = fastProtectUI;
         window.protectAllUIElements = fastProtectUI;
 
-        // 3. Debounced MutationObserver (Max once every 120ms, zero main-thread freezing)
+        // 3. Debounced MutationObserver (yields to paint/animations, zero main-thread freezing)
         var debounceTimer = null;
         function requestProtection() {
             if (debounceTimer) return;
             debounceTimer = setTimeout(function () {
                 debounceTimer = null;
                 fastProtectUI();
-            }, 120);
+            }, 220);
         }
 
         if (window.MutationObserver) {
