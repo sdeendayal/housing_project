@@ -9,7 +9,7 @@
         <div class="w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12 space-y-4">
 
             {{-- ENGLISH CONTENT --}}
-            <div data-vision-content="en" hidden class="space-y-4">
+            <div data-vision-content="en" class="space-y-4">
 
                 {{-- Compact Vision Hero Banner --}}
                 <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b3c74] via-[#0f5499] to-[#0f75c8] text-white shadow-md p-5 sm:p-6 border border-blue-900/20">
@@ -18,7 +18,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-semibold tracking-wide uppercase">
                                 <span class="material-symbols-outlined text-[15px]">visibility</span>
-                                <span data-vision-lang="en" hidden>Our Vision</span>
+                                <span data-vision-lang="en">Our Vision</span>
                             </div>
                             <span class="text-[11px] font-medium text-blue-100">
                                 Affordable Homes &bull; Dignified Lives &bull; Sustainable Communities

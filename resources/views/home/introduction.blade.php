@@ -210,7 +210,7 @@
             </div>
 
             {{-- Hindi content --}}
-            <div data-about-language="hi" hidden class="space-y-4">
+            <div data-about-language="hi" class="space-y-4">
 
                 {{-- Showstopper Architectural Hero Banner --}}
                 <div class="relative overflow-hidden rounded-2xl shadow-xl border border-blue-950/30 text-white bg-[#071a34]">

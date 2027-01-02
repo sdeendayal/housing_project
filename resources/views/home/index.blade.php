@@ -244,9 +244,12 @@
                             </a>
                         </div>
                     @else
-                        <div class="relative group h-full">
-                            <a href="#"
-                                class="hfa-scheme-card hfa-scheme-blue relative h-full bg-surface-container-lowest border border-slate-200/90 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:bg-blue-50/70 transition-all duration-300 overflow-hidden">
+                        <div class="relative group h-full" id="mmsaySchemeGroup">
+                            <a href="javascript:void(0)"
+                                onclick="toggleSchemeDropdown(event, 'mmsay')"
+                                aria-expanded="false"
+                                aria-controls="mmsayDropdownMenu"
+                                class="hfa-scheme-card hfa-scheme-blue relative h-full bg-surface-container-lowest border border-slate-200/90 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:bg-blue-50/70 transition-all duration-300 overflow-hidden cursor-pointer select-none">
 
                                 <!-- Bottom Line -->
                                 <span
@@ -263,7 +266,7 @@
                                 <div class="flex-1 min-w-0">
                                     <div class="text-sm font-bold text-primary flex items-center justify-between">
                                         <span class="notranslate" translate="no">MMSAY</span>
-                                        <span class="material-symbols-outlined notranslate text-slate-400 text-[18px] transition-transform duration-300 group-hover:rotate-180" translate="no">
+                                        <span id="mmsayMainChevron" class="material-symbols-outlined notranslate text-slate-400 text-[18px] transition-transform duration-300 group-hover:rotate-180" translate="no">
                                             expand_more
                                         </span>
                                     </div>
@@ -273,8 +276,8 @@
                             </a>
 
                             <!-- Dropdown -->
-                            <div
-                                class="absolute left-0 top-full mt-2 w-52 bg-white rounded-xl shadow-xl border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible translate-y-2 group-hover:translate-y-0 transition-all duration-300 z-50 overflow-hidden">
+                            <div id="mmsayDropdownMenu"
+                                class="hfa-scheme-dropdown absolute left-0 top-full mt-2 w-56 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-xl border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible translate-y-2 group-hover:translate-y-0 transition-all duration-300 z-[60] overflow-hidden">
 
                                 <a href="{{ route('citizen.login') }}"
                                     class="flex items-center gap-2 px-4 py-3 hover:bg-blue-50 text-sm font-medium text-gray-700 transition-all">
@@ -347,9 +350,12 @@
                             </a>
                         </div>
                     @else
-                        <div class="relative group h-full">
-                            <a href="#"
-                                class="hfa-scheme-card hfa-scheme-green relative h-full bg-surface-container-lowest border border-slate-200/90 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:bg-green-50/70 transition-all duration-300 overflow-hidden">
+                        <div class="relative group h-full" id="mmgaySchemeGroup">
+                            <a href="javascript:void(0)"
+                                onclick="toggleSchemeDropdown(event, 'mmgay')"
+                                aria-expanded="false"
+                                aria-controls="mmgayDropdownMenu"
+                                class="hfa-scheme-card hfa-scheme-green relative h-full bg-surface-container-lowest border border-slate-200/90 rounded-xl p-3.5 sm:p-4 flex items-center gap-3 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:bg-green-50/70 transition-all duration-300 overflow-hidden cursor-pointer select-none">
 
                                 <!-- Bottom Line -->
                                 <span
@@ -366,7 +372,7 @@
                                 <div class="flex-1 min-w-0">
                                     <div class="text-sm font-bold text-primary flex items-center justify-between">
                                         <span class="notranslate" translate="no">MMGAY</span>
-                                        <span class="material-symbols-outlined notranslate text-slate-400 text-[18px] transition-transform duration-300 group-hover:rotate-180" translate="no">
+                                        <span id="mmgayMainChevron" class="material-symbols-outlined notranslate text-slate-400 text-[18px] transition-transform duration-300 group-hover:rotate-180" translate="no">
                                             expand_more
                                         </span>
                                     </div>
@@ -376,8 +382,8 @@
                             </a>
 
                             <!-- Dropdown -->
-                            <div
-                                class="absolute left-0 top-full mt-2 w-52 bg-white rounded-xl shadow-xl border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible translate-y-2 group-hover:translate-y-0 transition-all duration-300 z-50 overflow-hidden">
+                            <div id="mmgayDropdownMenu"
+                                class="hfa-scheme-dropdown absolute left-0 top-full mt-2 w-56 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-xl border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible translate-y-2 group-hover:translate-y-0 transition-all duration-300 z-[60] overflow-hidden">
 
                                 <a href="{{ route('mmgav.villager.login') }}"
                                     class="flex items-center gap-2 px-4 py-3 hover:bg-green-50 text-sm font-medium text-gray-700 transition-all">
@@ -1448,25 +1454,57 @@
     }
 </style>
 
+<style>
+    .hfa-scheme-dropdown.is-open {
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: translateY(0) !important;
+        pointer-events: auto !important;
+    }
+</style>
+
 <script>
-    // Toggle EWS Main Dropdown (for click on EWS card)
-    function toggleEwsDropdown(event) {
+    // Unified mobile/desktop click toggle for MMSAY & MMGAY scheme dropdowns
+    function closeAllSchemeDropdowns(except) {
+        ['mmsay', 'mmgay', 'ews'].forEach(function (name) {
+            if (name === except) return;
+            const dd = document.getElementById(name + 'DropdownMenu');
+            const ch = document.getElementById(name + 'MainChevron');
+            const grp = document.getElementById(name + 'SchemeGroup');
+            const btn = grp ? grp.querySelector('a') : null;
+            if (dd) dd.classList.remove('is-open');
+            if (ch) ch.classList.remove('rotate-180');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
+    }
+
+    function toggleSchemeDropdown(event, name) {
         if (event) {
             event.preventDefault();
             event.stopPropagation();
         }
-        const dropdown = document.getElementById('ewsDropdownMenu');
-        const chevron = document.getElementById('ewsMainChevron');
+        const dropdown = document.getElementById(name + 'DropdownMenu');
+        const chevron = document.getElementById(name + 'MainChevron');
+        const trigger = event && event.currentTarget ? event.currentTarget : null;
         if (!dropdown) return;
 
-        const isOpen = dropdown.classList.contains('is-open');
-        if (isOpen) {
-            dropdown.classList.remove('is-open');
-            if (chevron) chevron.classList.remove('rotate-180');
-        } else {
+        const willOpen = !dropdown.classList.contains('is-open');
+        closeAllSchemeDropdowns(willOpen ? name : null);
+
+        if (willOpen) {
             dropdown.classList.add('is-open');
             if (chevron) chevron.classList.add('rotate-180');
+            if (trigger) trigger.setAttribute('aria-expanded', 'true');
+        } else {
+            dropdown.classList.remove('is-open');
+            if (chevron) chevron.classList.remove('rotate-180');
+            if (trigger) trigger.setAttribute('aria-expanded', 'false');
         }
+    }
+
+    // Toggle EWS Main Dropdown (for click on EWS card)
+    function toggleEwsDropdown(event) {
+        toggleSchemeDropdown(event, 'ews');
     }
 
     // Toggle EWS Flats Accordion (to reveal Citizen, Developer, Dept Login)
@@ -1548,16 +1586,20 @@
         }
     }
 
-    // Close dropdown on outside click
+    // Close all scheme dropdowns (MMSAY / MMGAY / EWS) on outside click
     document.addEventListener('click', function(e) {
-        const group = document.getElementById('ewsSchemeGroup');
-        const dropdown = document.getElementById('ewsDropdownMenu');
-        const chevron = document.getElementById('ewsMainChevron');
+        ['mmsay', 'mmgay', 'ews'].forEach(function (name) {
+            const group = document.getElementById(name + 'SchemeGroup');
+            const dropdown = document.getElementById(name + 'DropdownMenu');
+            const chevron = document.getElementById(name + 'MainChevron');
+            const trigger = group ? group.querySelector('a') : null;
 
-        if (group && dropdown && !group.contains(e.target)) {
-            dropdown.classList.remove('is-open');
-            if (chevron) chevron.classList.remove('rotate-180');
-        }
+            if (group && dropdown && !group.contains(e.target)) {
+                dropdown.classList.remove('is-open');
+                if (chevron) chevron.classList.remove('rotate-180');
+                if (trigger) trigger.setAttribute('aria-expanded', 'false');
+            }
+        });
     });
 
     // Cinematic Gallery Scroll Reveal, 3D Tilt & FLIP Lightbox

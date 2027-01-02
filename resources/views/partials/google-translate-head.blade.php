@@ -129,19 +129,27 @@
         display: none !important;
     }
     html.lang-hi .lang-show-hi,
-    html.lang-hi [data-who-lang="hi"],
-    html.lang-hi [data-org-lang="hi"],
-    html.lang-hi [data-about-language="hi"],
-    html.lang-hi [data-vision-lang="hi"],
-    html.lang-hi [data-vision-content="hi"] {
+    html.lang-hi span[data-who-lang="hi"],
+    html.lang-hi span[data-org-lang="hi"],
+    html.lang-hi span[data-about-language="hi"],
+    html.lang-hi [data-vision-lang="hi"] {
         display: inline !important;
     }
-    html.lang-en .lang-show-en,
-    html.lang-en [data-who-lang="en"],
-    html.lang-en [data-org-lang="en"],
-    html.lang-en [data-about-language="en"],
-    html.lang-en [data-vision-lang="en"],
+    html.lang-hi div[data-who-lang="hi"],
+    html.lang-hi div[data-org-lang="hi"],
+    html.lang-hi div[data-about-language="hi"],
+    html.lang-hi [data-vision-content="hi"],
+    html.lang-en div[data-who-lang="en"],
+    html.lang-en div[data-org-lang="en"],
+    html.lang-en div[data-about-language="en"],
     html.lang-en [data-vision-content="en"] {
+        display: block !important;
+    }
+    html.lang-en .lang-show-en,
+    html.lang-en span[data-who-lang="en"],
+    html.lang-en span[data-org-lang="en"],
+    html.lang-en span[data-about-language="en"],
+    html.lang-en [data-vision-lang="en"] {
         display: inline !important;
     }
     html.lang-en .lang-show-hi,

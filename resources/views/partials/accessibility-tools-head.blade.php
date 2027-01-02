@@ -31,6 +31,7 @@
             if (s.lineHeight) html.classList.add('hfa-a11y-lineheight');
             if (s.hideImages) html.classList.add('hfa-a11y-hide-images');
             if (s.bigCursor) html.classList.add('hfa-a11y-cursor');
+            if (s.readingGuide) html.classList.add('hfa-a11y-reading-guide');
         } catch (e) {}
     })();
 </script>
@@ -367,6 +368,65 @@
         color: #ffea00 !important;
     }
 
+    /* Compact Floating Read-Aloud Mini Player (shown only while speaking) */
+    .hfa-a11y-reader-bar {
+        position: fixed;
+        left: 50%;
+        bottom: 22px;
+        z-index: 2147483150;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 10px 7px 13px;
+        border-radius: 9999px;
+        background: #003358;
+        color: #ffffff;
+        font-family: 'Inter', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        box-shadow: 0 12px 30px rgba(0, 51, 88, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transform: translateX(-50%);
+    }
+    .hfa-a11y-reader-bar[hidden] { display: none !important; }
+    .hfa-a11y-reader-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 9999px;
+        background: #4ade80;
+        animation: hfaReaderPulse 1s ease-in-out infinite;
+    }
+    .hfa-a11y-reader-bar.is-paused .hfa-a11y-reader-dot { background: #fbbf24; animation: none; }
+    .hfa-a11y-reader-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 26px;
+        padding: 0 10px;
+        border-radius: 9999px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        cursor: pointer;
+    }
+    .hfa-a11y-reader-btn:hover { background: rgba(255, 255, 255, 0.26); }
+    .hfa-a11y-reader-btn--stop { background: #e11d48; border-color: #fb7185; }
+    .hfa-a11y-reader-btn--stop:hover { background: #be123c; }
+    @keyframes hfaReaderPulse {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.35); opacity: 0.6; }
+    }
+    html.hfa-high-contrast .hfa-a11y-reader-bar {
+        background: #000000 !important;
+        border-color: #ffea00 !important;
+        color: #ffea00 !important;
+    }
+    @media print {
+        .hfa-a11y-reader-bar, .hfa-a11y-toast { display: none !important; }
+    }
+
     /* =========================================================================
        ACTIVE ACCESSIBILITY MODES (Global across ALL pages)
        ========================================================================= */
@@ -443,6 +503,34 @@
     html.hfa-a11y-cursor,
     html.hfa-a11y-cursor * {
         cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M6 3L6 29L13 22L18 33L22 31L17 20L27 20L6 3Z' fill='%23000000' stroke='%23ffffff' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 6 3, auto !important;
+    }
+
+    /* 7B. Reading Guide Horizontal Highlight Line (follows mouse smoothly on GPU) */
+    .hfa-a11y-guide-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 36px;
+        z-index: 2147482400;
+        pointer-events: none;
+        display: none;
+        background: rgba(254, 240, 138, 0.22);
+        border-top: 2px solid rgba(202, 138, 4, 0.72);
+        border-bottom: 2px solid rgba(6, 127, 208, 0.72);
+        transform: translate3d(0, 200px, 0);
+        will-change: transform;
+    }
+    html.hfa-a11y-reading-guide .hfa-a11y-guide-bar {
+        display: block;
+    }
+    html.hfa-high-contrast .hfa-a11y-guide-bar {
+        background: rgba(255, 234, 0, 0.14) !important;
+        border-top: 2px solid #ffea00 !important;
+        border-bottom: 2px solid #ffea00 !important;
+    }
+    @media print {
+        .hfa-a11y-guide-bar { display: none !important; }
     }
 
     /* 8. Global High Contrast Mode (clean black + white + yellow, keeps panel readable) */

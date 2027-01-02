@@ -254,6 +254,397 @@
         'showOnLoad' => false,
     ])
 
+    {{-- Floating Quick Helpdesk & Live Status Widget (public portal) --}}
+    <button type="button" id="hfaHelpFab" class="hfa-help-fab notranslate" translate="no"
+        aria-label="Quick Helpdesk" aria-expanded="false" aria-controls="hfaHelpCard" title="Helpdesk & Quick FAQ">
+        <span class="hfa-help-dot" data-help-dot aria-hidden="true"></span>
+        <span class="material-symbols-outlined notranslate" translate="no">support_agent</span>
+    </button>
+
+    <div id="hfaHelpCard" class="hfa-help-card notranslate" translate="no" role="dialog" aria-label="Quick Helpdesk" hidden>
+        <div class="hfa-help-head">
+            <div>
+                <div class="hfa-help-title">
+                    <span class="lang-show-en">Housing Helpdesk</span>
+                    <span class="lang-show-hi">हाउसिंग हेल्पडेस्क</span>
+                </div>
+                <div class="hfa-help-status" data-help-status>Mon–Fri • 9:00 AM – 5:00 PM</div>
+            </div>
+            <button type="button" class="hfa-help-close" id="hfaHelpClose" aria-label="Close helpdesk">&times;</button>
+        </div>
+
+        <div class="hfa-help-body">
+            <!-- Direct Helpline Numbers (exact footer numbers) -->
+            <div class="hfa-help-sec">
+                <div class="hfa-help-sec-lbl">
+                    <span class="lang-show-en">Helpline Numbers</span>
+                    <span class="lang-show-hi">हेल्पलाइन नंबर</span>
+                </div>
+                <div class="hfa-help-phones">
+                    <a href="tel:01722585852">0172-2585852</a>
+                    <a href="tel:01722568687">0172-2568687</a>
+                    <a href="tel:01722567233">0172-2567233</a>
+                </div>
+                <button type="button" class="hfa-help-email" data-copy-email="director-hfa@hry.gov.in">
+                    <span class="material-symbols-outlined notranslate" translate="no" style="font-size:15px;">mail</span>
+                    <span>director-hfa@hry.gov.in</span>
+                    <span class="hfa-help-copy-tag" data-copy-tag>Copy</span>
+                </button>
+            </div>
+
+            <!-- Instant Mini-FAQ Accordion -->
+            <div class="hfa-help-sec">
+                <div class="hfa-help-sec-lbl">
+                    <span class="lang-show-en">Quick FAQ</span>
+                    <span class="lang-show-hi">सामान्य प्रश्न</span>
+                </div>
+                <details class="hfa-help-faq">
+                    <summary>
+                        <span class="lang-show-en">OTP not received / login issue?</span>
+                        <span class="lang-show-hi">OTP नहीं आ रहा / लॉगिन समस्या?</span>
+                    </summary>
+                    <p>
+                        <span class="lang-show-en">Use your registered mobile number, wait 60 seconds before resending OTP, or call the helpdesk with your Application ID.</span>
+                        <span class="lang-show-hi">रजिस्टर्ड मोबाइल नंबर उपयोग करें, OTP दोबारा भेजने से पहले 60 सेकंड प्रतीक्षा करें, या अपनी Application ID के साथ हेल्पडेस्क पर कॉल करें।</span>
+                    </p>
+                </details>
+                <details class="hfa-help-faq">
+                    <summary>
+                        <span class="lang-show-en">Amount deducted, receipt not generated?</span>
+                        <span class="lang-show-hi">पैसे कट गए, रसीद नहीं मिली?</span>
+                    </summary>
+                    <p>
+                        <span class="lang-show-en">Wait for bank confirmation / check Payment Status after logging in. Do not pay twice immediately. For disputes, see Chargeback Policy.</span>
+                        <span class="lang-show-hi">लॉगिन के बाद Payment Status देखें और तुरंत दोबारा भुगतान न करें। विवाद हेतु Chargeback &amp; Dispute Policy देखें।</span>
+                    </p>
+                </details>
+                <details class="hfa-help-faq">
+                    <summary>
+                        <span class="lang-show-en">How to apply for Physical Possession?</span>
+                        <span class="lang-show-hi">कब्ज़ा (Physical Possession) आवेदन कैसे करें?</span>
+                    </summary>
+                    <p>
+                        <span class="lang-show-en">Log in via MMSAY User Login, download the pre-filled form, upload signed documents, and download the acknowledgement slip.</span>
+                        <span class="lang-show-hi">MMSAY User Login से लॉगिन करें, फॉर्म डाउनलोड व साइन कर अपलोड करें और पावती पर्ची प्राप्त करें।</span>
+                    </p>
+                </details>
+            </div>
+
+            <div class="hfa-help-foot">
+                <a href="{{ route('help') }}" class="hfa-help-link">
+                    <span class="lang-show-en">Full Help Page</span>
+                    <span class="lang-show-hi">संपूर्ण सहायता पेज</span>
+                    <span class="material-symbols-outlined notranslate" translate="no" style="font-size:15px;">arrow_forward</span>
+                </a>
+                <a href="{{ route('refund.policy') }}" class="hfa-help-link hfa-help-link--alt">
+                    <span class="lang-show-en">Dispute Policy</span>
+                    <span class="lang-show-hi">विवाद नीति</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .hfa-help-fab {
+            position: fixed;
+            right: 18px;
+            bottom: 66px;
+            z-index: 998;
+            width: 38px;
+            height: 38px;
+            border-radius: 9999px;
+            border: 1.5px solid #ffffff;
+            background: linear-gradient(135deg, #067fd0 0%, #003358 100%);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 22px rgba(0, 51, 88, 0.28);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .hfa-help-fab:hover {
+            transform: translateY(-2px) scale(1.06);
+            box-shadow: 0 12px 26px rgba(6, 127, 208, 0.4);
+        }
+        .hfa-help-fab .material-symbols-outlined {
+            font-size: 20px !important;
+            line-height: 1;
+        }
+        .hfa-help-dot {
+            position: absolute;
+            top: -1px;
+            right: -1px;
+            width: 11px;
+            height: 11px;
+            border-radius: 9999px;
+            border: 2px solid #ffffff;
+            background: #f59e0b;
+        }
+        .hfa-help-dot.is-open-now {
+            background: #22c55e;
+        }
+
+        .hfa-help-card {
+            position: fixed;
+            right: 18px;
+            bottom: 114px;
+            z-index: 1001;
+            width: 324px;
+            max-width: calc(100vw - 24px);
+            max-height: calc(100vh - 135px);
+            overflow-y: auto;
+            border-radius: 14px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 22px 50px rgba(15, 23, 42, 0.24);
+            font-family: 'Inter', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            opacity: 0;
+            transform: translateY(10px) scale(0.97);
+            pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .hfa-help-card.is-show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        .hfa-help-card[hidden] { display: none !important; }
+        .hfa-help-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 14px;
+            background: linear-gradient(135deg, #002b4d 0%, #067fd0 100%);
+            color: #ffffff;
+        }
+        .hfa-help-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            line-height: 1.25;
+        }
+        .hfa-help-status {
+            font-size: 10.5px;
+            font-weight: 600;
+            opacity: 0.92;
+            margin-top: 2px;
+        }
+        .hfa-help-close {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .hfa-help-close:hover { background: rgba(255, 255, 255, 0.26); }
+        .hfa-help-body { padding: 12px 13px; }
+        .hfa-help-sec + .hfa-help-sec {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .hfa-help-sec-lbl {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+        .hfa-help-phones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 7px;
+        }
+        .hfa-help-phones a {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 8px;
+            border-radius: 7px;
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            color: #0369a1;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            font-variant-numeric: tabular-nums;
+        }
+        .hfa-help-phones a:hover { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+        .hfa-help-email {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 9px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+        }
+        .hfa-help-email:hover { border-color: #93c5fd; background: #eff6ff; }
+        .hfa-help-copy-tag {
+            margin-left: auto;
+            font-size: 9.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #0369a1;
+            background: #e0f2fe;
+            padding: 2px 6px;
+            border-radius: 9999px;
+        }
+        .hfa-help-faq {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 6px 9px;
+            background: #ffffff;
+        }
+        .hfa-help-faq + .hfa-help-faq { margin-top: 5px; }
+        .hfa-help-faq summary {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #1e293b;
+            cursor: pointer;
+            line-height: 1.3;
+        }
+        .hfa-help-faq p {
+            margin: 5px 0 1px;
+            font-size: 11px;
+            color: #475569;
+            line-height: 1.45;
+        }
+        .hfa-help-foot {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            padding-top: 9px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .hfa-help-link {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 6px 8px;
+            border-radius: 8px;
+            background: #003358;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .hfa-help-link:hover { background: #067fd0; }
+        .hfa-help-link--alt {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+        .hfa-help-link--alt:hover { background: #e2e8f0; color: #0f172a; }
+        html.hfa-high-contrast .hfa-help-fab,
+        html.hfa-high-contrast .hfa-help-card,
+        html.hfa-high-contrast .hfa-help-head,
+        html.hfa-high-contrast .hfa-help-faq {
+            background: #000000 !important;
+            border-color: #ffea00 !important;
+            color: #ffea00 !important;
+        }
+        @media (max-width: 640px) {
+            .hfa-help-fab { right: 12px; bottom: 54px; width: 34px; height: 34px; }
+            .hfa-help-fab .material-symbols-outlined { font-size: 18px !important; }
+            .hfa-help-card { right: 12px; bottom: 96px; }
+        }
+        @media print {
+            .hfa-help-fab, .hfa-help-card { display: none !important; }
+        }
+    </style>
+
+    <script>
+        (function () {
+            var fab = document.getElementById('hfaHelpFab');
+            var card = document.getElementById('hfaHelpCard');
+            var closeBtn = document.getElementById('hfaHelpClose');
+            if (!fab || !card) return;
+
+            // Compute live IST office status (Mon–Fri, 9:00 AM – 5:00 PM IST)
+            function updateOfficeStatus() {
+                var now = new Date();
+                var utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+                var ist = new Date(utcMs + 5.5 * 3600000);
+                var day = ist.getDay(); // 0=Sun..6=Sat
+                var hour = ist.getHours() + ist.getMinutes() / 60;
+                var isOpen = (day >= 1 && day <= 5 && hour >= 9 && hour < 17);
+                var isHi = document.documentElement.classList.contains('lang-hi');
+
+                var dot = fab.querySelector('[data-help-dot]');
+                var status = card.querySelector('[data-help-status]');
+                if (dot) dot.classList.toggle('is-open-now', isOpen);
+                if (status) {
+                    status.textContent = isOpen
+                        ? (isHi ? '● अभी खुला है • सोम–शुक्र, 9 AM – 5 PM' : '● Open Now • Mon–Fri, 9 AM – 5 PM IST')
+                        : (isHi ? '● बंद • सोम–शुक्र, सुबह 9 – शाम 5 बजे' : '● Closed • Opens Mon–Fri, 9 AM IST');
+                }
+            }
+
+            function openHelp() {
+                updateOfficeStatus();
+                card.hidden = false;
+                void card.offsetWidth;
+                card.classList.add('is-show');
+                fab.setAttribute('aria-expanded', 'true');
+            }
+            function closeHelp() {
+                card.classList.remove('is-show');
+                fab.setAttribute('aria-expanded', 'false');
+                setTimeout(function () {
+                    if (!card.classList.contains('is-show')) card.hidden = true;
+                }, 180);
+            }
+
+            fab.addEventListener('click', function (e) {
+                e.stopPropagation();
+                if (card.hidden) openHelp(); else closeHelp();
+            });
+            if (closeBtn) closeBtn.addEventListener('click', closeHelp);
+
+            document.addEventListener('click', function (e) {
+                if (!card.hidden && !card.contains(e.target) && !fab.contains(e.target)) {
+                    closeHelp();
+                }
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !card.hidden) closeHelp();
+            });
+
+            var copyBtn = card.querySelector('[data-copy-email]');
+            if (copyBtn) {
+                copyBtn.addEventListener('click', function () {
+                    var email = copyBtn.getAttribute('data-copy-email');
+                    var tag = copyBtn.querySelector('[data-copy-tag]');
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(email).catch(function () {});
+                    }
+                    if (tag) {
+                        tag.textContent = 'Copied!';
+                        setTimeout(function () { tag.textContent = 'Copy'; }, 1600);
+                    }
+                });
+            }
+
+            updateOfficeStatus();
+        })();
+    </script>
+
     {{-- Floating Back-to-Top Circular Button with Gradient Scroll Ring --}}
     <button type="button" id="hfaBackToTop" aria-label="Back to top" title="Back to top" class="hfa-btt notranslate" translate="no">
         <svg viewBox="0 0 38 38" aria-hidden="true">

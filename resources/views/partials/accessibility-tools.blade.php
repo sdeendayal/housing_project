@@ -146,6 +146,17 @@
                     <span class="lang-show-en">Line Height</span>
                     <span class="lang-show-hi">लाइन हाइट</span>
                 </button>
+
+                <button type="button" class="hfa-a11y-tile" data-a11y-action="reading-guide">
+                    <span class="hfa-a11y-tile-ico">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <rect x="2" y="9" width="20" height="6" rx="1.5" fill="currentColor" fill-opacity="0.18"/>
+                            <path d="M4 5h16M4 19h16"/>
+                        </svg>
+                    </span>
+                    <span class="lang-show-en">Reading Guide</span>
+                    <span class="lang-show-hi">रीडिंग गाइड</span>
+                </button>
             </div>
         </div>
 
@@ -177,6 +188,18 @@
                     <span class="lang-show-en">Big Cursor</span>
                     <span class="lang-show-hi">बड़ा कर्सर</span>
                 </button>
+
+                <button type="button" class="hfa-a11y-tile" data-a11y-action="read-aloud">
+                    <span class="hfa-a11y-tile-ico">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M11 5 6 9H2v6h4l5 4V5Z"/>
+                            <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+                            <path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/>
+                        </svg>
+                    </span>
+                    <span class="lang-show-en">Read Aloud</span>
+                    <span class="lang-show-hi">सुनकर पढ़ें</span>
+                </button>
             </div>
         </div>
     </div>
@@ -191,10 +214,21 @@
     </div>
 </div>
 
+<!-- Floating Reading Guide Highlight Strip (tracks cursor when enabled) -->
+<div id="hfaA11yGuideBar" class="hfa-a11y-guide-bar" aria-hidden="true"></div>
+
 <!-- Compact Reset Toast Notification -->
 <div id="hfaA11yToast" class="hfa-a11y-toast notranslate" translate="no" role="status" aria-live="polite">
     <span class="hfa-a11y-toast-dot" aria-hidden="true">&#10003;</span>
     <span data-a11y-toast-msg>All accessibility settings reset</span>
+</div>
+
+<!-- Floating Read-Aloud Mini Controller (shown only while speaking) -->
+<div id="hfaA11yReaderBar" class="hfa-a11y-reader-bar notranslate" translate="no" role="status" aria-live="polite" hidden>
+    <span class="hfa-a11y-reader-dot" aria-hidden="true"></span>
+    <span data-reader-label>Reading...</span>
+    <button type="button" class="hfa-a11y-reader-btn" data-reader-pause aria-label="Pause or resume reading">Pause</button>
+    <button type="button" class="hfa-a11y-reader-btn hfa-a11y-reader-btn--stop" data-reader-stop aria-label="Stop reading">Stop</button>
 </div>
 
 <script>
@@ -227,7 +261,8 @@
         textSpacing: false,
         lineHeight: false,
         hideImages: false,
-        bigCursor: false
+        bigCursor: false,
+        readingGuide: false
     };
 
     function loadState() {
@@ -277,6 +312,7 @@
         html.classList.toggle('hfa-a11y-lineheight', !!state.lineHeight);
         html.classList.toggle('hfa-a11y-hide-images', !!state.hideImages);
         html.classList.toggle('hfa-a11y-cursor', !!state.bigCursor);
+        html.classList.toggle('hfa-a11y-reading-guide', !!state.readingGuide);
 
         saveState(state);
         syncUI();
@@ -313,6 +349,7 @@
 
         setActive(panel, 'text-spacing', state.textSpacing);
         setActive(panel, 'line-height', state.lineHeight);
+        setActive(panel, 'reading-guide', state.readingGuide);
         setActive(panel, 'hide-images', state.hideImages);
         setActive(panel, 'big-cursor', state.bigCursor);
 
@@ -325,6 +362,7 @@
         if (state.fontStep !== 0) activeCount++;
         if (state.textSpacing) activeCount++;
         if (state.lineHeight) activeCount++;
+        if (state.readingGuide) activeCount++;
         if (state.hideImages) activeCount++;
         if (state.bigCursor) activeCount++;
 
@@ -439,13 +477,117 @@
             case 'line-height': state.lineHeight = !state.lineHeight; break;
             case 'hide-images': state.hideImages = !state.hideImages; break;
             case 'big-cursor': state.bigCursor = !state.bigCursor; break;
+            case 'reading-guide': state.readingGuide = !state.readingGuide; break;
+            case 'read-aloud':
+                if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+                    showToast('Read Aloud not supported in this browser', 'यह ब्राउज़र Read Aloud सपोर्ट नहीं करता');
+                    return;
+                }
+                toggleReadAloud();
+                return;
             case 'reset-all':
+                stopReading();
                 state = Object.assign({}, DEFAULTS);
                 applyState();
                 showToast('All accessibility settings reset', 'सभी एक्सेसिबिलिटी सेटिंग्स रीसेट हो गईं');
                 return;
         }
         applyState();
+    }
+
+    // Built-in Browser Screen Reader / Read Aloud (Web Speech API)
+    var readerState = { active: false, paused: false, chunks: [], index: 0, session: 0 };
+
+    function updateReaderUI() {
+        var bar = document.getElementById('hfaA11yReaderBar');
+        var panel = document.getElementById('hfaA11yPanel');
+        var isHi = document.documentElement.classList.contains('lang-hi');
+        if (panel) setActive(panel, 'read-aloud', readerState.active);
+        if (!bar) return;
+        bar.hidden = !readerState.active;
+        bar.classList.toggle('is-paused', readerState.paused);
+        var lbl = bar.querySelector('[data-reader-label]');
+        var pauseBtn = bar.querySelector('[data-reader-pause]');
+        if (lbl) lbl.textContent = readerState.paused ? (isHi ? 'रुका हुआ' : 'Paused') : (isHi ? 'पढ़ रहा है...' : 'Reading...');
+        if (pauseBtn) pauseBtn.textContent = readerState.paused ? (isHi ? 'चालू' : 'Resume') : (isHi ? 'रोकें' : 'Pause');
+    }
+
+    function stopReading() {
+        readerState.session++;
+        readerState.active = false;
+        readerState.paused = false;
+        readerState.chunks = [];
+        readerState.index = 0;
+        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+        updateReaderUI();
+    }
+
+    function extractReadableText() {
+        var selText = '';
+        try { selText = (window.getSelection ? String(window.getSelection()) : '').trim(); } catch (e) {}
+        if (selText.length > 0) return selText;
+        var root = document.getElementById('main-content') || document.querySelector('main') || document.body;
+        if (!root) return '';
+        var clone = root.cloneNode(true);
+        var hiddenLang = document.documentElement.classList.contains('lang-hi') ? '.lang-show-en' : '.lang-show-hi';
+        clone.querySelectorAll('script, style, noscript, svg, [hidden], [aria-hidden="true"], #hfaA11yPanel, #hfaA11yFab, #hfaA11yToast, #hfaA11yReaderBar, #hfaWhiteLoader, #hfaHelpCard, #hfaHelpFab, .hfa-btt, ' + hiddenLang).forEach(function (el) { el.remove(); });
+        return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function splitIntoChunks(text) {
+        var parts = text.match(/[^.!?।]+[.!?।]*/g) || [text];
+        var chunks = [], current = '';
+        parts.forEach(function (part) {
+            var p = part.trim();
+            if (!p) return;
+            if ((current + ' ' + p).length > 220 && current) {
+                chunks.push(current.trim());
+                current = p;
+            } else {
+                current = current ? (current + ' ' + p) : p;
+            }
+        });
+        if (current) chunks.push(current.trim());
+        return chunks.slice(0, 60);
+    }
+
+    function speakNextChunk(sessionId, isHi) {
+        if (sessionId !== readerState.session || !readerState.active) return;
+        if (readerState.index >= readerState.chunks.length) { stopReading(); return; }
+        var utt = new SpeechSynthesisUtterance(readerState.chunks[readerState.index]);
+        utt.lang = isHi ? 'hi-IN' : 'en-IN';
+        utt.rate = 0.96;
+        try {
+            var voices = window.speechSynthesis.getVoices() || [];
+            var v = isHi
+                ? voices.find(function (x) { return /^hi/i.test(x.lang); })
+                : (voices.find(function (x) { return /^en-IN/i.test(x.lang); }) || voices.find(function (x) { return /^en/i.test(x.lang); }));
+            if (v) utt.voice = v;
+        } catch (e) {}
+        utt.onend = function () { if (sessionId !== readerState.session || !readerState.active) return; readerState.index++; speakNextChunk(sessionId, isHi); };
+        utt.onerror = function () { if (sessionId !== readerState.session) return; stopReading(); };
+        window.speechSynthesis.speak(utt);
+    }
+
+    function toggleReadAloud() {
+        if (readerState.active) { stopReading(); showToast('Reading stopped', 'पढ़ना बंद किया गया'); return; }
+        var text = extractReadableText();
+        if (!text) { showToast('No readable text found', 'पढ़ने के लिए कोई टेक्स्ट नहीं मिला'); return; }
+        var isHi = document.documentElement.classList.contains('lang-hi');
+        stopReading();
+        readerState.active = true;
+        readerState.paused = false;
+        readerState.chunks = splitIntoChunks(text);
+        readerState.index = 0;
+        updateReaderUI();
+        speakNextChunk(readerState.session, isHi);
+    }
+
+    function toggleReaderPause() {
+        if (!readerState.active || !('speechSynthesis' in window)) return;
+        if (readerState.paused) { window.speechSynthesis.resume(); readerState.paused = false; }
+        else { window.speechSynthesis.pause(); readerState.paused = true; }
+        updateReaderUI();
     }
 
     function init() {
@@ -486,10 +628,42 @@
                 return;
             }
 
+            if (e.target.closest('[data-reader-pause]')) {
+                e.preventDefault();
+                toggleReaderPause();
+                return;
+            }
+            if (e.target.closest('[data-reader-stop]')) {
+                e.preventDefault();
+                stopReading();
+                return;
+            }
+
             if (!panel.hidden && !panel.contains(e.target)) {
                 closePanel();
             }
         });
+
+        window.addEventListener('beforeunload', stopReading);
+
+        // GPU-smooth Reading Guide bar follows mouse pointer when enabled
+        var guideBar = document.getElementById('hfaA11yGuideBar');
+        if (guideBar) {
+            var guideRaf = false;
+            var guideY = 200;
+            function paintGuide() {
+                guideRaf = false;
+                guideBar.style.transform = 'translate3d(0,' + (guideY - 18) + 'px,0)';
+            }
+            window.addEventListener('pointermove', function (ev) {
+                if (!state.readingGuide) return;
+                guideY = ev.clientY;
+                if (!guideRaf) {
+                    guideRaf = true;
+                    window.requestAnimationFrame(paintGuide);
+                }
+            }, { passive: true });
+        }
 
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && !panel.hidden) {
