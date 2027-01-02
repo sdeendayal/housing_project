@@ -133,21 +133,26 @@
     <!-- Collapsible Mobile / Tablet Navigation Drawer -->
     <div id="mobileNavDrawer" class="hidden lg:hidden w-full bg-white text-slate-800 border-t border-slate-200 shadow-2xl">
         <div class="px-3 sm:px-5 py-3 space-y-1.5">
-            <!-- Mobile Accessibility Row -->
+            <!-- Mobile Accessibility Tools Trigger -->
             <div class="flex items-center justify-between gap-2 pb-2 mb-1 border-b border-slate-100">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 notranslate" translate="no">Accessibility</span>
-                <div class="flex items-center gap-1.5">
-                    <div class="hfa-font-controls notranslate" translate="no" role="group" aria-label="Text size controls">
-                        <button type="button" data-font-action="dec" title="Decrease font size (A-)" aria-label="Decrease font size">A-</button>
-                        <button type="button" data-font-action="reset" title="Normal font size (A)" aria-label="Reset font size to default">A</button>
-                        <button type="button" data-font-action="inc" title="Increase font size (A+)" aria-label="Increase font size">A+</button>
-                    </div>
-                    <button type="button" class="hfa-contrast-btn notranslate" translate="no" data-contrast-toggle
-                        title="High Contrast Mode (ON/OFF)" aria-label="Toggle high contrast mode" aria-pressed="false">
-                        <span class="material-symbols-outlined notranslate" translate="no">contrast</span>
-                        <span>Contrast</span>
-                    </button>
-                </div>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 notranslate" translate="no">
+                    <span class="lang-show-en">Accessibility</span>
+                    <span class="lang-show-hi">एक्सेसिबिलिटी</span>
+                </span>
+                <button type="button"
+                    class="hfa-a11y-nav-btn notranslate"
+                    translate="no"
+                    data-hfa-a11y-trigger
+                    aria-label="Accessibility Tools"
+                    aria-expanded="false"
+                    aria-controls="hfaA11yPanel"
+                    title="Accessibility Tools">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm9 7h-6v13h-2v-6h-2v6H9V9H3V7h18v2Z"/>
+                    </svg>
+                    <span class="lang-show-en">Open Tools</span>
+                    <span class="lang-show-hi">टूल्स खोलें</span>
+                </button>
             </div>
             <a href="{{ route('home') }}"
                 class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition

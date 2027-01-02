@@ -875,7 +875,7 @@
             </div>
         </section>
 
-        <section class="hfa-reveal relative py-6 lg:py-8 bg-gradient-to-b from-slate-100/70 via-sky-50/40 to-white border-t border-slate-200/60 overflow-hidden">
+        <section id="about-department" class="hfa-reveal scroll-mt-24 relative py-6 lg:py-8 bg-gradient-to-b from-slate-100/70 via-sky-50/40 to-white border-t border-slate-200/60 overflow-hidden">
             <div class="hfa-about-deco pointer-events-none absolute -top-32 left-1/4 h-72 w-72 rounded-full bg-sky-300/20 blur-3xl" aria-hidden="true"></div>
             <div class="hfa-about-deco pointer-events-none absolute -bottom-32 right-1/4 h-72 w-72 rounded-full bg-emerald-300/15 blur-3xl" aria-hidden="true"></div>
 

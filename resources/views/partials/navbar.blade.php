@@ -147,17 +147,35 @@
                 </a>
             @endif
 
-            {{-- Accessibility Controls (A- / A / A+ & High Contrast) on Right --}}
+            {{-- About Department Shortcut + Global Accessibility Tools Trigger --}}
             <div class="ml-auto flex items-center gap-2 shrink-0 pl-3 border-l border-slate-200">
-                <div class="hfa-font-controls notranslate" translate="no" role="group" aria-label="Text size controls">
-                    <button type="button" data-font-action="dec" title="Decrease font size (A-)" aria-label="Decrease font size">A-</button>
-                    <button type="button" data-font-action="reset" title="Normal font size (A)" aria-label="Reset font size to default">A</button>
-                    <button type="button" data-font-action="inc" title="Increase font size (A+)" aria-label="Increase font size">A+</button>
-                </div>
-                <button type="button" class="hfa-contrast-btn notranslate" translate="no" data-contrast-toggle
-                    title="High Contrast Mode (ON/OFF)" aria-label="Toggle high contrast mode" aria-pressed="false">
-                    <span class="material-symbols-outlined notranslate" translate="no">contrast</span>
-                    <span>Contrast</span>
+                <a href="{{ request()->routeIs('home') ? '#about-department' : route('home') . '#about-department' }}"
+                    @if(request()->routeIs('home'))
+                        onclick="var el=document.getElementById('about-department');if(el){event.preventDefault();el.scrollIntoView({behavior:'smooth',block:'start'});}"
+                    @endif
+                    title="Jump to About Department"
+                    class="hfa-a11y-nav-btn notranslate"
+                    translate="no"
+                    style="text-decoration:none;">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:16px;height:16px;">
+                        <path d="M12 3 2 9h20L12 3Zm-7 8v7h3v-7H5Zm5.5 0v7h3v-7h-3ZM16 11v7h3v-7h-3ZM2 20v2h20v-2H2Z"/>
+                    </svg>
+                    <span class="lang-show-en">About Dept.</span>
+                    <span class="lang-show-hi">विभाग</span>
+                </a>
+                <button type="button"
+                    class="hfa-a11y-nav-btn notranslate"
+                    translate="no"
+                    data-hfa-a11y-trigger
+                    aria-label="Accessibility Tools"
+                    aria-expanded="false"
+                    aria-controls="hfaA11yPanel"
+                    title="Accessibility Tools">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm9 7h-6v13h-2v-6h-2v6H9V9H3V7h18v2Z"/>
+                    </svg>
+                    <span class="lang-show-en">Accessibility</span>
+                    <span class="lang-show-hi">एक्सेसिबिलिटी</span>
                 </button>
             </div>
 

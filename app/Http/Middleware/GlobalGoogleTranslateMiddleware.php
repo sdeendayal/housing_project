@@ -11,6 +11,8 @@ class GlobalGoogleTranslateMiddleware
 {
     private static ?string $cachedHead = null;
     private static ?string $cachedBody = null;
+    private static ?string $cachedA11yHead = null;
+    private static ?string $cachedA11yBody = null;
 
     /**
      * Handle an incoming request and automatically inject Google Translate & layout protection.
@@ -52,6 +54,12 @@ class GlobalGoogleTranslateMiddleware
             if (self::$cachedBody === null) {
                 self::$cachedBody = view('partials.google-translate')->render();
             }
+            if (self::$cachedA11yHead === null) {
+                self::$cachedA11yHead = view('partials.accessibility-tools-head')->render();
+            }
+            if (self::$cachedA11yBody === null) {
+                self::$cachedA11yBody = view('partials.accessibility-tools')->render();
+            }
 
             // 4. Auto-detect if the page already has a language switcher element
             // If NOT present, automatically provide a clean, elegant floating badge in top-right
@@ -66,13 +74,13 @@ class GlobalGoogleTranslateMiddleware
             // 5. Inject before </head>
             $headPos = strripos($content, '</head>');
             if ($headPos !== false) {
-                $content = substr_replace($content, self::$cachedHead . "\n</head>", $headPos, strlen('</head>'));
+                $content = substr_replace($content, self::$cachedHead . "\n" . self::$cachedA11yHead . "\n</head>", $headPos, strlen('</head>'));
             }
 
-            // 6. Inject floating container (if needed) & body script before </body>
+            // 6. Inject floating container (if needed), translate script & accessibility tools before </body>
             $bodyPos = strripos($content, '</body>');
             if ($bodyPos !== false) {
-                $injection = $floatingWidget . "\n" . self::$cachedBody . "\n</body>";
+                $injection = $floatingWidget . "\n" . self::$cachedBody . "\n" . self::$cachedA11yBody . "\n</body>";
                 $content = substr_replace($content, $injection, $bodyPos, strlen('</body>'));
             }
 
