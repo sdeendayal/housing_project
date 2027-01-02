@@ -179,27 +179,7 @@
         </div>
 
         <!-- Policy Links Strip -->
-        <div class="mt-10 pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs text-slate-400">
-            <a href="#" class="hover:text-white transition-colors inline-flex items-center gap-1.5">
-                <span class="material-symbols-outlined notranslate text-[15px] text-orange-300/90" translate="no">language</span>
-                Web Information Manager
-            </a>
-            <a href="#" class="hover:text-white transition-colors inline-flex items-center gap-1.5">
-                <span class="material-symbols-outlined notranslate text-[15px] text-orange-300/90" translate="no">feedback</span>
-                Feedback
-            </a>
-            <a href="#" class="hover:text-white transition-colors inline-flex items-center gap-1.5">
-                <span class="material-symbols-outlined notranslate text-[15px] text-white/80" translate="no">privacy_tip</span>
-                Privacy Policy
-            </a>
-            <a href="#" class="hover:text-white transition-colors inline-flex items-center gap-1.5">
-                <span class="material-symbols-outlined notranslate text-[15px] text-emerald-400/90" translate="no">copyright</span>
-                Copyright Policy
-            </a>
-            <a href="#" class="hover:text-white transition-colors inline-flex items-center gap-1.5">
-                <span class="material-symbols-outlined notranslate text-[15px] text-emerald-400/90" translate="no">gavel</span>
-                Terms &amp; Conditions
-            </a>
+        <div class="mt-8 pt-5 border-t border-white/10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs text-slate-400">
             <a href="{{ route('refund.policy') }}" class="hover:text-white transition-colors inline-flex items-center gap-1.5">
                 <span class="material-symbols-outlined notranslate text-[15px] text-emerald-400/90" translate="no">currency_rupee</span>
                 Chargeback &amp; Dispute Policy
@@ -211,7 +191,7 @@
     <div class="relative bg-black/45 border-t border-white/10">
         <div class="w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12 py-4 flex flex-col md:flex-row items-center justify-between gap-3 text-center md:text-left">
             <p class="text-xs text-slate-400 notranslate" translate="no">
-                &copy; 2026
+                &copy; {{ date('Y') }}
                 <span class="text-white font-semibold">
                     <span class="lang-show-en">Department of Housing For All, Government of Haryana</span>
                     <span class="lang-show-hi">हाउसिंग फॉर ऑल विभाग, हरियाणा सरकार</span>
