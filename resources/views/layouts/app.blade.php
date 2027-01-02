@@ -304,8 +304,8 @@
                         <span class="lang-show-hi">OTP नहीं आ रहा / लॉगिन समस्या?</span>
                     </summary>
                     <p>
-                        <span class="lang-show-en">Use your registered mobile number, wait 60 seconds before resending OTP, or call the helpdesk with your Application ID.</span>
-                        <span class="lang-show-hi">रजिस्टर्ड मोबाइल नंबर उपयोग करें, OTP दोबारा भेजने से पहले 60 सेकंड प्रतीक्षा करें, या अपनी Application ID के साथ हेल्पडेस्क पर कॉल करें।</span>
+                        <span class="lang-show-en">Use your registered mobile number and wait 60 seconds before resending OTP.</span>
+                        <span class="lang-show-hi">रजिस्टर्ड मोबाइल नंबर उपयोग करें और OTP दोबारा भेजने से पहले 60 सेकंड प्रतीक्षा करें।</span>
                     </p>
                 </details>
                 <details class="hfa-help-faq">
@@ -316,16 +316,6 @@
                     <p>
                         <span class="lang-show-en">Wait for bank confirmation / check Payment Status after logging in. Do not pay twice immediately. For disputes, see Chargeback Policy.</span>
                         <span class="lang-show-hi">लॉगिन के बाद Payment Status देखें और तुरंत दोबारा भुगतान न करें। विवाद हेतु Chargeback &amp; Dispute Policy देखें।</span>
-                    </p>
-                </details>
-                <details class="hfa-help-faq">
-                    <summary>
-                        <span class="lang-show-en">How to apply for Physical Possession?</span>
-                        <span class="lang-show-hi">कब्ज़ा (Physical Possession) आवेदन कैसे करें?</span>
-                    </summary>
-                    <p>
-                        <span class="lang-show-en">Log in via MMSAY User Login, download the pre-filled form, upload signed documents, and download the acknowledgement slip.</span>
-                        <span class="lang-show-hi">MMSAY User Login से लॉगिन करें, फॉर्म डाउनलोड व साइन कर अपलोड करें और पावती पर्ची प्राप्त करें।</span>
                     </p>
                 </details>
             </div>
