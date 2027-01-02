@@ -126,5 +126,231 @@
         'loaderBadge' => 'Housing For All • Haryana',
         'showOnLoad' => false,
     ])
+
+    {{-- Floating Back-to-Top Circular Button with Gradient Scroll Ring --}}
+    <button type="button" id="hfaBackToTop" aria-label="Back to top" title="Back to top" class="hfa-btt notranslate" translate="no">
+        <svg viewBox="0 0 38 38" aria-hidden="true">
+            <defs>
+                <linearGradient id="hfaBttGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#38bdf8" />
+                    <stop offset="50%" stop-color="#067fd0" />
+                    <stop offset="100%" stop-color="#10b981" />
+                </linearGradient>
+            </defs>
+            <circle class="hfa-btt-track" cx="19" cy="19" r="16.5" />
+            <circle class="hfa-btt-ring" cx="19" cy="19" r="16.5" />
+        </svg>
+        <span class="material-symbols-outlined notranslate" translate="no">keyboard_arrow_up</span>
+    </button>
+
+    <style>
+        .hfa-btt {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            z-index: 999;
+            width: 38px;
+            height: 38px;
+            border-radius: 9999px;
+            border: 0;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #003358;
+            box-shadow: 0 6px 20px rgba(6, 127, 208, 0.22), 0 2px 6px rgba(0, 51, 88, 0.12);
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(16px) scale(0.75);
+            transition:
+                opacity 0.28s ease,
+                transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+                background 0.25s ease,
+                color 0.2s ease,
+                box-shadow 0.25s ease;
+        }
+        /* Subtle diagonal glass sheen sweep on hover */
+        .hfa-btt::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg, transparent 25%, rgba(255, 255, 255, 0.55) 50%, transparent 75%);
+            transform: translateX(-120%);
+            transition: transform 0.55s ease;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .hfa-btt:hover::before {
+            transform: translateX(120%);
+        }
+        .hfa-btt.is-visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+            animation: hfaBttGlow 2.8s ease-in-out infinite;
+        }
+        .hfa-btt:hover {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 55%, #003358 100%);
+            color: #ffffff;
+            transform: translateY(-3px) scale(1.1);
+            box-shadow: 0 12px 28px rgba(6, 127, 208, 0.42), 0 0 0 4px rgba(56, 189, 248, 0.18);
+            animation: none;
+        }
+        .hfa-btt:active,
+        .hfa-btt.is-launching {
+            transform: translateY(-6px) scale(0.92);
+            box-shadow: 0 16px 32px rgba(6, 127, 208, 0.48);
+        }
+        .hfa-btt:focus-visible {
+            outline: 2px solid #fbbf24;
+            outline-offset: 2px;
+        }
+        .hfa-btt svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+            pointer-events: none;
+            z-index: 1;
+        }
+        .hfa-btt-track {
+            fill: none;
+            stroke: rgba(148, 163, 184, 0.25);
+            stroke-width: 2.5;
+        }
+        .hfa-btt-ring {
+            fill: none;
+            stroke: url(#hfaBttGrad);
+            stroke-width: 2.6;
+            stroke-linecap: round;
+            stroke-dasharray: 103.67;
+            stroke-dashoffset: 103.67;
+            transition: stroke-dashoffset 0.12s ease-out;
+        }
+        .hfa-btt:hover .hfa-btt-track {
+            stroke: rgba(255, 255, 255, 0.24);
+        }
+        .hfa-btt:hover .hfa-btt-ring {
+            stroke: #fde047;
+        }
+        .hfa-btt .material-symbols-outlined {
+            font-size: 20px !important;
+            font-weight: 700;
+            line-height: 1;
+            position: relative;
+            z-index: 3;
+            transition: transform 0.22s ease;
+        }
+        .hfa-btt:hover .material-symbols-outlined {
+            animation: hfaBttArrowBounce 0.75s ease-in-out infinite;
+        }
+        .hfa-btt.is-launching .material-symbols-outlined {
+            transform: translateY(-4px);
+        }
+        @keyframes hfaBttGlow {
+            0%, 100% {
+                box-shadow: 0 6px 18px rgba(6, 127, 208, 0.2), 0 0 0 0 rgba(56, 189, 248, 0.35);
+            }
+            50% {
+                box-shadow: 0 8px 22px rgba(6, 127, 208, 0.32), 0 0 0 6px rgba(56, 189, 248, 0);
+            }
+        }
+        @keyframes hfaBttArrowBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+        html.hfa-high-contrast .hfa-btt {
+            background: #000000 !important;
+            color: #ffea00 !important;
+            box-shadow: 0 0 0 1px #ffea00 !important;
+            animation: none !important;
+        }
+        html.hfa-high-contrast .hfa-btt::before {
+            display: none !important;
+        }
+        html.hfa-high-contrast .hfa-btt .hfa-btt-track {
+            stroke: #444444 !important;
+        }
+        html.hfa-high-contrast .hfa-btt .hfa-btt-ring {
+            stroke: #ffea00 !important;
+        }
+        html.hfa-high-contrast .hfa-btt:hover {
+            background: #ffea00 !important;
+            color: #000000 !important;
+        }
+        html.hfa-high-contrast .hfa-btt:hover .material-symbols-outlined {
+            color: #000000 !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .hfa-btt,
+            .hfa-btt.is-visible,
+            .hfa-btt:hover .material-symbols-outlined {
+                animation: none !important;
+                transition: opacity 0.15s ease !important;
+            }
+        }
+        @media (max-width: 640px) {
+            .hfa-btt {
+                right: 12px;
+                bottom: 12px;
+                width: 34px;
+                height: 34px;
+            }
+            .hfa-btt .material-symbols-outlined {
+                font-size: 18px !important;
+            }
+        }
+        @media print {
+            .hfa-btt { display: none !important; }
+        }
+    </style>
+
+    <script>
+        (function () {
+            var btn = document.getElementById('hfaBackToTop');
+            if (!btn) return;
+            var ring = btn.querySelector('.hfa-btt-ring');
+            var circumference = 103.67;
+            var ticking = false;
+
+            function update() {
+                ticking = false;
+                var scrollTop = window.pageYOffset || document.documentElement.scrollTop || 0;
+                var docHeight = Math.max(
+                    document.documentElement.scrollHeight - window.innerHeight,
+                    1
+                );
+                var progress = Math.min(Math.max(scrollTop / docHeight, 0), 1);
+
+                btn.classList.toggle('is-visible', scrollTop > 220);
+                if (ring) {
+                    ring.style.strokeDashoffset = String(circumference * (1 - progress));
+                }
+            }
+
+            window.addEventListener('scroll', function () {
+                if (!ticking) {
+                    ticking = true;
+                    window.requestAnimationFrame(update);
+                }
+            }, { passive: true });
+
+            btn.addEventListener('click', function () {
+                btn.classList.add('is-launching');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setTimeout(function () {
+                    btn.classList.remove('is-launching');
+                }, 420);
+            });
+
+            update();
+        })();
+    </script>
 </body>
 </html>
