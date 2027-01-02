@@ -10,15 +10,36 @@
 
     <div class="relative w-full px-3 sm:px-5 lg:px-8 xl:px-10 2xl:px-12 py-2 lg:py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-2 lg:gap-4">
 
-        <!-- Single Google Translate Control: slim top strip on mobile/tablet, far-right on desktop -->
+        <!-- Single Language Switcher Control: slim top strip on mobile/tablet, far-right on desktop -->
         <div class="order-1 lg:order-3 w-full lg:w-auto flex items-center justify-between lg:justify-end pb-1.5 lg:pb-0 border-b border-white/15 lg:border-0 lg:gap-3 shrink-0">
             <span class="lg:hidden inline-flex items-center gap-1.5 text-[10.5px] font-medium text-sky-100/95 tracking-wide notranslate" translate="no">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                 <span class="lang-show-en">Government of Haryana</span>
                 <span class="lang-show-hi">हरियाणा सरकार</span>
             </span>
-            <span class="hidden lg:block h-7 w-px bg-white/25 shrink-0" aria-hidden="true"></span>
-            <div id="google_translate_element" class="shrink-0"></div>
+            <span class="hidden lg:block h-7 w-px bg-gradient-to-b from-transparent via-white/30 to-transparent shrink-0" aria-hidden="true"></span>
+
+            <!-- Sleek 1-Click Segmented Language Toggle (Desktop & Mobile) -->
+            <div class="hfa-lang-seg notranslate" translate="no" role="group" aria-label="Language switcher">
+                <span class="material-symbols-outlined hfa-lang-globe" aria-hidden="true">translate</span>
+                <button type="button"
+                    class="hfa-lang-seg-btn"
+                    data-lang="en"
+                    title="Switch to English"
+                    aria-label="English"
+                    onclick="hfaSwitchLanguage('en')">EN</button>
+                <button type="button"
+                    class="hfa-lang-seg-btn"
+                    data-lang="hi"
+                    title="हिंदी में देखें"
+                    aria-label="Hindi"
+                    onclick="hfaSwitchLanguage('hi')">हिं</button>
+            </div>
+
+            <!-- Hidden Google Translate DOM Bridge (keeps GT initialized for dynamic content) -->
+            <div class="hfa-gt-bridge" aria-hidden="true">
+                <div id="google_translate_element" class="shrink-0"></div>
+            </div>
         </div>
 
         <!-- Brand: Rotating Tricolor-Ring Emblem Badge + Department Title -->
@@ -63,26 +84,27 @@
                 target="_blank"
                 rel="noopener noreferrer"
                 title="PMAY - Urban 2.0: Citizen Survey & Applicant Login"
-                class="hfa-pmay-card hidden lg:flex group relative overflow-hidden items-center gap-2 bg-white/[0.11] hover:bg-white/[0.18] active:scale-[0.98] border border-sky-300/35 hover:border-sky-200/75 backdrop-blur-md rounded-xl px-2.5 text-white shadow-[0_4px_14px_rgba(0,0,0,0.16)] hover:shadow-[0_8px_22px_rgba(14,165,233,0.3)] hover:-translate-y-0.5 transition-all duration-200">
+                class="hfa-pmay-card hfa-pmay-urban hidden lg:flex group relative overflow-hidden items-center gap-2.5 rounded-xl px-3 text-white no-underline transition-all duration-200">
 
-                <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-400/35 to-blue-500/35 border border-sky-300/45 flex items-center justify-center text-sky-100 group-hover:from-sky-300 group-hover:to-sky-400 group-hover:text-slate-900 transition-all duration-200 shrink-0 shadow-inner">
+                <div class="hfa-pmay-badge hfa-pmay-badge-urban flex items-center justify-center rounded-lg shrink-0 transition-transform duration-200 group-hover:scale-105">
                     <span class="material-symbols-outlined hfa-pmay-icon notranslate" translate="no">apartment</span>
                 </div>
 
-                <div class="text-left leading-none">
+                <div class="text-left leading-none pr-0.5">
                     <div class="flex items-center gap-1.5">
-                        <span class="text-[12px] font-bold text-white tracking-wide group-hover:text-amber-200 transition-colors whitespace-nowrap notranslate" translate="no">
-                            PMAY - Urban
+                        <span class="text-[12px] font-bold text-white tracking-wide whitespace-nowrap notranslate" translate="no">
+                            PMAY – Urban
                         </span>
-                        <span class="text-[8.5px] font-black uppercase bg-sky-400 text-slate-900 px-1.5 py-0.5 rounded leading-none shadow-xs notranslate" translate="no">
-                            2.0
-                        </span>
+                        <span class="hfa-pmay-tag hfa-pmay-tag-urban whitespace-nowrap notranslate" translate="no">2.0</span>
                     </div>
-                    <div class="text-[10px] text-sky-100/90 font-medium flex items-center gap-1 mt-1 whitespace-nowrap">
-                        <span>Applicant Login / Survey</span>
-                        <span class="material-symbols-outlined hfa-pmay-ext opacity-75 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all notranslate" translate="no">open_in_new</span>
+                    <div class="text-[10px] text-sky-100/85 font-medium mt-1 whitespace-nowrap">
+                        Applicant Login / Survey
                     </div>
                 </div>
+
+                <span class="hfa-pmay-arrow hfa-pmay-arrow-urban flex items-center justify-center rounded-full shrink-0" aria-hidden="true">
+                    <span class="material-symbols-outlined hfa-pmay-ext notranslate" translate="no">north_east</span>
+                </span>
             </a>
 
             <!-- PMAY - Gramin (Desktop) -->
@@ -90,26 +112,27 @@
                 target="_blank"
                 rel="noopener noreferrer"
                 title="PMAY - Gramin: Department of Rural Development Official Portal"
-                class="hfa-pmay-card hidden lg:flex group relative overflow-hidden items-center gap-2 bg-white/[0.11] hover:bg-white/[0.18] active:scale-[0.98] border border-emerald-300/35 hover:border-emerald-200/75 backdrop-blur-md rounded-xl px-2.5 text-white shadow-[0_4px_14px_rgba(0,0,0,0.16)] hover:shadow-[0_8px_22px_rgba(16,185,129,0.28)] hover:-translate-y-0.5 transition-all duration-200">
+                class="hfa-pmay-card hfa-pmay-gramin hidden lg:flex group relative overflow-hidden items-center gap-2.5 rounded-xl px-3 text-white no-underline transition-all duration-200">
 
-                <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-400/35 to-teal-500/35 border border-emerald-300/45 flex items-center justify-center text-emerald-100 group-hover:from-emerald-300 group-hover:to-emerald-400 group-hover:text-slate-900 transition-all duration-200 shrink-0 shadow-inner">
+                <div class="hfa-pmay-badge hfa-pmay-badge-gramin flex items-center justify-center rounded-lg shrink-0 transition-transform duration-200 group-hover:scale-105">
                     <span class="material-symbols-outlined hfa-pmay-icon notranslate" translate="no">cottage</span>
                 </div>
 
-                <div class="text-left leading-none">
+                <div class="text-left leading-none pr-0.5">
                     <div class="flex items-center gap-1.5">
-                        <span class="text-[12px] font-bold text-white tracking-wide group-hover:text-emerald-200 transition-colors whitespace-nowrap notranslate" translate="no">
-                            PMAY - Gramin
+                        <span class="text-[12px] font-bold text-white tracking-wide whitespace-nowrap notranslate" translate="no">
+                            PMAY – Gramin
                         </span>
-                        <span class="text-[8.5px] font-black uppercase bg-emerald-400 text-slate-900 px-1.5 py-0.5 rounded leading-none shadow-xs notranslate" translate="no">
-                            PMAY-G
-                        </span>
+                        <span class="hfa-pmay-tag hfa-pmay-tag-gramin whitespace-nowrap notranslate" translate="no">PMAY-G</span>
                     </div>
-                    <div class="text-[10px] text-emerald-100/90 font-medium flex items-center gap-1 mt-1 whitespace-nowrap">
-                        <span>Official Portal (DoRD)</span>
-                        <span class="material-symbols-outlined hfa-pmay-ext opacity-75 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all notranslate" translate="no">open_in_new</span>
+                    <div class="text-[10px] text-emerald-100/85 font-medium mt-1 whitespace-nowrap">
+                        Official Portal (DoRD)
                     </div>
                 </div>
+
+                <span class="hfa-pmay-arrow hfa-pmay-arrow-gramin flex items-center justify-center rounded-full shrink-0" aria-hidden="true">
+                    <span class="material-symbols-outlined hfa-pmay-ext notranslate" translate="no">north_east</span>
+                </span>
             </a>
 
             <!-- Mobile / Tablet Hamburger Button -->
@@ -273,16 +296,217 @@
         width: 28%;
         animation: hfaTricolorSweep 4.5s ease-in-out infinite;
     }
+    /* Refined Portal Action Cards (Unified 44px height + accent bottom bar + circular arrow chip) */
     .hfa-pmay-card {
         height: 44px;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .hfa-pmay-urban {
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.18) 0%, rgba(255, 255, 255, 0.08) 100%);
+        border: 1px solid rgba(125, 211, 252, 0.38);
+    }
+    .hfa-pmay-gramin {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.18) 0%, rgba(255, 255, 255, 0.08) 100%);
+        border: 1px solid rgba(110, 231, 183, 0.38);
+    }
+    .hfa-pmay-card::before {
+        content: '';
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 0;
+        height: 2px;
+        border-radius: 999px;
+        opacity: 0.7;
+        transition: left 0.25s ease, right 0.25s ease, opacity 0.25s ease;
+    }
+    .hfa-pmay-urban::before {
+        background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+    }
+    .hfa-pmay-gramin::before {
+        background: linear-gradient(90deg, transparent, #34d399, transparent);
+    }
+    .hfa-pmay-card:hover {
+        transform: translateY(-2px);
+    }
+    .hfa-pmay-card:active {
+        transform: translateY(0) scale(0.985);
+    }
+    .hfa-pmay-urban:hover {
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.28) 0%, rgba(255, 255, 255, 0.14) 100%);
+        border-color: rgba(186, 230, 253, 0.85);
+        box-shadow: 0 8px 22px rgba(14, 165, 233, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .hfa-pmay-gramin:hover {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.28) 0%, rgba(255, 255, 255, 0.14) 100%);
+        border-color: rgba(167, 243, 208, 0.85);
+        box-shadow: 0 8px 22px rgba(16, 185, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .hfa-pmay-card:hover::before {
+        left: 6px;
+        right: 6px;
+        opacity: 1;
+    }
+    .hfa-pmay-badge {
+        width: 28px;
+        height: 28px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+    .hfa-pmay-badge-urban {
+        background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+        color: #ffffff;
+    }
+    .hfa-pmay-badge-gramin {
+        background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+        color: #ffffff;
+    }
+    .hfa-pmay-tag {
+        font-size: 8.5px;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        line-height: 1;
+        padding: 2.5px 5px;
+        border-radius: 5px;
+        text-transform: uppercase;
+    }
+    .hfa-pmay-tag-urban {
+        background: rgba(56, 189, 248, 0.22);
+        color: #bae6fd;
+        border: 1px solid rgba(125, 211, 252, 0.45);
+    }
+    .hfa-pmay-tag-gramin {
+        background: rgba(52, 211, 153, 0.22);
+        color: #a7f3d0;
+        border: 1px solid rgba(110, 231, 183, 0.45);
+    }
+    .hfa-pmay-arrow {
+        width: 22px;
+        height: 22px;
+        margin-left: 2px;
+        background: rgba(255, 255, 255, 0.11);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: rgba(255, 255, 255, 0.88);
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+    .hfa-pmay-urban:hover .hfa-pmay-arrow-urban {
+        background: #38bdf8;
+        border-color: #bae6fd;
+        color: #082f49;
+        transform: translate(1px, -1px);
+    }
+    .hfa-pmay-gramin:hover .hfa-pmay-arrow-gramin {
+        background: #34d399;
+        border-color: #a7f3d0;
+        color: #022c22;
+        transform: translate(1px, -1px);
     }
     .hfa-pmay-card .hfa-pmay-icon {
-        font-size: 17px !important;
+        font-size: 16px !important;
         line-height: 1 !important;
     }
     .hfa-pmay-card .hfa-pmay-ext {
         font-size: 12px !important;
         line-height: 1 !important;
+    }
+
+    /* Sleek 1-Click Segmented Language Toggle inside Header */
+    .hfa-gt-bridge {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        overflow: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        clip-path: inset(50%) !important;
+    }
+    .hfa-lang-seg {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        height: 44px;
+        padding: 4px 5px 4px 9px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.10);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .hfa-lang-globe {
+        font-size: 15px !important;
+        line-height: 1 !important;
+        color: rgba(224, 242, 254, 0.85);
+        margin-right: 3px;
+        user-select: none;
+    }
+    .hfa-lang-seg-btn {
+        height: 100%;
+        min-width: 38px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.82);
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hfa-lang-seg-btn:hover {
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+    }
+    .hfa-lang-seg-btn:focus-visible {
+        outline: 2px solid #bae6fd;
+        outline-offset: 1px;
+    }
+    html.lang-en .hfa-lang-seg-btn[data-lang="en"],
+    html.lang-hi .hfa-lang-seg-btn[data-lang="hi"] {
+        background: #ffffff;
+        color: #02365e;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+    }
+    @media (max-width: 1023px) {
+        .hfa-lang-seg {
+            height: 28px;
+            padding: 2px 3px 2px 6px;
+            border-radius: 8px;
+            gap: 2px;
+        }
+        .hfa-lang-globe {
+            font-size: 13px !important;
+            margin-right: 1px;
+        }
+        .hfa-lang-seg-btn {
+            min-width: 30px;
+            padding: 0 7px;
+            font-size: 11px;
+            border-radius: 6px;
+        }
+    }
+    html.hfa-high-contrast .hfa-pmay-card::before {
+        display: none !important;
+    }
+    html.hfa-high-contrast .hfa-lang-seg {
+        background: #000000 !important;
+        border-color: #ffea00 !important;
+        box-shadow: none !important;
+    }
+    html.hfa-high-contrast .hfa-lang-globe {
+        color: #ffea00 !important;
+    }
+    html.hfa-high-contrast .hfa-lang-seg-btn {
+        color: #ffffff !important;
+    }
+    html.hfa-high-contrast.lang-en .hfa-lang-seg-btn[data-lang="en"],
+    html.hfa-high-contrast.lang-hi .hfa-lang-seg-btn[data-lang="hi"] {
+        background: #ffea00 !important;
+        color: #000000 !important;
+        box-shadow: none !important;
     }
     .hfa-pmay-card::after {
         content: '';
@@ -550,6 +774,17 @@
 </style>
 
 <script>
+    window.hfaSwitchLanguage = function (lang) {
+        var target = lang === 'en' ? 'en' : 'hi';
+        var prev = (typeof window.__gtGetLang === 'function') ? window.__gtGetLang() : null;
+        if (typeof window.__gtSetLang === 'function') {
+            window.__gtSetLang(target);
+        }
+        if (target !== prev) {
+            window.location.reload();
+        }
+    };
+
     function toggleMobileNavDrawer() {
         const drawer = document.getElementById('mobileNavDrawer');
         const btn = document.getElementById('mobileNavToggle');
